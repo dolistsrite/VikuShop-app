@@ -605,6 +605,14 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                         changeable: selectableIds.contains(task.id),
                       )
                     : null,
+                onDoneCollapsedChanged: ({required collapsed}) => unawaited(
+                  ref
+                      .read(listPreferencesProvider)
+                      ?.saveView(
+                        listKey,
+                        preferences.copyWith(doneCollapsed: collapsed),
+                      ),
+                ),
               ),
             ),
           ),

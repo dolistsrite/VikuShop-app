@@ -119,6 +119,7 @@ final class LocalListPreferences implements ListPreferences {
 String encodeViewPreferences(ViewPreferences preferences) => jsonEncode({
   'sort': preferences.sort.wireName,
   'show_done': preferences.showDone,
+  'done_collapsed': preferences.doneCollapsed,
   'table_sort': preferences.tableSort.wireName,
   'timeline': _encodeTimeline(preferences.timeline),
 });
@@ -131,6 +132,7 @@ ViewPreferences decodeViewPreferences(String? stored) {
       _ => null,
     }),
     showDone: json['show_done'] == true,
+    doneCollapsed: json['done_collapsed'] == true,
     tableSort: TableSort.fromWireName(switch (json['table_sort']) {
       final String sort => sort,
       _ => null,

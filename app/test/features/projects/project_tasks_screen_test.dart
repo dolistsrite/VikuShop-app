@@ -461,6 +461,37 @@ void main() {
     expect(data.tasks.projectListRefreshes, [(1, 12)]);
   });
 
+  testWidgets('the done part folds away under its heading and opens '
+      'again, remembered for the view', (tester) async {
+    await pumpProject(tester);
+    await selectView(tester, 'Everything');
+    final toggle = find.byKey(const ValueKey('done-section-toggle'));
+
+    expect(find.byTooltip(en.projectTasksDoneSectionHide), findsOneWidget);
+    expect(find.text('Done nine'), findsOneWidget);
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.saves.last, 'view view:12');
+    expect(data.listPreferences.views['view:12']?.doneCollapsed, isTrue);
+    expect(sectionTitles(tester), [en.projectTasksDoneSection]);
+    expect(find.text('Done nine'), findsNothing);
+    expect(find.text('Done parent'), findsNothing);
+    expect(find.byTooltip(en.projectTasksDoneSectionShow), findsOneWidget);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:12']?.doneCollapsed, isFalse);
+    expect(rows(tester).sublist(rows(tester).length - 3), [
+      ('Done nine', 0),
+      ('Done parent', 0),
+      ('Orphan', 1),
+    ]);
+  });
+
   testWidgets('switching views keeps the tabs and the rows on screen while '
       'the other view loads', (tester) async {
     final semantics = tester.ensureSemantics();

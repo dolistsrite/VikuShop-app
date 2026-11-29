@@ -3466,6 +3466,14 @@
   "@projectTasksDoneSection": {
     "description": "Heads the part of a list with its done tasks, below the open ones: in a project's List view and in a saved filter's list."
   },
+  "projectTasksDoneSectionHide": "Hide done tasks",
+  "@projectTasksDoneSectionHide": {
+    "description": "Tooltip and screen reader label of the button beside the Done heading of a project's List view that folds the done tasks away, leaving only the heading."
+  },
+  "projectTasksDoneSectionShow": "Show done tasks",
+  "@projectTasksDoneSectionShow": {
+    "description": "Tooltip and screen reader label of the button beside the folded Done heading of a project's List view that shows the done tasks below it again."
+  },
   "projectTasksEmptyDoneTitle": "No done tasks",
   "projectTasksEmptyDoneBody": "Nothing in this view is done yet.",
   "projectViewFilterNotice": "The server applies this view's filter “{filter}”. Shown as of {when}; changes made elsewhere appear after the next download.",

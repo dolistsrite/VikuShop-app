@@ -77,31 +77,38 @@ final class ProjectTreePreferences {
 String listKeyFor({required int projectId, required int viewId}) =>
     viewId == 0 ? 'project:$projectId' : 'view:$viewId';
 
-/// How the user left one view: [sort] and [showDone] for a list view (and
-/// [showDone] for a table view), [tableSort] for a table view, [timeline]
-/// for a Gantt view.
+/// How the user left one view: [sort], [showDone] and [doneCollapsed] for a
+/// list view (and [showDone] for a table view), [tableSort] for a table
+/// view, [timeline] for a Gantt view.
 @immutable
 final class ViewPreferences {
   const new({
     this.sort = TaskListSort.manual,
     this.showDone = false,
+    this.doneCollapsed = false,
     this.tableSort = TableSort.defaultSort,
     this.timeline = const TimelinePreferences(),
   });
 
   final TaskListSort sort;
   final bool showDone;
+
+  /// Whether a list view's done part shows only its heading; open by
+  /// default.
+  final bool doneCollapsed;
   final TableSort tableSort;
   final TimelinePreferences timeline;
 
   ViewPreferences copyWith({
     TaskListSort? sort,
     bool? showDone,
+    bool? doneCollapsed,
     TableSort? tableSort,
     TimelinePreferences? timeline,
   }) => ViewPreferences(
     sort: sort ?? this.sort,
     showDone: showDone ?? this.showDone,
+    doneCollapsed: doneCollapsed ?? this.doneCollapsed,
     tableSort: tableSort ?? this.tableSort,
     timeline: timeline ?? this.timeline,
   );
@@ -111,11 +118,13 @@ final class ViewPreferences {
       other is ViewPreferences &&
       other.sort == sort &&
       other.showDone == showDone &&
+      other.doneCollapsed == doneCollapsed &&
       other.tableSort == tableSort &&
       other.timeline == timeline;
 
   @override
-  int get hashCode => Object.hash(sort, showDone, tableSort, timeline);
+  int get hashCode =>
+      Object.hash(sort, showDone, doneCollapsed, tableSort, timeline);
 }
 
 /// A Gantt view's timeline as the user left it.

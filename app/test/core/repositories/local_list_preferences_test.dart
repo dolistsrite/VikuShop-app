@@ -50,6 +50,19 @@ void main() {
       );
     });
 
+    test('a folded done part survives the round trip', () async {
+      await preferences.saveView(
+        'view:70',
+        const ViewPreferences(showDone: true, doneCollapsed: true),
+      );
+
+      expect(
+        await preferences.watchView('view:70').first,
+        const ViewPreferences(showDone: true, doneCollapsed: true),
+      );
+      expect(decodeViewPreferences(null).doneCollapsed, isFalse);
+    });
+
     test('every sort survives the round trip', () async {
       for (final sort in TaskListSort.values) {
         await preferences.saveView('view:70', ViewPreferences(sort: sort));

@@ -40,7 +40,8 @@ final class _RowDrag {
 /// was lifted, it is selected instead. Screen readers move it with the
 /// row's actions. The done part, nested rows and the tasks in [leavingIds]
 /// stay where they are; while the list selects ([selection]) no row
-/// lifts.
+/// lifts. The done part's heading folds it away and opens it again
+/// ([onDoneCollapsedChanged]), as the view's preferences remember.
 class ProjectListBody extends StatefulWidget {
   const new({
     required this.projectId,
@@ -63,6 +64,7 @@ class ProjectListBody extends StatefulWidget {
     this.onDueDate,
     this.onSelect,
     this.selection,
+    this.onDoneCollapsedChanged,
     super.key,
   });
 
@@ -98,6 +100,9 @@ class ProjectListBody extends StatefulWidget {
 
   /// Each row's selection while the list selects; null otherwise.
   final TaskRowSelection? Function(Task task)? selection;
+
+  /// Folds or opens the done part; null where the heading cannot.
+  final void Function({required bool collapsed})? onDoneCollapsedChanged;
 
   @override
   State<ProjectListBody> createState() => _ProjectListBodyState();
@@ -320,6 +325,9 @@ class _ProjectListBodyState extends State<ProjectListBody> {
     _groups = reorderable ? _groupsOf(model, widget.source) : const [];
     final doneRows = model.doneRows ?? const [];
     final doneCount = doneRows.where((row) => row.depth == 0).length;
+    final onDoneCollapsedChanged = widget.onDoneCollapsedChanged;
+    final doneCollapsed =
+        onDoneCollapsedChanged != null && widget.preferences.doneCollapsed;
     return ReadableWidth.builder(
       maxWidth: ReadableWidth.list,
       builder: (context, contentWidth, inset) => DragTarget<_RowDrag>(
@@ -345,9 +353,25 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                         title: l10n.projectTasksDoneSection,
                         count: doneCount,
                         countLabel: l10n.sectionTaskCount(doneCount),
+                        action: onDoneCollapsedChanged == null
+                            ? null
+                            : IconButton(
+                                key: const ValueKey('done-section-toggle'),
+                                tooltip: doneCollapsed
+                                    ? l10n.projectTasksDoneSectionShow
+                                    : l10n.projectTasksDoneSectionHide,
+                                icon: Icon(
+                                  doneCollapsed
+                                      ? Icons.expand_more
+                                      : Icons.expand_less,
+                                ),
+                                onPressed: () => onDoneCollapsedChanged(
+                                  collapsed: !doneCollapsed,
+                                ),
+                              ),
                       ),
                     ),
-                    _rows(doneRows),
+                    if (!doneCollapsed) _rows(doneRows),
                   ],
                   // Room for the floating action button below the last row.
                   const SliverSafeArea(
