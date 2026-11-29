@@ -2,15 +2,19 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+// The Kotlin namespace and App Group stay upstream's; the fork installs
+// beside the official app under its own application id and bundle ids.
 const _appId = 'io.vikunja.app';
 const _appGroup = 'group.$_appId';
+const _storeId = 'org.dolistsrite.vikunja';
+const _appName = 'Vikunja DL';
 
 void main() {
   group('Android', () {
-    test('applicationId and namespace are the app id', () {
+    test('applicationId is the store id, namespace the app id', () {
       final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 
-      expect(_assignments(gradle, 'applicationId'), [_appId]);
+      expect(_assignments(gradle, 'applicationId'), [_storeId]);
       expect(_assignments(gradle, 'namespace'), [_appId]);
     });
 
@@ -68,7 +72,7 @@ void main() {
       expect(declared, containsAll(receivers));
     });
 
-    test('the launcher label is Vikunja', () {
+    test('the launcher label is the app name', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml')
           .readAsStringSync();
 
@@ -76,7 +80,7 @@ void main() {
         RegExp(r'<application\b[^>]*\bandroid:label="([^"]*)"')
             .firstMatch(manifest)
             ?.group(1),
-        'Vikunja',
+        _appName,
       );
     });
   });
@@ -86,24 +90,24 @@ void main() {
         .readAsStringSync();
     final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
 
-    test('the bundle ids derive from the app id', () {
+    test('the bundle ids derive from the store id', () {
       expect(_settings(project, 'PRODUCT_BUNDLE_IDENTIFIER')..sort(), [
         for (final suffix in ['', '.RunnerTests', '.widgets'])
-          for (var i = 0; i < 3; i++) '$_appId$suffix',
+          for (var i = 0; i < 3; i++) '$_storeId$suffix',
       ]);
     });
 
-    test('the widget extension is named Vikunja', () {
+    test('the widget extension has the app name', () {
       expect(_settings(project, 'INFOPLIST_KEY_CFBundleDisplayName'), [
-        'Vikunja',
-        'Vikunja',
-        'Vikunja',
+        _appName,
+        _appName,
+        _appName,
       ]);
     });
 
-    test('the app is named Vikunja', () {
-      expect(_plistString(infoPlist, 'CFBundleDisplayName'), 'Vikunja');
-      expect(_plistString(infoPlist, 'CFBundleName'), 'Vikunja');
+    test('the app has the app name', () {
+      expect(_plistString(infoPlist, 'CFBundleDisplayName'), _appName);
+      expect(_plistString(infoPlist, 'CFBundleName'), _appName);
     });
 
     test('every entitlements file grants the App Group', () {

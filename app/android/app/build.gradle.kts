@@ -41,7 +41,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.vikunja.app"
+        applicationId = "org.dolistsrite.vikunja"
         minSdk = flutter.minSdkVersion
         // Not Flutter's default, so that a Flutter update cannot raise it
         // unnoticed: API 37 needs ACCESS_LOCAL_NETWORK for servers on the
