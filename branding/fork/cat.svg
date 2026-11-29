@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Vikunja DL: an orange cat face, emoji style. The fork's own logo
+       (branding/fork/README.md). Groups by id are reused by
+       build-fork-icons.py: #cat is the full colour face, #silhouette and
+       #cutouts make the one-colour glyph. -->
+  <defs>
+    <g id="silhouette">
+      <path d="M232 470 L250 160 Q258 118 296 140 L480 300 Z"/>
+      <path d="M792 470 L774 160 Q766 118 728 140 L544 300 Z"/>
+      <ellipse cx="512" cy="560" rx="330" ry="282"/>
+    </g>
+    <g id="cutouts">
+      <ellipse cx="390" cy="530" rx="60" ry="76"/>
+      <ellipse cx="634" cy="530" rx="60" ry="76"/>
+      <path d="M476 610 Q512 594 548 610 Q534 642 512 648 Q490 642 476 610 Z"/>
+      <path d="M512 646 Q512 690 472 692 Q446 690 440 664 M512 646 Q512 690 552 692 Q578 690 584 664"
+            fill="none" stroke="#000" stroke-width="18" stroke-linecap="round"/>
+    </g>
+    <g id="cat">
+      <g stroke="#C4570A" stroke-width="18" stroke-linejoin="round">
+        <path fill="#F7901E" d="M232 470 L250 160 Q258 118 296 140 L480 300 Z"/>
+        <path fill="#F7901E" d="M792 470 L774 160 Q766 118 728 140 L544 300 Z"/>
+      </g>
+      <path fill="#FFB0A3" d="M286 400 L292 214 Q296 196 312 206 L430 306 Z"/>
+      <path fill="#FFB0A3" d="M738 400 L732 214 Q728 196 712 206 L594 306 Z"/>
+      <ellipse cx="512" cy="560" rx="330" ry="282" fill="#F7901E" stroke="#C4570A" stroke-width="18"/>
+      <g stroke="#D9690F" stroke-width="30" stroke-linecap="round">
+        <path d="M512 300 L512 372"/>
+        <path d="M440 312 L456 368"/>
+        <path d="M584 312 L568 368"/>
+        <path d="M190 520 L246 530"/>
+        <path d="M834 520 L778 530"/>
+      </g>
+      <ellipse cx="460" cy="660" rx="84" ry="66" fill="#FFE6C7"/>
+      <ellipse cx="564" cy="660" rx="84" ry="66" fill="#FFE6C7"/>
+      <ellipse cx="318" cy="640" rx="48" ry="26" fill="#FF8FA3" opacity="0.65"/>
+      <ellipse cx="706" cy="640" rx="48" ry="26" fill="#FF8FA3" opacity="0.65"/>
+      <ellipse cx="390" cy="530" rx="60" ry="76" fill="#2B1B12"/>
+      <ellipse cx="634" cy="530" rx="60" ry="76" fill="#2B1B12"/>
+      <circle cx="410" cy="500" r="22" fill="#FFFFFF"/>
+      <circle cx="654" cy="500" r="22" fill="#FFFFFF"/>
+      <circle cx="374" cy="562" r="10" fill="#FFFFFF"/>
+      <circle cx="618" cy="562" r="10" fill="#FFFFFF"/>
+      <path fill="#FF6F86" d="M476 610 Q512 594 548 610 Q534 642 512 648 Q490 642 476 610 Z"/>
+      <path d="M512 646 Q512 690 472 692 Q446 690 440 664 M512 646 Q512 690 552 692 Q578 690 584 664"
+            fill="none" stroke="#4A2615" stroke-width="14" stroke-linecap="round"/>
+      <g stroke="#4A2615" stroke-width="9" stroke-linecap="round">
+        <path d="M330 660 L150 630"/>
+        <path d="M330 690 L156 712"/>
+        <path d="M694 660 L874 630"/>
+        <path d="M694 690 L868 712"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#cat"/>
+</svg>
