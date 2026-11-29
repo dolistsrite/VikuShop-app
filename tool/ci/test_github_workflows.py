@@ -16,7 +16,8 @@ COMPOSE = os.path.join(ROOT, 'test_servers', 'docker-compose.yaml')
 SERVER_CAPABILITIES = os.path.join(ROOT, 'packages', 'vikunja_domain', 'lib', 'src', 'server',
                                    'server_capabilities.dart')
 
-WORKFLOW_FILES = {'ci.yaml', 'release.yaml', 'upstream.yaml', 'contract-matrix.yaml', 'crowdin.yaml'}
+WORKFLOW_FILES = {'ci.yaml', 'release.yaml', 'upstream.yaml', 'contract-matrix.yaml', 'crowdin.yaml',
+                  'fork-builds.yaml'}
 ALLOWED_ACTIONS = {'actions/checkout', 'actions/cache', 'actions/setup-node', 'actions/upload-artifact',
                    'actions/download-artifact'}
 RUNNERS = {'ubuntu-24.04', 'xcode-27'}

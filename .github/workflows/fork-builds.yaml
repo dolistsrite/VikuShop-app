@@ -1,0 +1,86 @@
+name: Fork builds
+
+# The fork's installable builds on every push to main, as artifacts:
+# a release APK and an unsigned IPA (tool/ci/fork_build.sh).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fork-builds-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PUB_CACHE: ${{ github.workspace }}/.cache/pub
+  GRADLE_USER_HOME: ${{ github.workspace }}/.cache/gradle
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Flutter
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/flutter
+          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tool/ci/pins.sh') }}
+      - name: Cache pub
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/pub
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+      - name: Cache Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .cache/gradle/caches
+            .cache/gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/app/gradle.lockfile', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - run: tool/ci/fork_build.sh apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vikunja-dl-apk
+          path: build/fork/vikunja-dl-release.apk
+          if-no-files-found: error
+
+  # The image of the CI job `ios`, with the Xcode of upstream's releases.
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache Flutter
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/flutter
+          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tool/ci/pins.sh') }}
+      - name: Cache pub
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/pub
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+      - run: tool/ci/fork_build.sh ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vikunja-dl-ipa-unsigned
+          path: build/fork/vikunja-dl-unsigned.ipa
+          if-no-files-found: error
