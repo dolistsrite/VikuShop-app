@@ -13,11 +13,13 @@ import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
+import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/projects/application/board_moves.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_confirmations.dart';
@@ -39,6 +41,7 @@ import 'package:vikunja_mobile/features/tasks/application/display_settings.dart'
 import 'package:vikunja_mobile/features/tasks/application/new_task_keep_open_provider.dart';
 import 'package:vikunja_mobile/features/tasks/application/reminder_editing.dart';
 import 'package:vikunja_mobile/features/tasks/application/repeat_editor.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/create/compact_field_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/create/project_field.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/labels_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/reminders_section.dart';
@@ -516,6 +519,111 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
     if (picked != null && mounted) setState(() => _start = picked.toUtc());
   }
 
+  /// [value] as the compact row shows it: the shortcut, with the time
+  /// unless it is the start of the day, where it is on one; else the date.
+  String _compactDate(
+    AppLocalizations l10n,
+    MomentFormatter formatter,
+    List<DateShortcutOption> shortcuts,
+    DateTime? value,
+  ) {
+    if (value == null) return l10n.newTaskCompactNone;
+    final local = value.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    for (final option in shortcuts) {
+      if (option.day != day) continue;
+      final shortcut = shortcutLabel(l10n, option.shortcut);
+      return local == day
+          ? shortcut
+          : l10n.shortcutAtTime(shortcut, formatter.timeOfDay(local));
+    }
+    return formatter.absolute(value);
+  }
+
+  /// The start or due date's choices in a sheet: the shortcuts with their
+  /// days, Pick date and, once set, its removal. A start date from a
+  /// shortcut is the start of its day; a due date gets [defaultTime] like
+  /// its chips.
+  Future<void> _chooseDate({
+    required bool start,
+    required List<DateShortcutOption> shortcuts,
+    ClockTime? defaultTime,
+  }) async {
+    final l10n = context.l10n;
+    final material = MaterialLocalizations.of(context);
+    final current = (start ? _start : _due)?.toLocal();
+    final currentDay = current == null
+        ? null
+        : DateTime(current.year, current.month, current.day);
+    final choice = await showOptionSheet<_DateChoice>(
+      context,
+      title: start ? l10n.taskDetailStartDate : l10n.taskDetailDueDate,
+      options: [
+        for (final option in shortcuts)
+          SheetOption(
+            value: _OnShortcut(option),
+            label: shortcutLabel(l10n, option.shortcut),
+            subtitle: material.formatMediumDate(option.day),
+            selected: option.day == currentDay,
+          ),
+        SheetOption(value: const _PickDate(), label: l10n.newTaskPickDate),
+        if (current != null)
+          SheetOption(
+            value: const _ClearDate(),
+            label: start
+                ? l10n.taskEditClearStartDate
+                : l10n.taskEditClearDueDate,
+            destructive: true,
+          ),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case _OnShortcut(:final option):
+        setState(() {
+          if (start) {
+            _start = option.day.toUtc();
+          } else {
+            _due = _shortcutDue(option, defaultTime);
+          }
+        });
+      case _PickDate():
+        await (start ? _pickStart() : _pickDue());
+      case _ClearDate():
+        setState(() {
+          if (start) {
+            _start = null;
+          } else {
+            _due = null;
+          }
+        });
+    }
+  }
+
+  /// The priorities in a sheet, Unset first to take it away again.
+  Future<void> _choosePriority(int? current) async {
+    final l10n = context.l10n;
+    final picked = await showOptionSheet<int>(
+      context,
+      title: l10n.taskDetailPriority,
+      options: [
+        SheetOption(
+          value: 0,
+          label: l10n.priorityUnset,
+          selected: current == null || current == 0,
+        ),
+        for (final priority in _priorities)
+          SheetOption(
+            value: priority.value,
+            label: priorityLabel(l10n, priority),
+            selected: current == priority.value,
+          ),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _priority = picked == 0 ? null : picked);
+  }
+
   /// The due date [option]'s chip sets, dated at the tap: the chips can be
   /// a minute old, from before midnight or before a default time passed.
   DateTime _shortcutDue(DateShortcutOption option, ClockTime? defaultTime) {
@@ -980,11 +1088,6 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         ? null
         : DateTime(dueLocal.year, dueLocal.month, dueLocal.day);
     final dueOnShortcut = shortcuts.any((option) => option.day == dueDay);
-    final startLocal = _start?.toLocal();
-    final startDay = startLocal == null
-        ? null
-        : DateTime(startLocal.year, startLocal.month, startLocal.day);
-    final startOnShortcut = shortcuts.any((option) => option.day == startDay);
     final dueLocked = textDue != null;
     final textPriority = everyLine((plan) => plan.priorityFromText)
         ? taskPlans.first.priority
@@ -1004,6 +1107,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         : quickAddDateHint(plan);
 
     final keepOpen = ref.watch(newTaskKeepOpenProvider).value ?? false;
+    final compact =
+        ref.watch(compactNewTaskProvider).value ?? compactNewTaskByDefault;
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -1137,117 +1242,130 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                 : () => unawaited(_pickProject(projects, fallback?.id)),
           ),
         ),
-        // Closer to the chips than to the project field above; a row of
-        // chips already leaves a gap with its tap targets. The start comes
-        // first, as on a calendar: an offer is valid from its start.
-        TaskFormHeading(
-          icon: Icons.play_arrow_outlined,
-          text: l10n.taskDetailStartDate,
-          top: 10,
-          bottom: 0,
-        ),
-        DateShortcutChips(
-          key: const ValueKey('new-task-start'),
-          options: shortcuts,
-          selectedDay: startDay,
-          fieldLabel: l10n.taskDetailStartDate,
-          selectedTime:
-              startLocal == null ||
-                  (startLocal.hour == 0 && startLocal.minute == 0)
-              ? null
-              : formatter.timeOfDay(startLocal),
-          onSelected: (option) => setState(() => _start = option?.day.toUtc()),
-          trailing: [
-            if (_start case final start? when !startOnShortcut)
-              InputChip(
-                avatar: const SizedBox.shrink(),
-                avatarBoxConstraints: _chipIconBox,
-                deleteIconBoxConstraints: _chipIconBox,
-                label: Text(
-                  formatter.absolute(start),
-                  semanticsLabel: formatter.semanticsLabel(start),
-                ),
-                selected: true,
-                onDeleted: () => setState(() => _start = null),
-                deleteButtonTooltipMessage: l10n.taskEditClearStartDate,
-              ),
-            ActionChip(
-              avatar: Icon(
-                Icons.calendar_month_outlined,
-                color: colors.onSurfaceVariant,
-              ),
-              label: Text(l10n.newTaskPickDate),
-              onPressed: () => unawaited(_pickStart()),
-            ),
-          ],
-        ),
-        TaskFormHeading(
-          icon: Icons.calendar_today_outlined,
-          text: l10n.taskDetailDueDate,
-          note: dueLocked ? l10n.newTaskSetInTitle : null,
-          bottom: 0,
-        ),
-        DateShortcutChips(
-          options: shortcuts,
-          fieldLabel: l10n.taskDetailDueDate,
-          selectedDay: dueDay,
-          selectedTime: shownDue == null ? null : formatter.timeOfDay(shownDue),
-          enabled: !dueLocked,
-          onSelected: (option) => setState(
-            () => _due = option == null
-                ? null
-                : _shortcutDue(option, defaultDueTime),
-          ),
-          trailing: [
-            if (shownDue case final due? when !dueOnShortcut)
-              InputChip(
-                avatar: const SizedBox.shrink(),
-                avatarBoxConstraints: _chipIconBox,
-                deleteIconBoxConstraints: _chipIconBox,
-                label: Text(
-                  formatter.absolute(due),
-                  semanticsLabel: formatter.semanticsLabel(due),
-                ),
-                selected: true,
-                onDeleted: dueLocked ? null : () => setState(() => _due = null),
-                deleteButtonTooltipMessage: l10n.taskEditClearDueDate,
-              ),
-            ActionChip(
-              avatar: Icon(
-                Icons.calendar_month_outlined,
-                color: colors.onSurfaceVariant,
-              ),
-              label: Text(l10n.newTaskPickDate),
-              onPressed: dueLocked ? null : () => unawaited(_pickDue()),
-            ),
-          ],
-        ),
-        TaskFormHeading(
-          icon: Icons.flag_outlined,
-          text: l10n.taskDetailPriority,
-          note: priorityLocked ? l10n.newTaskSetInTitle : null,
-          bottom: 0,
-        ),
-        ChipRow(
-          children: [
-            for (final priority in _priorities)
-              ChoiceChip(
-                label: Text(
-                  priorityLabel(l10n, priority),
-                  semanticsLabel: l10n.prioritySemantics(
-                    priorityLabel(l10n, priority),
-                  ),
-                ),
-                selected: shownPriority == priority.value,
-                // Tapping the chosen one again unsets it.
-                onSelected: priorityLocked
+        if (compact)
+          CompactFieldRow(
+            fields: [
+              CompactField(
+                key: const ValueKey('compact-start'),
+                icon: Icons.play_arrow_outlined,
+                label: l10n.taskDetailStartDate,
+                value: _compactDate(l10n, formatter, shortcuts, _start),
+                valueSemanticsLabel: _start == null
                     ? null
-                    : (selected) => setState(
-                        () => _priority = selected ? priority.value : null,
+                    : formatter.semanticsLabel(_start!),
+                onPressed: () =>
+                    unawaited(_chooseDate(start: true, shortcuts: shortcuts)),
+              ),
+              CompactField(
+                key: const ValueKey('compact-due'),
+                icon: Icons.calendar_today_outlined,
+                label: l10n.taskDetailDueDate,
+                value: _compactDate(l10n, formatter, shortcuts, shownDue),
+                valueSemanticsLabel: shownDue == null
+                    ? null
+                    : formatter.semanticsLabel(shownDue),
+                onPressed: dueLocked
+                    ? null
+                    : () => unawaited(
+                        _chooseDate(
+                          start: false,
+                          shortcuts: shortcuts,
+                          defaultTime: defaultDueTime,
+                        ),
                       ),
               ),
-          ],
-        ),
+              CompactField(
+                key: const ValueKey('compact-priority'),
+                icon: Icons.flag_outlined,
+                label: l10n.taskDetailPriority,
+                value: switch (shownPriority) {
+                  final value? when value > 0 => priorityLabel(
+                    l10n,
+                    TaskPriority.fromValue(value),
+                  ),
+                  _ => l10n.priorityUnset,
+                },
+                onPressed: priorityLocked
+                    ? null
+                    : () => unawaited(_choosePriority(shownPriority)),
+              ),
+            ],
+          )
+        else ...[
+          // Closer to the chips than to the project field above; a row of
+          // chips already leaves a gap with its tap targets.
+          TaskFormHeading(
+            icon: Icons.calendar_today_outlined,
+            text: l10n.taskDetailDueDate,
+            note: dueLocked ? l10n.newTaskSetInTitle : null,
+            top: 10,
+            bottom: 0,
+          ),
+          DateShortcutChips(
+            options: shortcuts,
+            selectedDay: dueDay,
+            selectedTime: shownDue == null
+                ? null
+                : formatter.timeOfDay(shownDue),
+            enabled: !dueLocked,
+            onSelected: (option) => setState(
+              () => _due = option == null
+                  ? null
+                  : _shortcutDue(option, defaultDueTime),
+            ),
+            trailing: [
+              if (shownDue case final due? when !dueOnShortcut)
+                InputChip(
+                  avatar: const SizedBox.shrink(),
+                  avatarBoxConstraints: _chipIconBox,
+                  deleteIconBoxConstraints: _chipIconBox,
+                  label: Text(
+                    formatter.absolute(due),
+                    semanticsLabel: formatter.semanticsLabel(due),
+                  ),
+                  selected: true,
+                  onDeleted: dueLocked
+                      ? null
+                      : () => setState(() => _due = null),
+                  deleteButtonTooltipMessage: l10n.taskEditClearDueDate,
+                ),
+              ActionChip(
+                avatar: Icon(
+                  Icons.calendar_month_outlined,
+                  color: colors.onSurfaceVariant,
+                ),
+                label: Text(l10n.newTaskPickDate),
+                onPressed: dueLocked ? null : () => unawaited(_pickDue()),
+              ),
+            ],
+          ),
+          TaskFormHeading(
+            icon: Icons.flag_outlined,
+            text: l10n.taskDetailPriority,
+            note: priorityLocked ? l10n.newTaskSetInTitle : null,
+            bottom: 0,
+          ),
+          ChipRow(
+            children: [
+              for (final priority in _priorities)
+                ChoiceChip(
+                  label: Text(
+                    priorityLabel(l10n, priority),
+                    semanticsLabel: l10n.prioritySemantics(
+                      priorityLabel(l10n, priority),
+                    ),
+                  ),
+                  selected: shownPriority == priority.value,
+                  // Tapping the chosen one again unsets it.
+                  onSelected: priorityLocked
+                      ? null
+                      : (selected) => setState(
+                          () => _priority = selected ? priority.value : null,
+                        ),
+                ),
+            ],
+          ),
+        ],
         if (_moreOptions) ...[
           Padding(
             key: _moreOptionsKey,
@@ -1431,4 +1549,23 @@ TextEditingValue _withoutAdded(TextEditingValue value, String added) {
           )
         : TextRange.empty,
   );
+}
+
+/// A choice in the compact row's date sheet.
+sealed class _DateChoice {
+  const new();
+}
+
+final class _OnShortcut extends _DateChoice {
+  const new(this.option);
+
+  final DateShortcutOption option;
+}
+
+final class _PickDate extends _DateChoice {
+  const new();
+}
+
+final class _ClearDate extends _DateChoice {
+  const new();
 }

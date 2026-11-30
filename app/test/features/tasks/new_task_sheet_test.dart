@@ -47,11 +47,9 @@ void main() {
       find.ancestor(of: find.text(title), matching: find.byType(ProjectField));
 
   /// A chip's text [label], also while it shows its time after it.
-  Finder chipText(String label) => outsideStartRow(
-    find.descendant(
-      of: find.byType(NewTaskSheet),
-      matching: find.textContaining(RegExp('^${RegExp.escape(label)}( |\$)')),
-    ),
+  Finder chipText(String label) => find.descendant(
+    of: find.byType(NewTaskSheet),
+    matching: find.textContaining(RegExp('^${RegExp.escape(label)}( |\$)')),
   );
 
   Finder choiceChip(String label) =>
@@ -823,37 +821,100 @@ void main() {
     );
   });
 
-  testWidgets('a start date chip above the due date gives every task the '
-      "start of that day, apart from the due date's chips", (tester) async {
-    await harness.open(tester);
-    await typeLine(tester, 'Offer');
+  group('compact', () {
+    Finder field(String key) => find.byKey(ValueKey('compact-$key'));
 
-    final startRow = find.byKey(const ValueKey('new-task-start'));
-    final startTomorrow = find.descendant(
-      of: startRow,
-      matching: find.textContaining(en.shortcutTomorrow),
-    );
-    await tester.ensureVisible(startTomorrow);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSemantics(startTomorrow).label,
-      en.shortcutFieldSemantics(
-        en.taskDetailStartDate,
-        en.shortcutTomorrow,
-        'Sun, Oct 11',
-      ),
-    );
-    await tester.tap(startTomorrow);
-    await tester.pumpAndSettle();
+    String fieldLabel(WidgetTester tester, String key) =>
+        tester.getSemantics(field(key)).label;
 
-    await tester.ensureVisible(addButton());
-    await tester.pumpAndSettle();
-    await tester.tap(addButton());
-    await tester.pumpAndSettle();
+    Future<void> choose(WidgetTester tester, String key, String option) async {
+      await tester.ensureVisible(field(key));
+      await tester.pumpAndSettle();
+      await tester.tap(field(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
 
-    final submit = harness.service.submits.single;
-    expect(submit.extras.startDate, DateTime(2026, 10, 11).toUtc());
-    expect(submit.fallbackDueDate, isNull);
+    testWidgets('start, due date and priority sit side by side instead of '
+        'the rows of chips', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await harness.open(tester, compact: true);
+
+      expect(choiceChip(en.shortcutTomorrow), findsNothing);
+      expect(choiceChip(en.priorityHigh), findsNothing);
+      final tops = [
+        for (final key in ['start', 'due', 'priority'])
+          tester.getTopLeft(field(key)).dy,
+      ];
+      expect(tops.toSet(), hasLength(1));
+      expect(
+        fieldLabel(tester, 'start'),
+        '${en.taskDetailStartDate}: ${en.newTaskCompactNone}',
+      );
+      expect(
+        fieldLabel(tester, 'priority'),
+        '${en.taskDetailPriority}: ${en.priorityUnset}',
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('each opens its choices; Add gives the tasks the start of '
+        "the day, the due date at the user's time and the priority", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await harness.open(tester, compact: true);
+      await typeLine(tester, 'Offer');
+
+      await choose(tester, 'start', en.shortcutTomorrow);
+      expect(
+        fieldLabel(tester, 'start'),
+        startsWith('${en.taskDetailStartDate}: '),
+      );
+      expect(
+        find.descendant(
+          of: field('start'),
+          matching: find.text(en.shortcutTomorrow),
+        ),
+        findsOneWidget,
+      );
+      await choose(tester, 'due', en.shortcutNextWeek);
+      await choose(tester, 'priority', en.priorityHigh);
+
+      await tester.ensureVisible(addButton());
+      await tester.pumpAndSettle();
+      await tester.tap(addButton());
+      await tester.pumpAndSettle();
+
+      final submit = harness.service.submits.single;
+      expect(submit.extras.startDate, DateTime(2026, 10, 11).toUtc());
+      expect(submit.fallbackDueDate, DateTime(2026, 10, 17, 12).toUtc());
+      expect(submit.fallbackPriority, TaskPriority.high.value);
+      semantics.dispose();
+    });
+
+    testWidgets('a set date can be removed from its choices', (tester) async {
+      await harness.open(tester, compact: true);
+      await choose(tester, 'start', en.shortcutToday);
+      expect(
+        find.descendant(
+          of: field('start'),
+          matching: find.text(en.shortcutToday),
+        ),
+        findsOneWidget,
+      );
+
+      await choose(tester, 'start', en.taskEditClearStartDate);
+
+      expect(
+        find.descendant(
+          of: field('start'),
+          matching: find.text(en.newTaskCompactNone),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('Add gives every task the description as HTML, the labels, '
