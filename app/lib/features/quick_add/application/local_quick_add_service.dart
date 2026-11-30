@@ -271,6 +271,7 @@ final class LocalQuickAddService implements QuickAddService {
             title: cut.title,
             description: '${sharedTextHtml(cut.rest)}${extras.description}',
             dueDate: plan.dueDate,
+            startDate: extras.startDate,
             priority: TaskPriority.fromValue(plan.priority ?? 0),
             repeatAfter: repeat?.repeatAfter ?? extras.repeatAfter,
             repeatMode: repeat?.mode ?? extras.repeatMode,

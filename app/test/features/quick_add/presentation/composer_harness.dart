@@ -175,9 +175,25 @@ MagicTextEditingController composerController(WidgetTester tester) =>
     tester.widget<TextField>(composerField()).controller!
         as MagicTextEditingController;
 
-/// The sheet's control showing [text].
-Finder inSheet(String text) =>
-    find.descendant(of: find.byType(NewTaskSheet), matching: find.text(text));
+/// The start date's row of chips, above the due date's.
+const startDateRowKey = ValueKey('new-task-start');
+
+/// What [finder] finds outside the start date's row, whose chips repeat
+/// the due date's.
+Finder outsideStartRow(Finder finder) => find.byElementPredicate((element) {
+  if (!finder.evaluate().contains(element)) return false;
+  var inStartRow = false;
+  element.visitAncestorElements((ancestor) {
+    inStartRow = ancestor.widget.key == startDateRowKey;
+    return !inStartRow;
+  });
+  return !inStartRow;
+}, description: 'outside the start date row: $finder');
+
+/// The sheet's control showing [text], outside the start date's row.
+Finder inSheet(String text) => outsideStartRow(
+  find.descendant(of: find.byType(NewTaskSheet), matching: find.text(text)),
+);
 
 /// Taps the sheet's chip or button showing [text], after scrolling its row
 /// and the sheet to it.
