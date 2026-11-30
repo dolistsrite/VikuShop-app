@@ -10408,5 +10408,6 @@
   "taskRowHideSubtasks": "Unteraufgaben ausblenden",
   "projectFavoritesFirstChip": "Favoriten zuerst",
   "projectShareNext": "Danach freigeben",
-  "projectShareNextSubtitle": "Personen und Teams einladen, sobald es angelegt ist"
+  "projectShareNextSubtitle": "Personen und Teams einladen, sobald es angelegt ist",
+  "projectHideNotStartedChip": "Ab Startdatum"
 }
