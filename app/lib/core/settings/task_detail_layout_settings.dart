@@ -13,8 +13,9 @@ const fullHeightTaskDetailKey = 'taskdetail.fullheight';
 const fullHeightTaskDetailByDefault = false;
 
 /// Whether the sheet with a task's details opens at its full height
-/// instead of two thirds of the screen, so that it does not grow while it
-/// is used. Device-wide; the sheet is Android's.
+/// instead of two thirds of the screen (Android's sheet), and the new task
+/// sheet takes the full height with its form at the top, so that neither
+/// moves while it is used. Device-wide.
 @Riverpod(keepAlive: true)
 class FullHeightTaskDetail extends _$FullHeightTaskDetail {
   @override

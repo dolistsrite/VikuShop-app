@@ -49,9 +49,7 @@ class AppearanceSection extends ConsumerWidget {
               ref.read(useSystemColorsProvider.notifier).set(enabled: value),
             ),
           ),
-        // Android's sheet; iOS shows the details in its own.
-        if (!_isApple(Theme.of(context).platform))
-          const _FullHeightTaskDetailTile(),
+        const _FullHeightTaskDetailTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -162,9 +160,6 @@ class _ThemeRow extends ConsumerWidget {
     );
   }
 }
-
-bool _isApple(TargetPlatform platform) =>
-    platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 
 /// Whether a task's details open at full height.
 class _FullHeightTaskDetailTile extends ConsumerWidget {

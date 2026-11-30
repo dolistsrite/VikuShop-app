@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/quick_add_help_sheet.dart';
@@ -819,6 +821,32 @@ void main() {
       tester.getRect(inSheet(en.priorityLow)).bottom,
       lessThanOrEqualTo(description.top),
     );
+  });
+
+  testWidgets('at full height the sheet fills the screen with its form at '
+      'the top, which stays when the keyboard goes', (tester) async {
+    await harness.open(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(NewTaskSheet)),
+    );
+    await container.read(fullHeightTaskDetailProvider.future);
+    await container
+        .read(fullHeightTaskDetailProvider.notifier)
+        .set(enabled: true);
+    await tester.pumpAndSettle();
+
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      tester.getSize(find.byType(NewTaskSheet)).height,
+      greaterThan(screen.height * 0.8),
+    );
+    final title = tester.getTopLeft(composerField()).dy;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(composerField()).dy, title);
+    expect(tester.getBottomLeft(addButton()).dy, lessThan(screen.height - 300));
   });
 
   testWidgets('Add gives every task the description as HTML, the labels, '
