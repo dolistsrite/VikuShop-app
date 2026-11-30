@@ -8,6 +8,7 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/network/client_identity.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/description_editor/application/description_target.dart';
@@ -1310,6 +1311,25 @@ void main() {
         expect(tester.getSize(sheet()).height, closeTo(full, 1));
       });
     }
+
+    testWidgets('with full height on, the sheet opens at its full height and '
+        'stays there when the field gets the focus', (tester) async {
+      await pumpApp(tester, size: const Size(400, 800));
+      final container = containerOf(tester);
+      await container.read(fullHeightTaskDetailProvider.future);
+      await container
+          .read(fullHeightTaskDetailProvider.notifier)
+          .set(enabled: true);
+      await showDetail(tester);
+      final first = tester.getSize(sheet()).height;
+
+      await tester.tap(field());
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(sheet()).height, closeTo(first, 1));
+      // Taller than the usual first height of 0.65 of the room.
+      expect(first, greaterThan(800 * 0.7));
+    });
 
     testWidgets("with iOS's Reduce Motion the sheet opens at a comment "
         'without a scroll animation', (tester) async {

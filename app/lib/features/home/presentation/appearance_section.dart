@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 
@@ -48,6 +49,9 @@ class AppearanceSection extends ConsumerWidget {
               ref.read(useSystemColorsProvider.notifier).set(enabled: value),
             ),
           ),
+        // Android's sheet; iOS shows the details in its own.
+        if (!_isApple(Theme.of(context).platform))
+          const _FullHeightTaskDetailTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -154,6 +158,37 @@ class _ThemeRow extends ConsumerWidget {
             child: control,
           ),
         ],
+      ),
+    );
+  }
+}
+
+bool _isApple(TargetPlatform platform) =>
+    platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+
+/// Whether a task's details open at full height.
+class _FullHeightTaskDetailTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(fullHeightTaskDetailProvider).value ??
+        fullHeightTaskDetailByDefault;
+    return SwitchListTile(
+      secondary: const Icon(Icons.vertical_align_top),
+      title: Text(l10n.fullHeightTaskDetailTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.fullHeightTaskDetailSubtitle),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(fullHeightTaskDetailProvider.notifier).set(enabled: value),
       ),
     );
   }

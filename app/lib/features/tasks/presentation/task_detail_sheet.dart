@@ -22,6 +22,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_details_repository.dart';
 import 'package:vikunja_mobile/core/repositories/task_details_repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/storage/comment_drafts.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
@@ -127,8 +128,9 @@ Future<void> showTaskDetail(
 
 /// The Android sheet, which grows to its full height when the comment
 /// field gets the focus: at its first height the keyboard would leave the
-/// list next to no room.
-class _DraggableTaskDetail extends StatefulWidget {
+/// list next to no room. With [FullHeightTaskDetail] it opens at its full
+/// height.
+class _DraggableTaskDetail extends ConsumerStatefulWidget {
   const new({
     required this.task,
     required this.messengerBelow,
@@ -142,10 +144,11 @@ class _DraggableTaskDetail extends StatefulWidget {
   final TaskBoardOrigin? board;
 
   @override
-  State<_DraggableTaskDetail> createState() => _DraggableTaskDetailState();
+  ConsumerState<_DraggableTaskDetail> createState() =>
+      _DraggableTaskDetailState();
 }
 
-class _DraggableTaskDetailState extends State<_DraggableTaskDetail> {
+class _DraggableTaskDetailState extends ConsumerState<_DraggableTaskDetail> {
   static const _fullSize = 0.95;
   final _sheet = DraggableScrollableController();
 
@@ -169,11 +172,16 @@ class _DraggableTaskDetailState extends State<_DraggableTaskDetail> {
     );
   }
 
+  /// Read once: the sheet's first height.
+  late final bool _full =
+      ref.read(fullHeightTaskDetailProvider).value ??
+      fullHeightTaskDetailByDefault;
+
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(
     controller: _sheet,
     expand: false,
-    initialChildSize: 0.65,
+    initialChildSize: _full ? _fullSize : 0.65,
     minChildSize: 0.3,
     maxChildSize: _fullSize,
     builder: (context, scrollController) => TaskDetailSheet(
