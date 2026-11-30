@@ -77,31 +77,38 @@ final class ProjectTreePreferences {
 String listKeyFor({required int projectId, required int viewId}) =>
     viewId == 0 ? 'project:$projectId' : 'view:$viewId';
 
-/// How the user left one view: [sort] and [showDone] for a list view (and
-/// [showDone] for a table view), [tableSort] for a table view, [timeline]
-/// for a Gantt view.
+/// How the user left one view: [sort], [showDone] and [foldedTaskIds] for
+/// a list view (and [showDone] for a table view), [tableSort] for a table
+/// view, [timeline] for a Gantt view.
 @immutable
 final class ViewPreferences {
   const new({
     this.sort = TaskListSort.manual,
     this.showDone = false,
+    this.foldedTaskIds = const {},
     this.tableSort = TableSort.defaultSort,
     this.timeline = const TimelinePreferences(),
   });
 
   final TaskListSort sort;
   final bool showDone;
+
+  /// The tasks whose subtasks a list view hides under them; every task's
+  /// show by default.
+  final Set<int> foldedTaskIds;
   final TableSort tableSort;
   final TimelinePreferences timeline;
 
   ViewPreferences copyWith({
     TaskListSort? sort,
     bool? showDone,
+    Set<int>? foldedTaskIds,
     TableSort? tableSort,
     TimelinePreferences? timeline,
   }) => ViewPreferences(
     sort: sort ?? this.sort,
     showDone: showDone ?? this.showDone,
+    foldedTaskIds: foldedTaskIds ?? this.foldedTaskIds,
     tableSort: tableSort ?? this.tableSort,
     timeline: timeline ?? this.timeline,
   );
@@ -111,11 +118,18 @@ final class ViewPreferences {
       other is ViewPreferences &&
       other.sort == sort &&
       other.showDone == showDone &&
+      setEquals(other.foldedTaskIds, foldedTaskIds) &&
       other.tableSort == tableSort &&
       other.timeline == timeline;
 
   @override
-  int get hashCode => Object.hash(sort, showDone, tableSort, timeline);
+  int get hashCode => Object.hash(
+    sort,
+    showDone,
+    Object.hashAllUnordered(foldedTaskIds),
+    tableSort,
+    timeline,
+  );
 }
 
 /// A Gantt view's timeline as the user left it.

@@ -40,7 +40,8 @@ final class _RowDrag {
 /// was lifted, it is selected instead. Screen readers move it with the
 /// row's actions. The done part, nested rows and the tasks in [leavingIds]
 /// stay where they are; while the list selects ([selection]) no row
-/// lifts.
+/// lifts. A row with subtasks folds them away below its texts and shows
+/// them again ([onFoldedChanged]), as the view's preferences remember.
 class ProjectListBody extends StatefulWidget {
   const new({
     required this.projectId,
@@ -63,6 +64,7 @@ class ProjectListBody extends StatefulWidget {
     this.onDueDate,
     this.onSelect,
     this.selection,
+    this.onFoldedChanged,
     super.key,
   });
 
@@ -98,6 +100,9 @@ class ProjectListBody extends StatefulWidget {
 
   /// Each row's selection while the list selects; null otherwise.
   final TaskRowSelection? Function(Task task)? selection;
+
+  /// Folds or shows a task's subtasks; null where the rows cannot.
+  final void Function(Task task, {required bool folded})? onFoldedChanged;
 
   @override
   State<ProjectListBody> createState() => _ProjectListBodyState();
@@ -515,6 +520,14 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       selectOnLongPress: selectOnLongPress,
       selection: widget.selection?.call(task),
       actions: actions,
+      subtasks: switch (widget.onFoldedChanged) {
+        final onFoldedChanged? when row.subtaskCount > 0 => TaskRowSubtasks(
+          count: row.subtaskCount,
+          folded: row.folded,
+          onFoldedChanged: (folded) => onFoldedChanged(task, folded: folded),
+        ),
+        _ => null,
+      },
     );
   }
 }

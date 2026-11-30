@@ -51,6 +51,7 @@ class TaskRow extends ConsumerWidget {
     this.selectOnLongPress = true,
     this.selection,
     this.actions = const {},
+    this.subtasks,
     super.key,
   });
 
@@ -93,6 +94,10 @@ class TaskRow extends ConsumerWidget {
   /// Null while the list does not select.
   final TaskRowSelection? selection;
   final Map<CustomSemanticsAction, VoidCallback> actions;
+
+  /// The button below the texts that folds the subtasks nested under the
+  /// row and shows them again; null where the list offers none.
+  final TaskRowSubtasks? subtasks;
 
   static const _indentPerLevel = 22.0;
   static const _maxIndentedLevels = 4;
@@ -313,6 +318,9 @@ class TaskRow extends ConsumerWidget {
                                   ),
                                 ),
                               ),
+                            if (subtasks case final subtasks?
+                                when selection == null)
+                              _SubtasksToggle(subtasks: subtasks),
                           ],
                         ),
                       ),
@@ -379,6 +387,55 @@ final class TaskRowSelection {
 
   final bool selected;
   final ValueChanged<bool>? onChanged;
+}
+
+/// What [TaskRow.subtasks] shows and does.
+@immutable
+final class TaskRowSubtasks {
+  const new({
+    required this.count,
+    required this.folded,
+    required this.onFoldedChanged,
+  });
+
+  final int count;
+  final bool folded;
+  final ValueChanged<bool> onFoldedChanged;
+}
+
+/// "3 subtasks" with a chevron, below a row's texts; screen readers hear
+/// whether the subtasks show.
+class _SubtasksToggle extends StatelessWidget {
+  const new({required this.subtasks});
+
+  final TaskRowSubtasks subtasks;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final folded = subtasks.folded;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: MergeSemantics(
+        child: Semantics(
+          expanded: !folded,
+          onTapHint: folded
+              ? l10n.taskRowShowSubtasks
+              : l10n.taskRowHideSubtasks,
+          child: TextButton.icon(
+            key: const ValueKey('subtasks-toggle'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () => subtasks.onFoldedChanged(!folded),
+            icon: Icon(folded ? Icons.chevron_right : Icons.expand_more),
+            label: Text(l10n.taskRowSubtaskCount(subtasks.count)),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// In place of the done checkbox while the list selects; the row itself

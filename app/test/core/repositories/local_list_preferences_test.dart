@@ -50,6 +50,23 @@ void main() {
       );
     });
 
+    test('folded tasks survive the round trip', () async {
+      await preferences.saveView(
+        'view:70',
+        const ViewPreferences(foldedTaskIds: {3, 1}),
+      );
+
+      expect((await preferences.watchView('view:70').first).foldedTaskIds, {
+        1,
+        3,
+      });
+      expect(decodeViewPreferences(null).foldedTaskIds, isEmpty);
+      expect(
+        decodeViewPreferences('{"folded_tasks": [2, "x", null]}').foldedTaskIds,
+        {2},
+      );
+    });
+
     test('every sort survives the round trip', () async {
       for (final sort in TaskListSort.values) {
         await preferences.saveView('view:70', ViewPreferences(sort: sort));

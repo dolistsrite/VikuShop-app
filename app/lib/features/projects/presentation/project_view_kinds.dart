@@ -123,6 +123,7 @@ final class ProjectViewFrame {
     required this.onDueDate,
     required this.onSelect,
     required this.selection,
+    this.onFoldedChanged,
   });
 
   final int projectId;
@@ -165,6 +166,9 @@ final class ProjectViewFrame {
 
   /// Each row's selection while the list selects; null otherwise.
   final TaskRowSelection? Function(Task task)? selection;
+
+  /// Folds or shows a task's subtasks in a list view; null where it cannot.
+  final void Function(Task task, {required bool folded})? onFoldedChanged;
 }
 
 /// The body of [content], the view chosen or, while that one loads, the
@@ -357,6 +361,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       onDueDate: frame.onDueDate,
       onSelect: frame.onSelect,
       selection: frame.selection,
+      onFoldedChanged: frame.onFoldedChanged,
       leavingIds: leaving.keys.toSet(),
       onReorder: reorderView == null || repository == null
           ? null

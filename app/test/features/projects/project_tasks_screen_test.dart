@@ -461,6 +461,67 @@ void main() {
     expect(data.tasks.projectListRefreshes, [(1, 12)]);
   });
 
+  testWidgets('a row folds its subtasks away below its texts and shows '
+      'them again, remembered for the view', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpProject(tester);
+    final parentToggle = find.descendant(
+      of: find.ancestor(
+        of: find.text('Parent'),
+        matching: find.byType(TaskRow),
+      ),
+      matching: find.byKey(const ValueKey('subtasks-toggle')),
+    );
+
+    expect(
+      find.descendant(of: parentToggle, matching: find.text('2 subtasks')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(parentToggle),
+      isSemantics(isButton: true, isExpanded: true, hasExpandedState: true),
+    );
+    // Only rows with subtasks get the button.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Seven'),
+          matching: find.byType(TaskRow),
+        ),
+        matching: find.byKey(const ValueKey('subtasks-toggle')),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(parentToggle);
+    await tester.pumpAndSettle();
+
+    expect(rows(tester), [
+      ('Seven', 0),
+      ('Parent', 0),
+      ('Eight', 0),
+      ('Orphan', 0),
+    ]);
+    expect(data.listPreferences.saves, ['view view:11']);
+    expect(data.listPreferences.views['view:11']?.foldedTaskIds, {1});
+    expect(
+      tester.getSemantics(parentToggle),
+      isSemantics(isButton: true, isExpanded: false, hasExpandedState: true),
+    );
+
+    await tester.tap(parentToggle);
+    await tester.pumpAndSettle();
+
+    expect(rows(tester).sublist(1, 5), [
+      ('Parent', 0),
+      ('Open child', 1),
+      ('Grandchild', 2),
+      ('Done child', 1),
+    ]);
+    expect(data.listPreferences.views['view:11']?.foldedTaskIds, isEmpty);
+    semantics.dispose();
+  });
+
   testWidgets('switching views keeps the tabs and the rows on screen while '
       'the other view loads', (tester) async {
     final semantics = tester.ensureSemantics();

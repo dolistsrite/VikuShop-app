@@ -25,7 +25,13 @@ int resolveViewId(List<ProjectView> views, {ProjectViewKind? defaultKind}) {
 
 @immutable
 final class ProjectListRow {
-  const new(this.task, this.depth, {this.parent});
+  const new(
+    this.task,
+    this.depth, {
+    this.parent,
+    this.subtaskCount = 0,
+    this.folded = false,
+  });
 
   final Task task;
 
@@ -34,6 +40,12 @@ final class ProjectListRow {
 
   /// The row this one is nested under; null at the top level.
   final Task? parent;
+
+  /// The subtasks the list nests under this row, shown or folded.
+  final int subtaskCount;
+
+  /// Its subtasks are hidden ([ViewPreferences.foldedTaskIds]).
+  final bool folded;
 }
 
 @immutable
@@ -115,7 +127,19 @@ ProjectListModel buildProjectListModel(
     final rows = <ProjectListRow>[];
     void add(TaskTreeNode node, Task? parent) {
       final task = shownById[node.task.id] ?? node.task;
-      rows.add(ProjectListRow(task, node.depth, parent: parent));
+      final folded =
+          node.children.isNotEmpty &&
+          preferences.foldedTaskIds.contains(task.id);
+      rows.add(
+        ProjectListRow(
+          task,
+          node.depth,
+          parent: parent,
+          subtaskCount: node.children.length,
+          folded: folded,
+        ),
+      );
+      if (folded) return;
       for (final child in node.children) {
         add(child, task);
       }
