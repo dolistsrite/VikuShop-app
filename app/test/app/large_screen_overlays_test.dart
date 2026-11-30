@@ -586,7 +586,8 @@ void main() {
         );
       }
     }
-    expect(found, 11);
+    // This fork's option choices are a dialog, not a sheet.
+    expect(found, 10);
   });
 
   test('every Material date and time picker is built by '

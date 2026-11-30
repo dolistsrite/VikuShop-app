@@ -30,51 +30,37 @@ final class SheetOption<T> {
   final String? subtitleSemanticsLabel;
 }
 
-/// One choice out of [options] in a sheet over the page, the current one
-/// checked; null when dismissed. A Cupertino sheet on iOS, a draggable
-/// bottom sheet elsewhere, like the project picker.
+/// One choice out of [options] over the page, the current one checked;
+/// null when dismissed. This fork shows them in a dialog that appears at
+/// once, on every platform.
 Future<T?> showOptionSheet<T extends Object>(
   BuildContext context, {
   required String title,
   required List<SheetOption<T>> options,
 }) {
-  switch (Theme.of(context).platform) {
-    case TargetPlatform.iOS || TargetPlatform.macOS:
-      return showReadableCupertinoSheet<T>(
-        context: context,
-        showDragHandle: true,
-        scrollableBuilder: (context, scrollController) => Material(
-          color: Theme.of(context).colorScheme.surface,
-          child: SafeArea(
-            top: false,
-            child: _OptionList(
-              title: title,
-              options: options,
-              scrollController: scrollController,
-            ),
-          ),
+  // This fork shows the choices at once in a dialog over the page, on
+  // every platform, instead of a sheet that slides up.
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: sheetBarrierLabel(context),
+    barrierColor: Colors.black54,
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 420,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
         ),
-      );
-    case _:
-      return showModalBottomSheet<T>(
-        context: context,
-        barrierLabel: sheetBarrierLabel(context),
-        useRootNavigator: true,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (context) => DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.6,
-          maxChildSize: 0.95,
-          builder: (context, scrollController) => _OptionList(
-            title: title,
-            options: options,
-            scrollController: scrollController,
-          ),
+        child: _OptionList(
+          title: title,
+          options: options,
+          scrollController: null,
         ),
-      );
-  }
+      ),
+    ),
+  );
 }
 
 class _OptionList<T extends Object> extends StatelessWidget {
@@ -86,13 +72,15 @@ class _OptionList<T extends Object> extends StatelessWidget {
 
   final String title;
   final List<SheetOption<T>> options;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView.builder(
       controller: scrollController,
+      shrinkWrap: true,
+      padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: options.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {

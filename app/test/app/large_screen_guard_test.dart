@@ -159,7 +159,9 @@ void main() {
             expectRect('task sheet', tester.getRect(sheet));
             await _close(tester, sheet);
           } else {
-            final sheet = find.byType(BottomSheet);
+            final sheet = find.byWidgetPredicate(
+              (widget) => widget is Dialog || widget is BottomSheet,
+            );
             expectRect('task sheet', _firstMaterialUnder(tester, sheet));
             await _close(tester, sheet);
 

@@ -146,8 +146,14 @@ void main() {
   );
 
   /// The option sheet, picker or reminders sheet over the detail.
-  Finder over(Finder finder) =>
-      find.descendant(of: find.byType(BottomSheet).last, matching: finder);
+  Finder over(Finder finder) => find.descendant(
+    of: find
+        .byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        )
+        .last,
+    matching: finder,
+  );
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -497,7 +503,12 @@ void main() {
 
     await tester.tap(inSheet(find.text(en.taskDetailPriority)));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
+      findsOneWidget,
+    );
     expect(data.tasks.updates, isEmpty);
     semantics.dispose();
   });
@@ -645,7 +656,9 @@ void main() {
       tester,
       find.descendant(of: pane, matching: find.text(en.taskDetailPriority)),
     );
-    final options = find.byType(BottomSheet);
+    final options = find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    );
     expect(options, findsOneWidget);
     expect(find.descendant(of: pane, matching: options), findsNothing);
     expect(pane, findsOneWidget);
@@ -654,7 +667,12 @@ void main() {
     expect(data.tasks.updates, [
       (1, TaskChanges(priority: TaskPriority.doNow.value)),
     ]);
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
+      findsNothing,
+    );
     expect(
       find.descendant(of: pane, matching: find.text(en.priorityDoNow)),
       findsOneWidget,

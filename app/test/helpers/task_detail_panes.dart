@@ -48,13 +48,20 @@ final Finder paneMoreMenu = inPane(
 /// The sheet of the platform: Material's bottom sheet, or the iOS sheet.
 Finder platformSheet() => defaultTargetPlatform == TargetPlatform.iOS
     ? find.byType(ReadableSheetWidth)
-    : find.byType(BottomSheet);
+    : find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      );
 
 void expectPane(WidgetTester tester, {required int taskId}) {
   expect(find.byType(TaskDetailPane), findsOneWidget);
   expect(paneDetail, findsOneWidget);
   expect(tester.widget<TaskDetailSheet>(paneDetail).task.id, taskId);
-  expect(find.byType(BottomSheet), findsNothing);
+  expect(
+    find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    ),
+    findsNothing,
+  );
   expect(find.byType(ReadableSheetWidth), findsNothing);
 }
 

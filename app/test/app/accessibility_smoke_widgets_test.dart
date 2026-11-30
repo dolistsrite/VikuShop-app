@@ -144,7 +144,12 @@ void main() {
       await bringIntoView(tester, WidgetConfigurePage, projectRow, delta: -200);
       await tester.tap(projectRow);
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 

@@ -1214,7 +1214,12 @@ void main() {
         find.text(l10n.shareAccessFor('Konstantin Langername-Mustermann')),
         findsOneWidget,
       );
-      await scrollToEnd(tester, find.byType(DraggableScrollableSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is DraggableScrollableSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(l10n.shareRemove));
       await tester.pumpAndSettle();
@@ -1892,7 +1897,11 @@ void main() {
         100,
         scrollable: find
             .descendant(
-              of: find.byType(BottomSheet).last,
+              of: find
+                  .byWidgetPredicate(
+                    (widget) => widget is Dialog || widget is BottomSheet,
+                  )
+                  .last,
               matching: find.byType(Scrollable),
             )
             .first,
@@ -2655,6 +2664,18 @@ void main() {
       await tester.pumpAndSettle();
       await scrollToEnd(tester, find.byType(ListView).last);
       expect(tester.takeException(), isNull);
+      // The fork's choices are a dialog, whose list builds only what is in
+      // view: back up to the choice.
+      await tester.scrollUntilVisible(
+        find.text(l10n.sortTitleAsc),
+        -100,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.tap(find.text(l10n.sortTitleAsc));
       await tester.pumpAndSettle();
 
@@ -2759,14 +2780,22 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(
         find.descendant(
-          of: find.byType(BottomSheet),
+          of: find.byWidgetPredicate(
+            (widget) => widget is Dialog || widget is BottomSheet,
+          ),
           matching: find.text(l10n.projectTableColumnsReset),
         ),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       // At this size the sheet covers the screen.
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      Navigator.of(
+        tester.element(
+          find.byWidgetPredicate(
+            (widget) => widget is Dialog || widget is BottomSheet,
+          ),
+        ),
+      ).pop();
       await tester.pumpAndSettle();
 
       final openTable = find.widgetWithText(Tab, 'Open tasks');
@@ -3065,13 +3094,23 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await openSettingsRow(tester, l10n.accountSettingsDateDisplay);
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
       await openSettingsRow(tester, l10n.accountSettingsLanguage);
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
@@ -3196,7 +3235,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(upload);
       await tester.pumpAndSettle();
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(l10n.avatarChoosePhoto));
       for (var i = 0; i < 20; i++) {
@@ -3443,7 +3487,12 @@ void main() {
         find.byType(SessionsPage),
         find.textContaining('AnUnknownClient'),
       );
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -3492,7 +3541,12 @@ void main() {
         find.byType(ApiTokensPage),
         find.textContaining('home automation'),
       );
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(
         find.widgetWithText(OutlinedButton, l10n.apiTokensDelete),
@@ -3529,7 +3583,12 @@ void main() {
         find.byType(ApiTokenFormPage),
         find.text(l10n.apiTokenFormExpiry),
       );
-      await scrollToEnd(tester, find.byType(BottomSheet));
+      await scrollToEnd(
+        tester,
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(l10n.apiTokenFormExpiryCustom));
       await tester.pumpAndSettle();

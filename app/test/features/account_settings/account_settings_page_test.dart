@@ -115,7 +115,9 @@ void main() {
   /// Taps the option in the open sheet, below its title.
   Future<void> choose(WidgetTester tester, String label) async {
     final option = find.descendant(
-      of: find.byType(BottomSheet),
+      of: find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
       matching: find.text(label),
     );
     await tester.scrollUntilVisible(
@@ -123,7 +125,9 @@ void main() {
       120,
       scrollable: find
           .descendant(
-            of: find.byType(BottomSheet),
+            of: find.byWidgetPredicate(
+              (widget) => widget is Dialog || widget is BottomSheet,
+            ),
             matching: find.byType(Scrollable),
           )
           .last,
@@ -615,7 +619,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.keyboard_outlined));
       await tester.pumpAndSettle();
       final fields = find.descendant(
-        of: find.byType(Dialog),
+        of: find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
         matching: find.byType(TextField),
       );
       await tester.enterText(fields.at(0), '7');
@@ -779,7 +785,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.keyboard_outlined));
       await tester.pumpAndSettle();
       final fields = find.descendant(
-        of: find.byType(Dialog),
+        of: find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
         matching: find.byType(TextField),
       );
       await tester.enterText(fields.at(0), '8');
@@ -885,7 +893,12 @@ void main() {
         isFalse,
       );
       await tapRow(tester, en.accountSettingsDefaultView);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+        findsNothing,
+      );
       expect(repository().changes, isEmpty);
     });
 

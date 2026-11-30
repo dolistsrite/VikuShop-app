@@ -761,7 +761,7 @@ void main() {
     await tester.tap(find.byTooltip(en.projectSortCurrent(en.sortManual)));
     await tester.pumpAndSettle();
 
-    final sheet = find.byType(DraggableScrollableSheet);
+    final sheet = find.byType(Dialog);
     expect(
       find.descendant(of: sheet, matching: find.byType(ListTile)),
       findsWidgets,

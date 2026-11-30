@@ -111,7 +111,12 @@ void main() {
       await bringIntoView(tester, PrivacyPage, lockAfter);
       await tester.tap(lockAfter);
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(l10n.privacyLockAfterImmediately).last);
       await tester.pumpAndSettle();

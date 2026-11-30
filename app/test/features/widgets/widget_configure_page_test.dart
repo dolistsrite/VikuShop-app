@@ -46,7 +46,9 @@ void main() {
 
   Future<void> pick(WidgetTester tester, String title) async {
     final row = find.descendant(
-      of: find.byType(BottomSheet),
+      of: find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
       matching: find.text(title),
     );
     await tester.tap(row);
@@ -157,7 +159,9 @@ void main() {
       tester
           .widgetList<ProjectIcon>(
             find.descendant(
-              of: find.byType(BottomSheet),
+              of: find.byWidgetPredicate(
+                (widget) => widget is Dialog || widget is BottomSheet,
+              ),
               matching: find.byType(ProjectIcon),
             ),
           )

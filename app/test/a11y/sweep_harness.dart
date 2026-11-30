@@ -509,7 +509,12 @@ void _expectReadableWidths(WidgetTester tester, SweepScenario scenario) {
           lessThanOrEqualTo(ReadableWidth.dialog + layoutTolerance),
         );
       }
-      if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+      if (find
+          .byWidgetPredicate(
+            (widget) => widget is Dialog || widget is BottomSheet,
+          )
+          .evaluate()
+          .isNotEmpty) {
         expect(
           bottomSheetRect(tester).width,
           lessThanOrEqualTo(materialSheetMaxWidth + layoutTolerance),

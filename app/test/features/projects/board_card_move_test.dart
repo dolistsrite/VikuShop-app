@@ -154,7 +154,7 @@ void main() {
   List<(String, String?)> columnChoices(WidgetTester tester) => [
     for (final tile in tester.widgetList<ListTile>(
       find.descendant(
-        of: find.byType(BottomSheet).last,
+        of: find.byType(Dialog).last,
         matching: find.byType(ListTile),
       ),
     ))
@@ -170,7 +170,7 @@ void main() {
   Future<void> pickColumn(WidgetTester tester, String column) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(BottomSheet).last,
+        of: find.byType(Dialog).last,
         matching: find.text(column),
       ),
     );
@@ -198,7 +198,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byType(BottomSheet).last,
+          of: find.byType(Dialog).last,
           matching: find.text(en.taskMoveToColumnTitle),
         ),
         findsOneWidget,
@@ -209,7 +209,7 @@ void main() {
       ]);
       await tester.tap(
         find.descendant(
-          of: find.byType(BottomSheet).last,
+          of: find.byType(Dialog).last,
           matching: find.text('Doing'),
         ),
       );
@@ -281,7 +281,7 @@ void main() {
 
       expect(columnChoices(tester).first, ('Doing', en.boardColumnFull));
       final doing = find.descendant(
-        of: find.byType(BottomSheet).last,
+        of: find.byType(Dialog).last,
         matching: find.widgetWithText(ListTile, 'Doing'),
       );
       expect(tester.widget<ListTile>(doing).enabled, isFalse);

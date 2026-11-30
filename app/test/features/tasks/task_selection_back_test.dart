@@ -72,7 +72,7 @@ void main() {
       (
         'a sheet of the bar',
         (WidgetTester tester) => act(tester, en.taskDetailDueDate),
-        find.byType(BottomSheet),
+        find.byType(Dialog),
       ),
       (
         'the delete dialog',
