@@ -10,7 +10,7 @@ const shrinkPhotosKey = 'photos.shrink';
 
 /// Whether photos shrink before upload where nothing was picked on this
 /// device yet.
-const shrinkPhotosByDefault = false;
+const shrinkPhotosByDefault = true;
 
 /// The longest side a shrunk photo keeps, in pixels: enough to tell a
 /// product on a shelf, a small part of a phone camera's.

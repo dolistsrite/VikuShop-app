@@ -176,7 +176,7 @@ MagicTextEditingController composerController(WidgetTester tester) =>
         as MagicTextEditingController;
 
 /// The start date's row of chips, above the due date's.
-const startDateRowKey = ValueKey('new-task-start');
+const ValueKey<String> startDateRowKey = ValueKey('new-task-start');
 
 /// What [finder] finds outside the start date's row, whose chips repeat
 /// the due date's.

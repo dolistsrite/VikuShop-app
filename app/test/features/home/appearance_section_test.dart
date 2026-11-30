@@ -227,28 +227,31 @@ void main() {
     expectNothingSent();
   });
 
-  testWidgets('shrinking photos is off at first, stored on this device and '
-      'sends nothing to the server', (tester) async {
-    await pumpAccountTab(tester);
-    final row = find.widgetWithText(SwitchListTile, en.shrinkPhotosTitle);
-    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'shrinking photos is on at first in this fork, stored on this device and '
+    'sends nothing to the server',
+    (tester) async {
+      await pumpAccountTab(tester);
+      final row = find.widgetWithText(SwitchListTile, en.shrinkPhotosTitle);
+      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isFalse);
-    expect(
-      find.descendant(
-        of: row,
-        matching: find.text(en.shrinkPhotosSubtitle(1600)),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text(en.shrinkPhotosSubtitle(1600)),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(row);
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isTrue);
-    expect(auth.preferences.values[shrinkPhotosKey], 'true');
-    expectNothingSent();
-  });
+      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      expect(auth.preferences.values[shrinkPhotosKey], 'false');
+      expectNothingSent();
+    },
+  );
 
   testWidgets('the chosen theme carries a check where the segments have room '
       'for their icons', (tester) async {
