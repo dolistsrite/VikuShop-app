@@ -3984,6 +3984,8 @@ void main() {
               matching: find.byType(Scrollable),
             )
             .first,
+        // The fork's Appearance section makes the tab longer.
+        maxScrolls: 100,
       );
       await tester.pumpAndSettle();
       await tester.tap(menu);
