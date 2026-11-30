@@ -108,6 +108,8 @@ abstract final class AppTheme {
     );
     return base.copyWith(
       extensions: [HighlightColors.fromScheme(colors, brand: brand)],
+      // This fork's pages appear at once, without a slide or fade.
+      pageTransitionsTheme: noPageTransitions,
       // Without it a scrolled-under app bar is tinted with the primary
       // colour on top of surfaceContainer, unlike the navigation bar below.
       appBarTheme: const AppBarThemeData(surfaceTintColor: Colors.transparent),
@@ -201,4 +203,32 @@ final class HighlightColors extends ThemeExtension<HighlightColors> {
           highlight: Color.lerp(highlight, other.highlight, t)!,
           onHighlight: Color.lerp(onHighlight, other.onHighlight, t)!,
         );
+}
+
+/// Pages that appear at once, without a slide or fade. Apple platforms
+/// keep their slide: it carries the swipe back from the screen's edge.
+final noPageTransitions = PageTransitionsTheme(
+  builders: {
+    for (final platform in TargetPlatform.values)
+      platform: switch (platform) {
+        TargetPlatform.iOS || TargetPlatform.macOS =>
+          const PageTransitionsTheme().builders[platform] ??
+              const NoPageTransitionsBuilder(),
+        _ => const NoPageTransitionsBuilder(),
+      },
+  },
+);
+
+/// A page transition that shows the page at once.
+class NoPageTransitionsBuilder extends PageTransitionsBuilder {
+  const new();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }
