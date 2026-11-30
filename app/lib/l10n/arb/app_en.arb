@@ -3899,6 +3899,23 @@
     }
   },
   "boardColumnChangeFailed": "The change couldn't be saved.",
+  "taskRowSubtaskCount": "{count, plural, one{{count} subtask} other{{count} subtasks}}",
+  "@taskRowSubtaskCount": {
+    "description": "Button below a task's row in a project's List view that folds the subtasks nested under it and shows them again; count is how many subtasks the list nests under it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskRowShowSubtasks": "Show subtasks",
+  "@taskRowShowSubtasks": {
+    "description": "Screen reader: what tapping the subtask count below a task's row does while its subtasks are folded away, after \"double tap to\" where the platform says so."
+  },
+  "taskRowHideSubtasks": "Hide subtasks",
+  "@taskRowHideSubtasks": {
+    "description": "Screen reader: what tapping the subtask count below a task's row does while its subtasks show, after \"double tap to\" where the platform says so."
+  },
   "taskSubtaskOfSemantics": "Subtask of {parent}",
   "@taskSubtaskOfSemantics": {
     "description": "Read by screen readers for a task nested under another in a project list.",

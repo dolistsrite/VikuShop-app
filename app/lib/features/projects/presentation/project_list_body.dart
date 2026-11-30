@@ -41,7 +41,9 @@ final class _RowDrag {
 /// row's actions. The done part, nested rows and the tasks in [leavingIds]
 /// stay where they are; while the list selects ([selection]) no row
 /// lifts. The done part's heading folds it away and opens it again
-/// ([onDoneCollapsedChanged]), as the view's preferences remember.
+/// ([onDoneCollapsedChanged]), and a row with subtasks folds them away
+/// below its texts and shows them again ([onFoldedChanged]), as the view's
+/// preferences remember.
 class ProjectListBody extends StatefulWidget {
   const new({
     required this.projectId,
@@ -65,6 +67,7 @@ class ProjectListBody extends StatefulWidget {
     this.onSelect,
     this.selection,
     this.onDoneCollapsedChanged,
+    this.onFoldedChanged,
     super.key,
   });
 
@@ -103,6 +106,9 @@ class ProjectListBody extends StatefulWidget {
 
   /// Folds or opens the done part; null where the heading cannot.
   final void Function({required bool collapsed})? onDoneCollapsedChanged;
+
+  /// Folds or shows a task's subtasks; null where the rows cannot.
+  final void Function(Task task, {required bool folded})? onFoldedChanged;
 
   @override
   State<ProjectListBody> createState() => _ProjectListBodyState();
@@ -539,6 +545,14 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       selectOnLongPress: selectOnLongPress,
       selection: widget.selection?.call(task),
       actions: actions,
+      subtasks: switch (widget.onFoldedChanged) {
+        final onFoldedChanged? when row.subtaskCount > 0 => TaskRowSubtasks(
+          count: row.subtaskCount,
+          folded: row.folded,
+          onFoldedChanged: (folded) => onFoldedChanged(task, folded: folded),
+        ),
+        _ => null,
+      },
     );
   }
 }

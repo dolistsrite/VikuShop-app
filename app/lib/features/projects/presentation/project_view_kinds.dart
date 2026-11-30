@@ -124,6 +124,7 @@ final class ProjectViewFrame {
     required this.onSelect,
     required this.selection,
     this.onDoneCollapsedChanged,
+    this.onFoldedChanged,
   });
 
   final int projectId;
@@ -169,6 +170,9 @@ final class ProjectViewFrame {
 
   /// Folds or opens a list view's done part; null where it cannot.
   final void Function({required bool collapsed})? onDoneCollapsedChanged;
+
+  /// Folds or shows a task's subtasks in a list view; null where it cannot.
+  final void Function(Task task, {required bool folded})? onFoldedChanged;
 }
 
 /// The body of [content], the view chosen or, while that one loads, the
@@ -362,6 +366,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       onSelect: frame.onSelect,
       selection: frame.selection,
       onDoneCollapsedChanged: frame.onDoneCollapsedChanged,
+      onFoldedChanged: frame.onFoldedChanged,
       leavingIds: leaving.keys.toSet(),
       onReorder: reorderView == null || repository == null
           ? null
