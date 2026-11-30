@@ -35,7 +35,11 @@ Future<void> createProjectAndOpen(
       scrollController: scrollController,
       onCreated: (projectId, {required share}) {
         router.go(AppRoutes.project(projectId));
-        if (share) unawaited(router.push(AppRoutes.projectShare(projectId)));
+        if (share) {
+          unawaited(
+            router.push(AppRoutes.projectShare(projectId, afterCreate: true)),
+          );
+        }
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(l10n.projectCreated)));

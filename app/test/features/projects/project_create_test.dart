@@ -96,8 +96,9 @@ void main() {
 
     expect(data.projects.creates.single.title, 'Groceries');
     expect(find.byType(ProjectSharePage), findsOneWidget);
+    expect(find.text(en.shareSavedAtOnceNote), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byKey(const ValueKey('share-done')));
     await tester.pumpAndSettle();
     expect(find.byType(ProjectSharePage), findsNothing);
     expect(find.widgetWithText(AppBar, 'Groceries'), findsOneWidget);

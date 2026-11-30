@@ -4514,6 +4514,14 @@
   "@projectShareNextSubtitle": {
     "description": "Subtitle of the projectShareNext switch in the new project sheet."
   },
+  "shareDoneButton": "Done",
+  "@shareDoneButton": {
+    "description": "Button in the sharing page's app bar when it opened right after creating the project (projectShareNext): closes it and shows the new project. The shares are already saved."
+  },
+  "shareSavedAtOnceNote": "Each person, team or link you add is saved right away.",
+  "@shareSavedAtOnceNote": {
+    "description": "Note at the top of the sharing page when it opened right after creating the project: there is no Save button, each change goes to the server at once."
+  },
   "projectCreated": "Project created",
   "projectTitleLabel": "Title",
   "@projectTitleLabel": {

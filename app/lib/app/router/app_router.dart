@@ -132,7 +132,11 @@ abstract final class AppRoutes {
   /// [projects], which would count them as the tab.
   static String projectEdit(int id) => '$home/project/$id/edit';
   static String projectViews(int id) => '$home/project/$id/views';
-  static String projectShare(int id) => '$home/project/$id/share';
+
+  /// [afterCreate]: opened right after creating the project, with a Done
+  /// button that goes on to it.
+  static String projectShare(int id, {bool afterCreate = false}) =>
+      '$home/project/$id/share${afterCreate ? '?new=1' : ''}';
 
   /// The server's notifications, over the shell from the Overview's bell.
   static const inbox = '$home/inbox';
@@ -441,7 +445,10 @@ GoRouter appRouter(Ref ref) {
       ),
       overShell(
         '${AppRoutes.home}/project/:id/share',
-        (state) => ProjectSharePage(projectId: _idParam(state)!),
+        (state) => ProjectSharePage(
+          projectId: _idParam(state)!,
+          afterCreate: state.uri.queryParameters['new'] == '1',
+        ),
         redirect: _needsId(AppRoutes.projects),
       ),
       overShell(AppRoutes.inbox, (_) => const InboxScreen()),
