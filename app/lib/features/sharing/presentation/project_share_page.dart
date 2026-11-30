@@ -70,9 +70,13 @@ typedef _Shares = ({
 /// sees the people and teams only. Each change goes to the server at once,
 /// one at a time, and the lists are read again.
 class ProjectSharePage extends ConsumerStatefulWidget {
-  const new({required this.projectId, super.key});
+  const new({required this.projectId, this.afterCreate = false, super.key});
 
   final int projectId;
+
+  /// Opened right after creating the project: a Done button goes on to it,
+  /// and a note says that each change is already saved.
+  final bool afterCreate;
 
   @override
   ConsumerState<ProjectSharePage> createState() => _ProjectSharePageState();
@@ -544,6 +548,12 @@ class _ProjectSharePageState extends ConsumerState<ProjectSharePage>
           RefreshButton(
             onPressed: _shares.loading ? null : () => unawaited(_load()),
           ),
+          if (widget.afterCreate)
+            TextButton(
+              key: const ValueKey('share-done'),
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(l10n.shareDoneButton),
+            ),
         ],
       ),
       body: RefreshIndicator.adaptive(
@@ -571,6 +581,14 @@ class _ProjectSharePageState extends ConsumerState<ProjectSharePage>
                     error: failure,
                     stale: hasData,
                     onRetry: () => unawaited(_load()),
+                  ),
+                ),
+              if (widget.afterCreate)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: ListNote(
+                    icon: Icons.cloud_done_outlined,
+                    text: l10n.shareSavedAtOnceNote,
                   ),
                 ),
               if (_shares.loading && !hasData)
