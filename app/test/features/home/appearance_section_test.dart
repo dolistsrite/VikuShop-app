@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -168,6 +169,7 @@ void main() {
       find.widgetWithText(ListTile, en.subtaskDisplayTitle),
       find.widgetWithText(SwitchListTile, en.shrinkPhotosTitle),
       find.widgetWithText(SwitchListTile, en.compactNewTaskTitle),
+      find.widgetWithText(SwitchListTile, en.fullHeightTaskDetailTitle),
       find.widgetWithText(ListTile, en.appLanguageTitle),
     ]) {
       expect(
@@ -178,7 +180,7 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(7));
+    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(8));
   });
 
   testWidgets('the start screen is picked from a sheet, stored on this '
@@ -274,6 +276,25 @@ void main() {
       expectNothingSent();
     },
   );
+
+  testWidgets('full height task details are off at first, stored on this '
+      'device and send nothing to the server', (tester) async {
+    await pumpAccountTab(tester);
+    final row = find.widgetWithText(
+      SwitchListTile,
+      en.fullHeightTaskDetailTitle,
+    );
+    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isFalse);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isTrue);
+    expect(auth.preferences.values[fullHeightTaskDetailKey], 'true');
+    expectNothingSent();
+  });
 
   testWidgets('the chosen theme carries a check where the segments have room '
       'for their icons', (tester) async {

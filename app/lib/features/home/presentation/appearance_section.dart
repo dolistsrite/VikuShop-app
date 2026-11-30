@@ -13,6 +13,7 @@ import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -58,6 +59,9 @@ class AppearanceSection extends ConsumerWidget {
         const _SubtaskDisplayTile(),
         const _ShrinkPhotosTile(),
         const _CompactNewTaskTile(),
+        // Android's sheet; iOS shows the details in its own.
+        if (!_isApple(Theme.of(context).platform))
+          const _FullHeightTaskDetailTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -270,6 +274,37 @@ class _CompactNewTaskTile extends ConsumerWidget {
       value: enabled,
       onChanged: (value) => unawaited(
         ref.read(compactNewTaskProvider.notifier).set(enabled: value),
+      ),
+    );
+  }
+}
+
+bool _isApple(TargetPlatform platform) =>
+    platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+
+/// Whether a task's details open at full height.
+class _FullHeightTaskDetailTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(fullHeightTaskDetailProvider).value ??
+        fullHeightTaskDetailByDefault;
+    return SwitchListTile(
+      secondary: const Icon(Icons.vertical_align_top),
+      title: Text(l10n.fullHeightTaskDetailTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.fullHeightTaskDetailSubtitle),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(fullHeightTaskDetailProvider.notifier).set(enabled: value),
       ),
     );
   }

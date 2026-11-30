@@ -9612,6 +9612,14 @@
   "@newTaskCompactNone": {
     "description": "Value of a date button in the compact new task sheet (compactNewTaskTitle) while no date is set."
   },
+  "fullHeightTaskDetailTitle": "Task details in full height",
+  "@fullHeightTaskDetailTitle": {
+    "description": "Switch in the Account tab's Appearance section (Android): a task's details open in a sheet at full height instead of two thirds of the screen. A setting of this device."
+  },
+  "fullHeightTaskDetailSubtitle": "Open a task at the top of the screen, so it does not move while you use it",
+  "@fullHeightTaskDetailSubtitle": {
+    "description": "Subtitle of the fullHeightTaskDetailTitle switch."
+  },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {
     "description": "Row in the Account tab's Appearance section that opens the system's language settings for this app (Android 13+ per-app language, the app's page in iOS Settings)."
