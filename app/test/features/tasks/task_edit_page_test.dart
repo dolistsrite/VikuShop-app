@@ -574,7 +574,7 @@ void main() {
     testWidgets('a shortcut that is not chosen shows its day, the chosen one '
         'the time instead', (tester) async {
       await openEditPage(tester, 2);
-      final tomorrow = find.text(en.shortcutTomorrow).first;
+      final tomorrow = find.text(en.shortcutTomorrow).at(1);
       String chipText() => [
         for (final text in tester.widgetList<Text>(
           find.descendant(of: chipOf(tomorrow), matching: find.byType(Text)),
@@ -605,7 +605,7 @@ void main() {
         'time and reads out its day', (tester) async {
       await openEditPage(tester, 2);
 
-      final tomorrow = find.text(en.shortcutTomorrow).first;
+      final tomorrow = find.text(en.shortcutTomorrow).at(1);
       expect(
         tester.getSemantics(tomorrow).label,
         en.shortcutFieldSemantics(
@@ -620,7 +620,7 @@ void main() {
         en.shortcutAtTime(en.shortcutTomorrow, '12:00 PM'),
       );
       expect(selected(tester, chosen), isTrue);
-      expect(selected(tester, find.text(en.shortcutToday).first), isFalse);
+      expect(selected(tester, find.text(en.shortcutToday).at(1)), isFalse);
       expect(
         tester.getSemantics(chosen).label,
         en.shortcutFieldSemantics(
@@ -644,7 +644,7 @@ void main() {
       await openEditPage(tester, 1);
       expect(find.text('Oct 12, 2026 9:30 AM'), findsOneWidget);
 
-      await tapVisible(tester, find.text(en.shortcutNextWeek).first);
+      await tapVisible(tester, find.text(en.shortcutNextWeek).at(1));
 
       expect(find.text('Oct 12, 2026 9:30 AM'), findsNothing);
       expect(
@@ -676,7 +676,7 @@ void main() {
       await tapVisible(tester, chosen);
 
       expect(chosen, findsNothing);
-      expect(selected(tester, find.text(en.shortcutTomorrow).first), isFalse);
+      expect(selected(tester, find.text(en.shortcutTomorrow).at(1)), isFalse);
       await save(tester);
       expect(
         data.tasks.updates.single.$2,
@@ -704,7 +704,7 @@ void main() {
     ) async {
       await openEditPage(tester, 1);
 
-      await tapVisible(tester, find.text(en.newTaskPickDate).first);
+      await tapVisible(tester, find.text(en.newTaskPickDate).at(1));
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tap(find.text('15'));
       await tester.tap(find.text('OK'));
@@ -724,7 +724,7 @@ void main() {
       );
       await openEditPage(tester, 1);
 
-      await tapVisible(tester, find.text(en.shortcutToday).at(1));
+      await tapVisible(tester, find.text(en.shortcutToday).first);
       await save(tester);
 
       expect(
@@ -746,8 +746,8 @@ void main() {
         [for (var i = 0; i < 3; i++) tester.getSemantics(tomorrow.at(i)).label],
         [
           for (final field in [
-            en.taskDetailDueDate,
             en.taskDetailStartDate,
+            en.taskDetailDueDate,
             en.taskDetailEndDate,
           ])
             en.shortcutFieldSemantics(
@@ -772,8 +772,8 @@ void main() {
         [for (var i = 0; i < 3; i++) tester.getSemantics(pick.at(i)).label],
         [
           for (final field in [
-            en.taskDetailDueDate,
             en.taskDetailStartDate,
+            en.taskDetailDueDate,
             en.taskDetailEndDate,
           ])
             en.dateFieldChipSemantics(field, en.newTaskPickDate),
@@ -790,7 +790,7 @@ void main() {
         'together', (tester) async {
       await openEditPage(tester, 1);
 
-      await tapVisible(tester, find.text(en.shortcutToday).at(1));
+      await tapVisible(tester, find.text(en.shortcutToday).first);
       await save(tester);
 
       expect(
@@ -814,7 +814,7 @@ void main() {
       await tester.pumpAndSettle();
 
       clock = DateTime(2026, 10, 11, 0, 0, 10);
-      await tapVisible(tester, find.text(en.shortcutToday).first);
+      await tapVisible(tester, find.text(en.shortcutToday).at(1));
       expect(
         selected(
           tester,

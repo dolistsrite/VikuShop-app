@@ -47,9 +47,11 @@ void main() {
       find.ancestor(of: find.text(title), matching: find.byType(ProjectField));
 
   /// A chip's text [label], also while it shows its time after it.
-  Finder chipText(String label) => find.descendant(
-    of: find.byType(NewTaskSheet),
-    matching: find.textContaining(RegExp('^${RegExp.escape(label)}( |\$)')),
+  Finder chipText(String label) => outsideStartRow(
+    find.descendant(
+      of: find.byType(NewTaskSheet),
+      matching: find.textContaining(RegExp('^${RegExp.escape(label)}( |\$)')),
+    ),
   );
 
   Finder choiceChip(String label) =>
@@ -819,6 +821,39 @@ void main() {
       tester.getRect(inSheet(en.priorityLow)).bottom,
       lessThanOrEqualTo(description.top),
     );
+  });
+
+  testWidgets('a start date chip above the due date gives every task the '
+      "start of that day, apart from the due date's chips", (tester) async {
+    await harness.open(tester);
+    await typeLine(tester, 'Offer');
+
+    final startRow = find.byKey(const ValueKey('new-task-start'));
+    final startTomorrow = find.descendant(
+      of: startRow,
+      matching: find.textContaining(en.shortcutTomorrow),
+    );
+    await tester.ensureVisible(startTomorrow);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(startTomorrow).label,
+      en.shortcutFieldSemantics(
+        en.taskDetailStartDate,
+        en.shortcutTomorrow,
+        'Sun, Oct 11',
+      ),
+    );
+    await tester.tap(startTomorrow);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(addButton());
+    await tester.pumpAndSettle();
+    await tester.tap(addButton());
+    await tester.pumpAndSettle();
+
+    final submit = harness.service.submits.single;
+    expect(submit.extras.startDate, DateTime(2026, 10, 11).toUtc());
+    expect(submit.fallbackDueDate, isNull);
   });
 
   testWidgets('Add gives every task the description as HTML, the labels, '

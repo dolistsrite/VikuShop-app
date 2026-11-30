@@ -91,6 +91,7 @@ final class QuickAddExtras {
     this.reminders = const [],
     this.repeatAfter = Duration.zero,
     this.repeatMode = RepeatMode.afterAmount,
+    this.startDate,
   });
 
   /// HTML, or empty.
@@ -103,9 +104,13 @@ final class QuickAddExtras {
   final Duration repeatAfter;
   final RepeatMode repeatMode;
 
+  /// Every task's start date, or none.
+  final DateTime? startDate;
+
   @override
   bool operator ==(Object other) =>
       other is QuickAddExtras &&
+      other.startDate == startDate &&
       other.description == description &&
       listEquals(other.labels, labels) &&
       listEquals(other.newLabels, newLabels) &&
@@ -121,6 +126,7 @@ final class QuickAddExtras {
     Object.hashAll(reminders),
     repeatAfter,
     repeatMode,
+    startDate,
   );
 }
 

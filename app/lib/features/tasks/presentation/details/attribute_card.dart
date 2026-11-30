@@ -62,6 +62,15 @@ List<Widget> attributeSection(
   };
   final dueTone = DueTone.of(task, now: now);
   final attributes = [
+    // The start before the due date, as on a calendar.
+    if (task.startDate case final startDate?)
+      dateAttribute(
+        Icons.play_arrow_outlined,
+        l10n.taskDetailStartDate,
+        startDate,
+        onTap: edit(TaskEditField.startDate),
+        tapHint: l10n.taskDetailChangeStartDate,
+      ),
     if (task.dueDate case final dueDate?)
       dateAttribute(
         dueTone == DueTone.overdue
@@ -83,14 +92,6 @@ List<Widget> attributeSection(
         ),
         onTap: onChangeDueDate,
         tapHint: l10n.taskDetailChangeDueDate,
-      ),
-    if (task.startDate case final startDate?)
-      dateAttribute(
-        Icons.play_arrow_outlined,
-        l10n.taskDetailStartDate,
-        startDate,
-        onTap: edit(TaskEditField.startDate),
-        tapHint: l10n.taskDetailChangeStartDate,
       ),
     if (task.endDate case final endDate?)
       dateAttribute(

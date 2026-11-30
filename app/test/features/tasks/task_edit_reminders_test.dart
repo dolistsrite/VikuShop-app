@@ -604,6 +604,7 @@ void main() {
     final order = [
       en.taskEditTitleLabel,
       en.taskEditProject,
+      en.taskDetailStartDate,
       en.taskDetailDueDate,
       en.taskDetailPriority,
       en.taskDetailDescription,
@@ -611,7 +612,6 @@ void main() {
       en.taskDetailAssignees,
       en.taskDetailReminders,
       en.taskEditRepeat,
-      en.taskDetailStartDate,
       en.taskDetailEndDate,
       en.taskDetailProgress,
       en.taskEditColour,

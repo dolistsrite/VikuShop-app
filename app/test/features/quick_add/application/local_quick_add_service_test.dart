@@ -721,6 +721,14 @@ void main() {
       ]);
     });
 
+    test("the sheet's start date goes to every task", () async {
+      final start = DateTime(2026, 10, 20).toUtc();
+
+      await service().submit('a\nb', extras: QuickAddExtras(startDate: start));
+
+      expect(tasks.creates.map((task) => task.startDate), [start, start]);
+    });
+
     test("the sheet's new labels are created on submit, once with the "
         "lines' own, and go to every task", () async {
       final result = await service().submit(

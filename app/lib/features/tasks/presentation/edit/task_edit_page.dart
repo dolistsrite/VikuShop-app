@@ -437,6 +437,18 @@ class _Form extends ConsumerWidget {
                       onPressed: onPickProject,
                     ),
                   ),
+                  // The start comes first, as on a calendar: an offer is
+                  // valid from its start until it is due.
+                  DateField(
+                    key: fieldKeys[TaskEditField.startDate],
+                    label: l10n.taskDetailStartDate,
+                    clearLabel: l10n.taskEditClearStartDate,
+                    icon: Icons.play_arrow_outlined,
+                    value: draft.startDate,
+                    shortcuts: shortcuts,
+                    onChanged: (value) =>
+                        onChanged((draft) => draft.copyWith(startDate: value)),
+                  ),
                   DateField(
                     label: l10n.taskDetailDueDate,
                     clearLabel: l10n.taskEditClearDueDate,
@@ -539,16 +551,6 @@ class _Form extends ConsumerWidget {
                         (draft) => draft.copyWith(repeat: change(draft.repeat)),
                       ),
                     ),
-                  ),
-                  DateField(
-                    key: fieldKeys[TaskEditField.startDate],
-                    label: l10n.taskDetailStartDate,
-                    clearLabel: l10n.taskEditClearStartDate,
-                    icon: Icons.play_arrow_outlined,
-                    value: draft.startDate,
-                    shortcuts: shortcuts,
-                    onChanged: (value) =>
-                        onChanged((draft) => draft.copyWith(startDate: value)),
                   ),
                   DateField(
                     key: fieldKeys[TaskEditField.endDate],

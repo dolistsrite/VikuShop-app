@@ -57,9 +57,10 @@ import 'package:vikunja_mobile/features/upcoming/application/upcoming_sections.d
 final _log = Logger('NewTaskSheet');
 
 /// The quick way to new tasks: one line per task with Quick Add Magic, the
-/// project the tasks go to unless a line names one, optionally a due date
-/// and a priority for lines without their own, and under "More options" a
-/// description, labels, reminders and a repeat for every task. [projectId]
+/// project the tasks go to unless a line names one, optionally a start date
+/// for every task, a due date and a priority for lines without their own,
+/// and under "More options" a description, labels, reminders and a repeat
+/// for every task. [projectId]
 /// preselects the list's own project; with [column] the tasks that go to
 /// it are placed on top of that board column; [dueDay] preselects a due
 /// date on that local day. With its pin on, the sheet stays open after
@@ -206,6 +207,10 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   final GlobalKey _repeatAmountKey = GlobalKey();
   int? _pickedProjectId;
   DateTime? _due;
+
+  /// Every task's start date, the start of a local day unless picked with
+  /// a time.
+  DateTime? _start;
   int? _priority;
   bool _moreOptions = false;
   List<Label> _labels = const [];
@@ -501,6 +506,16 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
     if (picked != null && mounted) setState(() => _due = picked.toUtc());
   }
 
+  Future<void> _pickStart() async {
+    final picked = await pickDateTime(
+      context,
+      current: _start,
+      now: ref.read(clockProvider)(),
+      display: ref.read(displaySettingsProvider),
+    );
+    if (picked != null && mounted) setState(() => _start = picked.toUtc());
+  }
+
   /// The due date [option]'s chip sets, dated at the tap: the chips can be
   /// a minute old, from before midnight or before a default time passed.
   DateTime _shortcutDue(DateShortcutOption option, ClockTime? defaultTime) {
@@ -523,7 +538,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
   ReminderDates get _reminderDates {
     final lines = magicLines(_text.text);
     final plan = lines.isEmpty ? null : _plan(lines.first.text);
-    return (due: plan?.dueDate ?? _due, start: null, end: null);
+    return (due: plan?.dueDate ?? _due, start: _start, end: null);
   }
 
   /// A new label is created on Add, like a typed one.
@@ -606,6 +621,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
     reminders: _reminders,
     repeatAfter: _repeat.repeatAfter,
     repeatMode: _repeat.repeatMode,
+    startDate: _start,
   );
 
   Future<void> _add() async {
@@ -964,6 +980,11 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         ? null
         : DateTime(dueLocal.year, dueLocal.month, dueLocal.day);
     final dueOnShortcut = shortcuts.any((option) => option.day == dueDay);
+    final startLocal = _start?.toLocal();
+    final startDay = startLocal == null
+        ? null
+        : DateTime(startLocal.year, startLocal.month, startLocal.day);
+    final startOnShortcut = shortcuts.any((option) => option.day == startDay);
     final dueLocked = textDue != null;
     final textPriority = everyLine((plan) => plan.priorityFromText)
         ? taskPlans.first.priority
@@ -1117,16 +1138,58 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
           ),
         ),
         // Closer to the chips than to the project field above; a row of
-        // chips already leaves a gap with its tap targets.
+        // chips already leaves a gap with its tap targets. The start comes
+        // first, as on a calendar: an offer is valid from its start.
         TaskFormHeading(
-          icon: Icons.calendar_today_outlined,
-          text: l10n.taskDetailDueDate,
-          note: dueLocked ? l10n.newTaskSetInTitle : null,
+          icon: Icons.play_arrow_outlined,
+          text: l10n.taskDetailStartDate,
           top: 10,
           bottom: 0,
         ),
         DateShortcutChips(
+          key: const ValueKey('new-task-start'),
           options: shortcuts,
+          selectedDay: startDay,
+          fieldLabel: l10n.taskDetailStartDate,
+          selectedTime:
+              startLocal == null ||
+                  (startLocal.hour == 0 && startLocal.minute == 0)
+              ? null
+              : formatter.timeOfDay(startLocal),
+          onSelected: (option) => setState(() => _start = option?.day.toUtc()),
+          trailing: [
+            if (_start case final start? when !startOnShortcut)
+              InputChip(
+                avatar: const SizedBox.shrink(),
+                avatarBoxConstraints: _chipIconBox,
+                deleteIconBoxConstraints: _chipIconBox,
+                label: Text(
+                  formatter.absolute(start),
+                  semanticsLabel: formatter.semanticsLabel(start),
+                ),
+                selected: true,
+                onDeleted: () => setState(() => _start = null),
+                deleteButtonTooltipMessage: l10n.taskEditClearStartDate,
+              ),
+            ActionChip(
+              avatar: Icon(
+                Icons.calendar_month_outlined,
+                color: colors.onSurfaceVariant,
+              ),
+              label: Text(l10n.newTaskPickDate),
+              onPressed: () => unawaited(_pickStart()),
+            ),
+          ],
+        ),
+        TaskFormHeading(
+          icon: Icons.calendar_today_outlined,
+          text: l10n.taskDetailDueDate,
+          note: dueLocked ? l10n.newTaskSetInTitle : null,
+          bottom: 0,
+        ),
+        DateShortcutChips(
+          options: shortcuts,
+          fieldLabel: l10n.taskDetailDueDate,
           selectedDay: dueDay,
           selectedTime: shownDue == null ? null : formatter.timeOfDay(shownDue),
           enabled: !dueLocked,
