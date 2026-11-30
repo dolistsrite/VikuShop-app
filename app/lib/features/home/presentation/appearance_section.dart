@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
@@ -54,6 +55,7 @@ class AppearanceSection extends ConsumerWidget {
           ),
         const _StartScreenTile(),
         const _SubtaskDisplayTile(),
+        const _ShrinkPhotosTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -216,6 +218,33 @@ String _subtaskDisplayLabel(AppLocalizations l10n, SubtaskDisplay display) =>
       SubtaskDisplay.list => l10n.subtaskDisplayList,
       SubtaskDisplay.detail => l10n.subtaskDisplayDetail,
     };
+
+/// Whether photos shrink before they are attached.
+class _ShrinkPhotosTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(shrinkPhotosProvider).value ?? shrinkPhotosByDefault;
+    return SwitchListTile.adaptive(
+      secondary: const Icon(Icons.photo_size_select_large),
+      title: Text(l10n.shrinkPhotosTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.shrinkPhotosSubtitle(shrunkPhotoMaxSide.round())),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(shrinkPhotosProvider.notifier).set(enabled: value),
+      ),
+    );
+  }
+}
 
 String _themeLabel(AppLocalizations l10n, ThemeMode mode) => switch (mode) {
   ThemeMode.light => l10n.appearanceThemeLight,

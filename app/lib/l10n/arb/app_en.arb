@@ -9587,6 +9587,19 @@
   "@subtaskDisplayDetail": {
     "description": "Option of the subtask setting (subtaskDisplayTitle): a project's List view shows only the top-level tasks, each with its number of subtasks; the subtasks show once the task is opened."
   },
+  "shrinkPhotosTitle": "Shrink photos",
+  "@shrinkPhotosTitle": {
+    "description": "Switch in the Account tab's Appearance section: photos from the camera and the photo picker are made smaller before they are attached to a task, to spare the server's storage. A setting of this device."
+  },
+  "shrinkPhotosSubtitle": "Photos you attach are scaled to {pixels} pixels at most, to save space on the server",
+  "@shrinkPhotosSubtitle": {
+    "description": "Subtitle of the shrinkPhotosTitle switch; pixels is the longest side a shrunk photo keeps, for example 1600. Videos and files keep their size.",
+    "placeholders": {
+      "pixels": {
+        "type": "int"
+      }
+    }
+  },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {
     "description": "Row in the Account tab's Appearance section that opens the system's language settings for this app (Android 13+ per-app language, the app's page in iOS Settings)."

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:vikunja_mobile/core/platform/location_removal.dart';
 import 'package:vikunja_mobile/core/security/app_excursions.dart';
+import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/features/attachments/application/attachment_picker.dart';
 import 'package:vikunja_mobile/features/attachments/application/channel_document_picker.dart';
 import 'package:vikunja_mobile/features/attachments/application/plugin_attachment_picker.dart';
@@ -726,5 +727,71 @@ void main() {
         expect(taken, isFalse);
       },
     );
+  });
+
+  group('shrinking photos', () {
+    late List<MethodCall> picks;
+
+    void answerPicks(Object? answer) {
+      picks = [];
+      messenger.setMockMethodCallHandler(_imagePicker, (call) async {
+        if (call.method == 'retrieve') return null;
+        picks.add(call);
+        return answer;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(_imagePicker, null));
+    }
+
+    PluginAttachmentPicker picker({required bool shrink}) =>
+        PluginAttachmentPicker(
+          shrinkPhotos: () => shrink,
+          now: () => DateTime(2026, 10, 29, 9, 15, 42),
+        );
+
+    Map<Object?, Object?> sizeOf(MethodCall call) {
+      final arguments = call.arguments as Map<Object?, Object?>;
+      return {
+        for (final key in ['maxWidth', 'maxHeight', 'imageQuality'])
+          key: arguments[key],
+      };
+    }
+
+    const shrunk = {
+      'maxWidth': shrunkPhotoMaxSide,
+      'maxHeight': shrunkPhotoMaxSide,
+      'imageQuality': shrunkPhotoQuality,
+    };
+    const kept = {'maxWidth': null, 'maxHeight': null, 'imageQuality': null};
+
+    testWidgets('asks the camera for a smaller photo when on', (tester) async {
+      answerPicks(_androidShot);
+      await picker(shrink: true).takePhoto();
+      expect(sizeOf(picks.single), shrunk);
+
+      answerPicks(_androidShot);
+      await picker(shrink: false).takePhoto();
+      expect(sizeOf(picks.single), kept);
+    });
+
+    testWidgets('asks the photo picker for smaller photos when on', (
+      tester,
+    ) async {
+      answerPicks([_androidPhoto]);
+      await picker(shrink: true).pickPhotos(imagesOnly: true);
+      expect(sizeOf(picks.single), shrunk);
+
+      answerPicks([_androidPhoto]);
+      await picker(shrink: false).pickPhotos(imagesOnly: true);
+      expect(sizeOf(picks.single), kept);
+    });
+
+    testWidgets('a picker without the setting keeps the photos as they are', (
+      tester,
+    ) async {
+      answerPicks(_androidShot);
+      await PluginAttachmentPicker(now: () => DateTime(2026, 10, 29, 9, 15, 42))
+          .takePhoto();
+      expect(sizeOf(picks.single), kept);
+    });
   });
 }
