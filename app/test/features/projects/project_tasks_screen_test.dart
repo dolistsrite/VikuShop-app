@@ -492,6 +492,25 @@ void main() {
     expect(views, findsOneWidget);
   });
 
+  testWidgets('compact, the chips are text only and all fit beside the '
+      'views chip', (tester) async {
+    await pumpProject(tester);
+    final container = containerOf(tester);
+    await container.read(compactViewControlsProvider.future);
+    await container
+        .read(compactViewControlsProvider.notifier)
+        .set(enabled: true);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<FilterChip>(showDoneChip).showCheckmark, isFalse);
+    final sort = find.widgetWithText(ActionChip, en.projectSortChip);
+    final views = find.byKey(const ValueKey('project-views-chip'));
+    for (final chip in [sort, views]) {
+      expect(tester.widget<ActionChip>(chip).avatar, isNull);
+    }
+    expect(tester.getTopRight(sort).dx, lessThan(tester.getTopLeft(views).dx));
+  });
+
   testWidgets('compact at a large text size, the views chip cuts its label '
       'short instead of running over the edge', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 3.12;

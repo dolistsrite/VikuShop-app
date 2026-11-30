@@ -341,16 +341,27 @@ Widget _viewControls(
           FilterChip(
             label: Text(l10n.projectShowDoneChip),
             selected: showDone,
+            // Compact, the chip's fill says whether it is on.
+            showCheckmark: !compact,
+            visualDensity: compact ? compactChipDensity : null,
+            labelPadding: compact ? compactChipLabelPadding : null,
             onSelected: (_) => onShowDoneChanged(),
           ),
-        ActionChip(
-          avatar: const Icon(Icons.sort),
-          label: compact
-              ? ChipWithArrow(l10n.projectSortChip)
-              : Text(sortLabel),
-          tooltip: l10n.projectSortCurrent(sortLabel),
-          onPressed: onSort,
-        ),
+        if (compact)
+          ActionChip(
+            label: Text(l10n.projectSortChip),
+            tooltip: l10n.projectSortCurrent(sortLabel),
+            visualDensity: compactChipDensity,
+            labelPadding: compactChipLabelPadding,
+            onPressed: onSort,
+          )
+        else
+          ActionChip(
+            avatar: const Icon(Icons.sort),
+            label: Text(sortLabel),
+            tooltip: l10n.projectSortCurrent(sortLabel),
+            onPressed: onSort,
+          ),
         if (onColumns != null)
           ActionChip(
             avatar: const Icon(Icons.view_column_outlined),
@@ -362,22 +373,10 @@ Widget _viewControls(
   );
 }
 
-/// A chip's [text] followed by a small arrow: the chip opens a choice.
-class ChipWithArrow extends StatelessWidget {
-  const new(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      // Cut short where the chip has little room, as at a large text size.
-      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      const ExcludeSemantics(child: Icon(Icons.arrow_drop_down, size: 18)),
-    ],
-  );
-}
+/// The compact chips' density and label padding: text only, as narrow as
+/// their tap targets allow.
+const compactChipDensity = VisualDensity(horizontal: -4, vertical: -2);
+const compactChipLabelPadding = EdgeInsets.symmetric(horizontal: 2);
 
 /// The project's views as a "Views" chip that opens them in a sheet, the
 /// one shown checked; where the controls are compact, in place of the
@@ -416,8 +415,14 @@ class ProjectViewsChip extends StatelessWidget {
     final current = views.where((view) => view.id == selectedId).firstOrNull;
     return ActionChip(
       key: const ValueKey('project-views-chip'),
-      avatar: const Icon(Icons.view_carousel_outlined),
-      label: ChipWithArrow(l10n.projectViewsChip),
+      // Cut short where the chip has little room, as at a large text size.
+      label: Text(
+        l10n.projectViewsChip,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      visualDensity: compactChipDensity,
+      labelPadding: compactChipLabelPadding,
       tooltip: current == null
           ? null
           : l10n.projectViewsCurrent(viewTitle(l10n, current)),
