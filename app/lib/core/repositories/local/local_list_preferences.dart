@@ -140,6 +140,7 @@ String encodeViewPreferences(ViewPreferences preferences) => jsonEncode({
   'done_collapsed': preferences.doneCollapsed,
   'folded_tasks': [...preferences.foldedTaskIds]..sort(),
   'favorites_first': preferences.favoritesFirst,
+  'hide_not_started': preferences.hideNotStarted,
   'table_sort': preferences.tableSort.wireName,
   'timeline': _encodeTimeline(preferences.timeline),
 });
@@ -158,6 +159,7 @@ ViewPreferences decodeViewPreferences(String? stored) {
       _ => const {},
     },
     favoritesFirst: json['favorites_first'] == true,
+    hideNotStarted: json['hide_not_started'] == true,
     tableSort: TableSort.fromWireName(switch (json['table_sort']) {
       final String sort => sort,
       _ => null,

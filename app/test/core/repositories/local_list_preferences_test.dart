@@ -102,6 +102,19 @@ void main() {
       expect(decodeViewPreferences(null).favoritesFirst, isFalse);
     });
 
+    test('started only survives the round trip', () async {
+      await preferences.saveView(
+        'view:70',
+        const ViewPreferences(hideNotStarted: true),
+      );
+
+      expect(
+        await preferences.watchView('view:70').first,
+        const ViewPreferences(hideNotStarted: true),
+      );
+      expect(decodeViewPreferences(null).hideNotStarted, isFalse);
+    });
+
     test('every sort survives the round trip', () async {
       for (final sort in TaskListSort.values) {
         await preferences.saveView('view:70', ViewPreferences(sort: sort));
