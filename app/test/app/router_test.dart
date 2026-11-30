@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
+import 'package:vikunja_mobile/app/router/start_location.dart';
 import 'package:vikunja_mobile/app/vikunja_app.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
+import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_providers.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/home/presentation/home_shell.dart';
@@ -175,6 +177,19 @@ void main() {
       expect((await auth.registry.find(entry.id))!.account.needsReauth, isTrue);
     });
 
+    testWidgets('signed in, opens on the start screen picked on the '
+        'device', (tester) async {
+      final auth = AuthFakes();
+      await auth.seedAccount(
+        fullServer270(),
+        tokens: issueTokens(issuedAt: DateTime.now().toUtc()),
+      );
+      auth.preferences.values[startScreenKey] = 'projects';
+      await pumpVikunjaApp(tester, auth: auth);
+
+      expect(location(tester), AppRoutes.projects);
+    });
+
     testWidgets('without accounts opens the connect screen', (tester) async {
       await pumpVikunjaApp(tester, auth: AuthFakes());
 
@@ -204,6 +219,7 @@ void main() {
           if (accounts.activeAccount case final entry?) {
             await firstSyncStatus(container, entry.id);
             await container.read(notificationsOnboardingProvider.future);
+            await container.read(startLocationProvider.future);
           }
 
           await tester.pumpWidget(

@@ -62,6 +62,9 @@ void main() {
       finder,
       200,
       scrollable: scrollableOf(page),
+      // The account tab at 200 % in German is longer than the default's
+      // 50 steps.
+      maxScrolls: 100,
     );
     await tester.pumpAndSettle();
   }

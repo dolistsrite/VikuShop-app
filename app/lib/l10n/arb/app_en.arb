@@ -9518,6 +9518,14 @@
   "@assigneePickerNoAccess": {
     "description": "Fragment without a period, inserted as the reason into assigneePickerFallback when the people of the task's project can't be searched (no access, or the project is gone)."
   },
+  "startScreenTitle": "Start screen",
+  "@startScreenTitle": {
+    "description": "Settings row, and the title of its sheet, for the screen the app opens on once signed in: the overview, Upcoming, the projects or the list opened last. A setting of this device."
+  },
+  "startScreenLastList": "Last opened list",
+  "@startScreenLastList": {
+    "description": "Option of the start screen setting (startScreenTitle): the app opens on the project whose tasks were opened last, else on the overview."
+  },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {
     "description": "Row in the Account tab's Appearance section that opens the system's language settings for this app (Android 13+ per-app language, the app's page in iOS Settings)."

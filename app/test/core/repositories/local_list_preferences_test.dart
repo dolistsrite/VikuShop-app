@@ -50,6 +50,15 @@ void main() {
       );
     });
 
+    test('the project opened last is kept, none until one is', () async {
+      expect(await preferences.watchLastProject().first, isNull);
+
+      await preferences.saveLastProject(7);
+      await preferences.saveLastProject(9);
+
+      expect(await preferences.watchLastProject().first, 9);
+    });
+
     test('every sort survives the round trip', () async {
       for (final sort in TaskListSort.values) {
         await preferences.saveView('view:70', ViewPreferences(sort: sort));

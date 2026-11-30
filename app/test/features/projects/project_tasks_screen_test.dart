@@ -449,6 +449,7 @@ void main() {
 
     expect(data.listPreferences.saves, ['lastView 1']);
     expect(data.listPreferences.lastViews, {1: 12});
+    expect(data.listPreferences.lastProject, 1);
     expect(selectedView(tester), 'Everything');
     // Without a filter the done tasks show below, the open child of the
     // done parent under it.

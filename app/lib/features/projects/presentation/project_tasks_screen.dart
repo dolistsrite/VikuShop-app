@@ -153,6 +153,11 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
     if (_followable && !ref.read(activeAccountIsGuestProvider)) {
       unawaited(_follow.load(widget.projectId));
     }
+    if (_followable) {
+      unawaited(
+        ref.read(listPreferencesProvider)?.saveLastProject(widget.projectId),
+      );
+    }
   }
 
   @override
