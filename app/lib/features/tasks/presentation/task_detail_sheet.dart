@@ -106,6 +106,14 @@ Future<void> showTaskDetail(
         ),
       );
     case _:
+      // At full height the details are a page of their own: the whole
+      // screen at once, without a handle, corners or a slide.
+      final full =
+          ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(fullHeightTaskDetailProvider).value ??
+          false;
       return showModalBottomSheet<void>(
         context: context,
         barrierLabel: sheetBarrierLabel(context),
@@ -113,7 +121,9 @@ Future<void> showTaskDetail(
         useRootNavigator: true,
         isScrollControlled: true,
         useSafeArea: true,
-        showDragHandle: true,
+        showDragHandle: !full,
+        shape: full ? const RoundedRectangleBorder() : null,
+        sheetAnimationStyle: full ? AnimationStyle.noAnimation : null,
         // The page's colour, under the cards of the sections.
         backgroundColor: Theme.of(context).colorScheme.surface,
         builder: (context) => _DraggableTaskDetail(
@@ -180,9 +190,9 @@ class _DraggableTaskDetailState extends ConsumerState<_DraggableTaskDetail> {
   Widget build(BuildContext context) => DraggableScrollableSheet(
     controller: _sheet,
     expand: false,
-    initialChildSize: _full ? _fullSize : 0.65,
+    initialChildSize: _full ? 1 : 0.65,
     minChildSize: 0.3,
-    maxChildSize: _fullSize,
+    maxChildSize: _full ? 1 : _fullSize,
     builder: (context, scrollController) => TaskDetailSheet(
       task: widget.task,
       scrollController: scrollController,

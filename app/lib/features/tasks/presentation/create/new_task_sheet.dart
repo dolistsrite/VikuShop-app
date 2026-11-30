@@ -79,7 +79,20 @@ Future<void> showNewTaskSheet(
 }) {
   // Over the tab bar, not inside the tab's own navigator.
   final navigator = Navigator.of(context, rootNavigator: true);
+  // At full height the sheet is a page of its own: the whole screen at
+  // once, without a handle, corners or a slide.
+  final full =
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(fullHeightTaskDetailProvider).value ??
+      false;
   final animation = BottomSheet.createAnimationController(navigator);
+  if (full) {
+    animation
+      ..duration = Duration.zero
+      ..reverseDuration = Duration.zero;
+  }
   return showModalBottomSheet<void>(
     context: context,
     barrierLabel: sheetBarrierLabel(context),
@@ -87,7 +100,8 @@ Future<void> showNewTaskSheet(
     routeSettings: const RouteSettings(name: newTaskSheetRouteName),
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    showDragHandle: !full,
+    shape: full ? const RoundedRectangleBorder() : null,
     transitionAnimationController: animation,
     builder: (_) => NewTaskSheet(
       projectId: projectId,
