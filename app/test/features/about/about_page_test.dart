@@ -36,7 +36,7 @@ void main() {
   Future<void> expectNotices(WidgetTester tester) async {
     expect(find.byType(AboutPage), findsOneWidget);
     expect(find.text('About the app'), findsOneWidget);
-    expect(find.text('Vikunja'), findsOneWidget);
+    expect(find.text(en.appTitle), findsOneWidget);
     expect(find.text(en.aboutVersion('1.0.0', '42')), findsOneWidget);
     expect(find.text(copyrightNotice), findsOneWidget);
     for (final text in [
@@ -227,7 +227,7 @@ void main() {
     final pageLocalizations = await openLicences(tester, en);
 
     final page = tester.widget<LicensePage>(find.byType(LicensePage));
-    expect(page.applicationName, 'Vikunja');
+    expect(page.applicationName, en.appTitle);
     expect(page.applicationVersion, en.aboutVersion('1.0.0', '42'));
     expect(page.applicationLegalese, copyrightNotice);
     expect(pageLocalizations.licensesPageTitle, 'Licenses');
