@@ -820,6 +820,42 @@ void main() {
     expect(find.text('Done nine'), findsNothing);
   });
 
+  testWidgets('started only leaves out the tasks whose start date is still '
+      'ahead, with their subtasks, saved for the view', (tester) async {
+    final tomorrow = now.add(const Duration(days: 1));
+    data.tasks.all = [
+      for (final task in tasks())
+        if (task.id == 8 || task.id == 2)
+          task.copyWith(startDate: tomorrow)
+        else if (task.id == 7)
+          task.copyWith(startDate: now.subtract(const Duration(days: 1)))
+        else
+          task,
+    ];
+    await pumpProject(tester);
+    final chip = find.widgetWithText(FilterChip, en.projectHideNotStartedChip);
+    expect(rows(tester).map((row) => row.$1), contains('Eight'));
+
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:11']?.hideNotStarted, isTrue);
+    expect(rows(tester), [
+      ('Seven', 0),
+      ('Parent', 0),
+      ('Done child', 1),
+      ('Orphan', 0),
+    ]);
+
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:11']?.hideNotStarted, isFalse);
+    expect(rows(tester).map((row) => row.$1), contains('Grandchild'));
+  });
+
   testWidgets('a row that stops being the last keeps its element, so its '
       'state and focus', (tester) async {
     await pumpProject(tester);

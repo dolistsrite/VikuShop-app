@@ -75,6 +75,9 @@ bool showsDoneTasks(ViewFilterKind kind, ViewPreferences preferences) =>
 ///   tasks of the view's last download that this device still has, in its
 ///   positions.
 ///
+/// With [ViewPreferences.hideNotStarted] and [now], a task whose start date
+/// is after [now] is left out with the rows nested under it.
+///
 /// [leaving] are the tasks marked done here whose Undo is still offered,
 /// by id, as the rows showed them: they keep their place among the open
 /// rows meanwhile, standing in for the task where the source no longer has
@@ -84,7 +87,12 @@ ProjectListModel buildProjectListModel(
   required ViewFilterKind kind,
   required ViewPreferences preferences,
   Map<int, Task> leaving = const {},
+  DateTime? now,
 }) {
+  bool notStarted(Task task) =>
+      preferences.hideNotStarted &&
+      now != null &&
+      (task.startDate?.isAfter(now) ?? false);
   Task placed(Task task) => task.done && leaving.containsKey(task.id)
       ? task.copyWith(done: false, doneAt: null)
       : task;
@@ -115,6 +123,7 @@ ProjectListModel buildProjectListModel(
     final rows = <ProjectListRow>[];
     void add(TaskTreeNode node, Task? parent) {
       final task = shownById[node.task.id] ?? node.task;
+      if (notStarted(task)) return;
       rows.add(ProjectListRow(task, node.depth, parent: parent));
       for (final child in node.children) {
         add(child, task);

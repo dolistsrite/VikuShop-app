@@ -19,6 +19,7 @@ final class ProjectRows {
     ViewFilterKind kind,
     ViewPreferences preferences,
     Map<int, Task> leaving,
+    DateTime? at,
     ProjectListModel model,
   })?
   _list;
@@ -39,11 +40,15 @@ final class ProjectRows {
     required ViewFilterKind kind,
     required ViewPreferences preferences,
     Map<int, Task> leaving = const {},
+    DateTime? now,
   }) {
+    // Only a list that hides tasks not yet started changes with the time.
+    final at = preferences.hideNotStarted ? now : null;
     if (_list case final last?
         when identical(last.source, source) &&
             last.kind == kind &&
             last.preferences == preferences &&
+            last.at == at &&
             mapEquals(last.leaving, leaving)) {
       return last.model;
     }
@@ -52,12 +57,14 @@ final class ProjectRows {
       kind: kind,
       preferences: preferences,
       leaving: leaving,
+      now: at,
     );
     _list = (
       source: source,
       kind: kind,
       preferences: preferences,
       leaving: leaving,
+      at: at,
       model: model,
     );
     return model;

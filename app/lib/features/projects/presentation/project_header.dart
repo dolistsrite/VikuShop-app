@@ -245,14 +245,17 @@ class _ProjectViewTabsState extends State<ProjectViewTabs>
 }
 
 /// Above a list view's rows: whether its done tasks show, where the view
-/// leaves that to the user, and its sort; in one row that scrolls sideways
-/// when the chips do not fit.
+/// leaves that to the user, its sort, and whether the tasks not started
+/// yet stay out; in one row that scrolls sideways when the chips do not
+/// fit.
 class ProjectListControls extends StatelessWidget {
   const new({
     required this.sort,
     required this.onSort,
     this.showDone = false,
     this.onShowDoneChanged,
+    this.hideNotStarted = false,
+    this.onHideNotStartedChanged,
     super.key,
   });
 
@@ -262,6 +265,10 @@ class ProjectListControls extends StatelessWidget {
 
   /// Null hides the chip, for a view whose filter decides.
   final VoidCallback? onShowDoneChanged;
+  final bool hideNotStarted;
+
+  /// Null hides the chip.
+  final VoidCallback? onHideNotStartedChanged;
 
   @override
   Widget build(BuildContext context) => _viewControls(
@@ -270,6 +277,8 @@ class ProjectListControls extends StatelessWidget {
     onSort: onSort,
     showDone: showDone,
     onShowDoneChanged: onShowDoneChanged,
+    hideNotStarted: hideNotStarted,
+    onHideNotStartedChanged: onHideNotStartedChanged,
   );
 }
 
@@ -315,6 +324,8 @@ Widget _viewControls(
   required bool showDone,
   required VoidCallback? onShowDoneChanged,
   VoidCallback? onColumns,
+  bool hideNotStarted = false,
+  VoidCallback? onHideNotStartedChanged,
 }) {
   final l10n = context.l10n;
   return SingleChildScrollView(
@@ -336,6 +347,12 @@ Widget _viewControls(
           tooltip: l10n.projectSortCurrent(sortLabel),
           onPressed: onSort,
         ),
+        if (onHideNotStartedChanged != null)
+          FilterChip(
+            label: Text(l10n.projectHideNotStartedChip),
+            selected: hideNotStarted,
+            onSelected: (_) => onHideNotStartedChanged(),
+          ),
         if (onColumns != null)
           ActionChip(
             avatar: const Icon(Icons.view_column_outlined),

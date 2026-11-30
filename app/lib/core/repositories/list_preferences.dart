@@ -77,31 +77,38 @@ final class ProjectTreePreferences {
 String listKeyFor({required int projectId, required int viewId}) =>
     viewId == 0 ? 'project:$projectId' : 'view:$viewId';
 
-/// How the user left one view: [sort] and [showDone] for a list view (and
-/// [showDone] for a table view), [tableSort] for a table view, [timeline]
-/// for a Gantt view.
+/// How the user left one view: [sort], [showDone] and [hideNotStarted] for
+/// a list view (and [showDone] for a table view), [tableSort] for a table
+/// view, [timeline] for a Gantt view.
 @immutable
 final class ViewPreferences {
   const new({
     this.sort = TaskListSort.manual,
     this.showDone = false,
+    this.hideNotStarted = false,
     this.tableSort = TableSort.defaultSort,
     this.timeline = const TimelinePreferences(),
   });
 
   final TaskListSort sort;
   final bool showDone;
+
+  /// A list view leaves out the tasks whose start date is still ahead,
+  /// with their subtasks, until it comes; off by default.
+  final bool hideNotStarted;
   final TableSort tableSort;
   final TimelinePreferences timeline;
 
   ViewPreferences copyWith({
     TaskListSort? sort,
     bool? showDone,
+    bool? hideNotStarted,
     TableSort? tableSort,
     TimelinePreferences? timeline,
   }) => ViewPreferences(
     sort: sort ?? this.sort,
     showDone: showDone ?? this.showDone,
+    hideNotStarted: hideNotStarted ?? this.hideNotStarted,
     tableSort: tableSort ?? this.tableSort,
     timeline: timeline ?? this.timeline,
   );
@@ -111,11 +118,13 @@ final class ViewPreferences {
       other is ViewPreferences &&
       other.sort == sort &&
       other.showDone == showDone &&
+      other.hideNotStarted == hideNotStarted &&
       other.tableSort == tableSort &&
       other.timeline == timeline;
 
   @override
-  int get hashCode => Object.hash(sort, showDone, tableSort, timeline);
+  int get hashCode =>
+      Object.hash(sort, showDone, hideNotStarted, tableSort, timeline);
 }
 
 /// A Gantt view's timeline as the user left it.

@@ -6000,6 +6000,10 @@
   "@taskDetailStatusOpen": {
     "description": "The status of a task that is not done, under its title in the detail sheet."
   },
+  "projectHideNotStartedChip": "Started only",
+  "@projectHideNotStartedChip": {
+    "description": "Filter chip under a project's view tabs, after the sort chip, that leaves out of a list view the tasks whose start date is still ahead, with their subtasks, until it comes."
+  },
   "projectShowDoneChip": "Show done",
   "@projectShowDoneChip": {
     "description": "Filter chip under a project's view tabs that adds the done tasks to a list view."

@@ -218,6 +218,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
           kind: kind,
           preferences: preferences,
           leaving: leaving,
+          now: ref.read(clockTickProvider),
         );
       case TimelineViewContent() || BoardViewContent() || null:
         return const [];

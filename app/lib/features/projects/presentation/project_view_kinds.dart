@@ -285,6 +285,12 @@ final class ListViewDelegate extends ProjectViewDelegate {
     onSort: () => unawaited(_chooseSort(context, ref, listKey, preferences)),
     showDone: preferences.showDone,
     onShowDoneChanged: onShowDoneChanged,
+    hideNotStarted: preferences.hideNotStarted,
+    onHideNotStartedChanged: () => _savePreferences(
+      ref,
+      listKey,
+      preferences.copyWith(hideNotStarted: !preferences.hideNotStarted),
+    ),
   );
 
   Future<void> _chooseSort(
@@ -324,6 +330,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       kind: content.kind,
       preferences: preferences,
       leaving: leaving,
+      now: frame.now,
     );
     // Before its first download the view's order is made up.
     final reorderView =
