@@ -33,8 +33,9 @@ Future<void> createProjectAndOpen(
     builder: (context, scrollController) => NewProjectSheet(
       parentProjectId: parentProjectId,
       scrollController: scrollController,
-      onCreated: (projectId) {
+      onCreated: (projectId, {required share}) {
         router.go(AppRoutes.project(projectId));
+        if (share) unawaited(router.push(AppRoutes.projectShare(projectId)));
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(l10n.projectCreated)));
@@ -43,11 +44,11 @@ Future<void> createProjectAndOpen(
   );
 }
 
-/// Title, parent and colour of a new project, as on the web; Create waits
-/// for the server, closes and calls [onCreated] with the new project's id,
-/// a refusal stays in the sheet. The sheet can be dragged shut while it
-/// waits: the project is then opened all the same, or the refusal said in
-/// a snackbar.
+/// Title, parent and colour of a new project, as on the web, and whether to
+/// share it next; Create waits for the server, closes and calls [onCreated]
+/// with the new project's id, a refusal stays in the sheet. The sheet can
+/// be dragged shut while it waits: the project is then opened all the
+/// same, or the refusal said in a snackbar.
 class NewProjectSheet extends ConsumerStatefulWidget {
   const new({
     required this.onCreated,
@@ -56,7 +57,8 @@ class NewProjectSheet extends ConsumerStatefulWidget {
     super.key,
   });
 
-  final ValueChanged<int> onCreated;
+  /// [share]: the user asked to go on to the project's sharing.
+  final void Function(int projectId, {required bool share}) onCreated;
   final int parentProjectId;
   final ScrollController? scrollController;
 
@@ -68,6 +70,7 @@ class _NewProjectSheetState extends ConsumerState<NewProjectSheet> {
   final _title = TextEditingController();
   late int _parentId = widget.parentProjectId;
   var _hexColor = '';
+  var _shareNext = false;
   var _edited = false;
   var _creating = false;
   String? _error;
@@ -115,7 +118,7 @@ class _NewProjectSheetState extends ConsumerState<NewProjectSheet> {
         ),
       );
       closeSheet(route);
-      onCreated(projectId);
+      onCreated(projectId, share: _shareNext);
     } on Object catch (error) {
       _log.warning('Creating a project failed: ${error.runtimeType}');
       unawaited(HapticFeedback.heavyImpact());
@@ -190,6 +193,16 @@ class _NewProjectSheetState extends ConsumerState<NewProjectSheet> {
                   onChanged: (hex) => setState(() => _hexColor = hex),
                 ),
               ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile.adaptive(
+              secondary: const Icon(Icons.person_add_alt),
+              title: Text(l10n.projectShareNext),
+              subtitle: Text(l10n.projectShareNextSubtitle),
+              value: _shareNext,
+              onChanged: _creating
+                  ? null
+                  : (value) => setState(() => _shareNext = value),
             ),
             if (_error case final error?) FormErrorText(error),
           ],

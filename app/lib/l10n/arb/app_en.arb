@@ -4481,6 +4481,14 @@
   "@projectCreating": {
     "description": "The disabled confirm button while the server creates the project."
   },
+  "projectShareNext": "Share next",
+  "@projectShareNext": {
+    "description": "Switch in the new project sheet: once the project is created, its sharing page opens over it, to invite people and teams."
+  },
+  "projectShareNextSubtitle": "Invite people and teams once it is created",
+  "@projectShareNextSubtitle": {
+    "description": "Subtitle of the projectShareNext switch in the new project sheet."
+  },
   "projectCreated": "Project created",
   "projectTitleLabel": "Title",
   "@projectTitleLabel": {
