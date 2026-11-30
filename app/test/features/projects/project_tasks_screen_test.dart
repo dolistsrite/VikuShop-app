@@ -12,6 +12,7 @@ import 'package:vikunja_mobile/features/common/presentation/data_failure_card.da
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/loading_placeholder.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
+import 'package:vikunja_mobile/features/projects/presentation/reorder_slot.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_notice.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
@@ -818,6 +819,40 @@ void main() {
     await toggleShowDone(tester);
     expect(sectionTitles(tester), isEmpty);
     expect(find.text('Done nine'), findsNothing);
+  });
+
+  testWidgets('favorites first puts the favorite tasks above the others, '
+      'saved for the view, and the list then moves by hand no more', (
+    tester,
+  ) async {
+    data.tasks.all = [
+      for (final task in tasks())
+        if (task.id == 8) task.copyWith(isFavorite: true) else task,
+    ];
+    await pumpProject(tester);
+    final chip = find.widgetWithText(FilterChip, en.projectFavoritesFirstChip);
+    expect(rows(tester).first, ('Seven', 0));
+
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:11']?.favoritesFirst, isTrue);
+    expect(rows(tester).where((row) => row.$2 == 0).map((row) => row.$1), [
+      'Eight',
+      'Seven',
+      'Parent',
+      'Orphan',
+    ]);
+    expect(find.byType(ReorderSlot<int>), findsNothing);
+
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:11']?.favoritesFirst, isFalse);
+    expect(rows(tester).first, ('Seven', 0));
+    expect(find.byType(ReorderSlot<int>), findsWidgets);
   });
 
   testWidgets('a row that stops being the last keeps its element, so its '

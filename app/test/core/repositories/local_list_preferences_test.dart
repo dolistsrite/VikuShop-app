@@ -50,6 +50,19 @@ void main() {
       );
     });
 
+    test('favorites first survives the round trip', () async {
+      await preferences.saveView(
+        'view:70',
+        const ViewPreferences(favoritesFirst: true),
+      );
+
+      expect(
+        await preferences.watchView('view:70').first,
+        const ViewPreferences(favoritesFirst: true),
+      );
+      expect(decodeViewPreferences(null).favoritesFirst, isFalse);
+    });
+
     test('every sort survives the round trip', () async {
       for (final sort in TaskListSort.values) {
         await preferences.saveView('view:70', ViewPreferences(sort: sort));
