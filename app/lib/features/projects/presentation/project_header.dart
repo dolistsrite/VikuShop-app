@@ -467,7 +467,8 @@ class ChipWithArrow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(text),
+      // Cut short where the chip has little room, as at a large text size.
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
       const ExcludeSemantics(child: Icon(Icons.arrow_drop_down, size: 18)),
     ],
   );
@@ -529,16 +530,23 @@ class ControlsWithViewsChip extends StatelessWidget {
   final Widget viewsChip;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: switch (controls) {
-          final controls? => ClipRect(child: controls),
-          null => const SizedBox.shrink(),
-        },
-      ),
-      const SizedBox(width: 8),
-      viewsChip,
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Row(
+      children: [
+        Expanded(
+          child: switch (controls) {
+            final controls? => ClipRect(child: controls),
+            null => const SizedBox.shrink(),
+          },
+        ),
+        const SizedBox(width: 8),
+        // At most half the row, so that a large text size cuts its label
+        // short instead of running over the edge.
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
+          child: viewsChip,
+        ),
+      ],
+    ),
   );
 }

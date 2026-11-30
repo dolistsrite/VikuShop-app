@@ -658,6 +658,28 @@ void main() {
     expect(views, findsOneWidget);
   });
 
+  testWidgets('compact at a large text size, the views chip cuts its label '
+      'short instead of running over the edge', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.12;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpProject(tester);
+    final container = containerOf(tester);
+    await container.read(compactViewControlsProvider.future);
+    await container
+        .read(compactViewControlsProvider.notifier)
+        .set(enabled: true);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final views = find.byKey(const ValueKey('project-views-chip'));
+    expect(
+      tester.getTopRight(views).dx,
+      lessThanOrEqualTo(
+        tester.view.physicalSize.width / tester.view.devicePixelRatio,
+      ),
+    );
+  });
+
   testWidgets('switching views keeps the tabs and the rows on screen while '
       'the other view loads', (tester) async {
     final semantics = tester.ensureSemantics();

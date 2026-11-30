@@ -411,9 +411,9 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       _lastShown = (repository: repository, content: content);
       refreshWhenStale(view, content.loadedAt, board: delegate.board);
     }
+    // Loaded with the appearance; until then the tabs, as upstream.
     final compactControls =
-        ref.watch(compactViewControlsProvider).value ??
-        compactViewControlsByDefault;
+        ref.watch(compactViewControlsProvider).value ?? false;
     final tabs = views.length > 1 && !compactControls
         ? ProjectViewTabs(
             views: views,
