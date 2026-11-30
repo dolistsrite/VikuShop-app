@@ -124,6 +124,7 @@ final class ProjectViewFrame {
     required this.onSelect,
     required this.selection,
     this.onFoldedChanged,
+    this.subtasksInDetail = false,
   });
 
   final int projectId;
@@ -169,6 +170,10 @@ final class ProjectViewFrame {
 
   /// Folds or shows a task's subtasks in a list view; null where it cannot.
   final void Function(Task task, {required bool folded})? onFoldedChanged;
+
+  /// A list view shows each task's subtasks only on its page: every task
+  /// folded, with its number of subtasks and no button to show them.
+  final bool subtasksInDetail;
 }
 
 /// The body of [content], the view chosen or, while that one loads, the
@@ -328,6 +333,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       kind: content.kind,
       preferences: preferences,
       leaving: leaving,
+      foldAll: frame.subtasksInDetail,
     );
     // Before its first download the view's order is made up.
     final reorderView =
@@ -362,6 +368,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       onSelect: frame.onSelect,
       selection: frame.selection,
       onFoldedChanged: frame.onFoldedChanged,
+      subtasksInDetail: frame.subtasksInDetail,
       leavingIds: leaving.keys.toSet(),
       onReorder: reorderView == null || repository == null
           ? null

@@ -91,11 +91,15 @@ bool showsDoneTasks(ViewFilterKind kind, ViewPreferences preferences) =>
 /// by id, as the rows showed them: they keep their place among the open
 /// rows meanwhile, standing in for the task where the source no longer has
 /// it.
+///
+/// With [foldAll] every task's subtasks are folded, for subtasks shown only
+/// on their task's page.
 ProjectListModel buildProjectListModel(
   ProjectListSource source, {
   required ViewFilterKind kind,
   required ViewPreferences preferences,
   Map<int, Task> leaving = const {},
+  bool foldAll = false,
 }) {
   Task placed(Task task) => task.done && leaving.containsKey(task.id)
       ? task.copyWith(done: false, doneAt: null)
@@ -129,7 +133,7 @@ ProjectListModel buildProjectListModel(
       final task = shownById[node.task.id] ?? node.task;
       final folded =
           node.children.isNotEmpty &&
-          preferences.foldedTaskIds.contains(task.id);
+          (foldAll || preferences.foldedTaskIds.contains(task.id));
       rows.add(
         ProjectListRow(
           task,

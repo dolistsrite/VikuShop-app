@@ -19,6 +19,7 @@ final class ProjectRows {
     ViewFilterKind kind,
     ViewPreferences preferences,
     Map<int, Task> leaving,
+    bool foldAll,
     ProjectListModel model,
   })?
   _list;
@@ -39,11 +40,13 @@ final class ProjectRows {
     required ViewFilterKind kind,
     required ViewPreferences preferences,
     Map<int, Task> leaving = const {},
+    bool foldAll = false,
   }) {
     if (_list case final last?
         when identical(last.source, source) &&
             last.kind == kind &&
             last.preferences == preferences &&
+            last.foldAll == foldAll &&
             mapEquals(last.leaving, leaving)) {
       return last.model;
     }
@@ -52,12 +55,14 @@ final class ProjectRows {
       kind: kind,
       preferences: preferences,
       leaving: leaving,
+      foldAll: foldAll,
     );
     _list = (
       source: source,
       kind: kind,
       preferences: preferences,
       leaving: leaving,
+      foldAll: foldAll,
       model: model,
     );
     return model;

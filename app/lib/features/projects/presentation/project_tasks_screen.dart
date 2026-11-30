@@ -17,6 +17,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/subscription_repository.dart';
 import 'package:vikunja_mobile/core/repositories/subscription_repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
@@ -196,6 +197,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
     required Set<TableColumn> columns,
     required Map<int, Project> projectsById,
     required Object? projects,
+    required bool subtasksInDetail,
   }) {
     final Map<int, Task> leaving;
     final Object rows;
@@ -218,6 +220,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
           kind: kind,
           preferences: preferences,
           leaving: leaving,
+          foldAll: subtasksInDetail,
         );
       case TimelineViewContent() || BoardViewContent() || null:
         return const [];
@@ -365,6 +368,8 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
     final repository = ref.watch(taskRepositoryProvider);
     final now = ref.watch(clockTickProvider);
     final minimumPriority = ref.watch(minimumPriorityProvider);
+    final subtasksInDetail =
+        ref.watch(subtaskDisplayChoiceProvider).value == SubtaskDisplay.detail;
     final pendingIds =
         ref.watch(pendingTaskIdsProvider).unwrapPrevious().value ?? const {};
     final offline = ref.watch(offlineProvider) != null;
@@ -443,6 +448,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
             columns: columns,
             projectsById: projectsById,
             projects: projects.value,
+            subtasksInDetail: subtasksInDetail,
           )
         : const <Task>[];
     final selectableIds = {for (final task in selectable) task.id};
@@ -605,6 +611,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                         changeable: selectableIds.contains(task.id),
                       )
                     : null,
+                subtasksInDetail: subtasksInDetail,
                 onFoldedChanged: (task, {required folded}) => unawaited(
                   ref
                       .read(listPreferencesProvider)

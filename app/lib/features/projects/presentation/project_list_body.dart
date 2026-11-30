@@ -41,7 +41,8 @@ final class _RowDrag {
 /// row's actions. The done part, nested rows and the tasks in [leavingIds]
 /// stay where they are; while the list selects ([selection]) no row
 /// lifts. A row with subtasks folds them away below its texts and shows
-/// them again ([onFoldedChanged]), as the view's preferences remember.
+/// them again ([onFoldedChanged]), as the view's preferences remember;
+/// with [subtasksInDetail] every row only tells how many it has.
 class ProjectListBody extends StatefulWidget {
   const new({
     required this.projectId,
@@ -65,6 +66,7 @@ class ProjectListBody extends StatefulWidget {
     this.onSelect,
     this.selection,
     this.onFoldedChanged,
+    this.subtasksInDetail = false,
     super.key,
   });
 
@@ -103,6 +105,9 @@ class ProjectListBody extends StatefulWidget {
 
   /// Folds or shows a task's subtasks; null where the rows cannot.
   final void Function(Task task, {required bool folded})? onFoldedChanged;
+
+  /// Subtasks show only on their task's page; the model folds them all.
+  final bool subtasksInDetail;
 
   @override
   State<ProjectListBody> createState() => _ProjectListBodyState();
@@ -521,6 +526,8 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       selection: widget.selection?.call(task),
       actions: actions,
       subtasks: switch (widget.onFoldedChanged) {
+        _ when row.subtaskCount > 0 && widget.subtasksInDetail =>
+          TaskRowSubtasks(count: row.subtaskCount, folded: true),
         final onFoldedChanged? when row.subtaskCount > 0 => TaskRowSubtasks(
           count: row.subtaskCount,
           folded: row.folded,
