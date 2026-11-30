@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:vikunja_mobile/core/platform/app_round_trips.dart';
 import 'package:vikunja_mobile/core/platform/location_removal.dart';
 import 'package:vikunja_mobile/core/security/app_excursions.dart';
+import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/features/attachments/application/attachment_picker.dart';
 import 'package:vikunja_mobile/features/attachments/application/channel_document_picker.dart';
 
@@ -21,6 +22,7 @@ final class PluginAttachmentPicker implements AttachmentPicker {
     this.documents,
     this.excursions,
     this.locations,
+    this.shrinkPhotos,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -37,7 +39,17 @@ final class PluginAttachmentPicker implements AttachmentPicker {
   /// document picker's other files keep theirs
   /// (decision log: Descriptions, comments, attachments).
   final LocationRemoval? locations;
+
+  /// Read at each pick: photos from the photo picker and the camera are
+  /// scaled to [shrunkPhotoMaxSide] at most and stored as JPEG at
+  /// [shrunkPhotoQuality]. Videos and the document picker's files keep
+  /// their size.
+  final bool Function()? shrinkPhotos;
   final DateTime Function() _now;
+
+  ({double? maxSide, int? quality}) get _size => shrinkPhotos?.call() ?? false
+      ? (maxSide: shrunkPhotoMaxSide, quality: shrunkPhotoQuality)
+      : (maxSide: null, quality: null);
 
   static const _images = XTypeGroup(
     label: 'images',
@@ -82,20 +94,41 @@ final class PluginAttachmentPicker implements AttachmentPicker {
     bool multiple = true,
   }) async {
     final picker = ImagePicker();
+    final (:maxSide, :quality) = _size;
     final files = await _away(() async {
       if (imagesOnly) {
         return multiple
-            ? await picker.pickMultiImage(requestFullMetadata: false)
+            ? await picker.pickMultiImage(
+                maxWidth: maxSide,
+                maxHeight: maxSide,
+                imageQuality: quality,
+                requestFullMetadata: false,
+              )
             : [
                 ?await picker.pickImage(
                   source: ImageSource.gallery,
+                  maxWidth: maxSide,
+                  maxHeight: maxSide,
+                  imageQuality: quality,
                   requestFullMetadata: false,
                 ),
               ];
       }
       return multiple
-          ? await picker.pickMultipleMedia(requestFullMetadata: false)
-          : [?await picker.pickMedia(requestFullMetadata: false)];
+          ? await picker.pickMultipleMedia(
+              maxWidth: maxSide,
+              maxHeight: maxSide,
+              imageQuality: quality,
+              requestFullMetadata: false,
+            )
+          : [
+              ?await picker.pickMedia(
+                maxWidth: maxSide,
+                maxHeight: maxSide,
+                imageQuality: quality,
+                requestFullMetadata: false,
+              ),
+            ];
     }, recover: _lostPick);
     final names = defaultTargetPlatform == TargetPlatform.iOS
         ? iosLibraryFileNames([
@@ -110,9 +143,13 @@ final class PluginAttachmentPicker implements AttachmentPicker {
 
   @override
   Future<PickedFile?> takePhoto() async {
+    final (:maxSide, :quality) = _size;
     final file = await _away(
       () => ImagePicker().pickImage(
         source: ImageSource.camera,
+        maxWidth: maxSide,
+        maxHeight: maxSide,
+        imageQuality: quality,
         requestFullMetadata: false,
       ),
       recover: () async => (await _lostPick()).firstOrNull,

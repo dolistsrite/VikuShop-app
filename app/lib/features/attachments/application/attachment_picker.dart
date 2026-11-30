@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vikunja_mobile/core/platform/location_removal.dart';
 import 'package:vikunja_mobile/core/security/app_excursions.dart';
+import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/features/attachments/application/channel_document_picker.dart';
 import 'package:vikunja_mobile/features/attachments/application/plugin_attachment_picker.dart';
 
@@ -100,6 +101,8 @@ extension PickFrom on AttachmentPicker {
 @Riverpod(keepAlive: true)
 AttachmentPicker attachmentPicker(Ref ref) {
   final excursions = ref.watch(appExcursionsProvider);
+  // Read now, so that the choice is known by the time a photo is taken.
+  ref.listen(shrinkPhotosProvider, (_, _) {});
   return PluginAttachmentPicker(
     documents: defaultTargetPlatform == TargetPlatform.android
         ? ChannelDocumentPicker(excursions: excursions)
@@ -109,5 +112,7 @@ AttachmentPicker attachmentPicker(Ref ref) {
       TargetPlatform.android || TargetPlatform.iOS => PlatformLocationRemoval(),
       _ => null,
     },
+    shrinkPhotos: () =>
+        ref.read(shrinkPhotosProvider).value ?? shrinkPhotosByDefault,
   );
 }

@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 
@@ -48,6 +49,7 @@ class AppearanceSection extends ConsumerWidget {
               ref.read(useSystemColorsProvider.notifier).set(enabled: value),
             ),
           ),
+        const _ShrinkPhotosTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -154,6 +156,33 @@ class _ThemeRow extends ConsumerWidget {
             child: control,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Whether photos shrink before they are attached.
+class _ShrinkPhotosTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(shrinkPhotosProvider).value ?? shrinkPhotosByDefault;
+    return SwitchListTile.adaptive(
+      secondary: const Icon(Icons.photo_size_select_large),
+      title: Text(l10n.shrinkPhotosTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.shrinkPhotosSubtitle(shrunkPhotoMaxSide.round())),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(shrinkPhotosProvider.notifier).set(enabled: value),
       ),
     );
   }
