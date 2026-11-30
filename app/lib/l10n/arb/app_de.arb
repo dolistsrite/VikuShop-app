@@ -10398,5 +10398,15 @@
         "example": "Pick date…"
       }
     }
-  }
+  },
+  "projectTasksDoneSectionHide": "Erledigte ausblenden",
+  "projectTasksDoneSectionShow": "Erledigte einblenden",
+  "startScreenTitle": "Startansicht",
+  "startScreenLastList": "Zuletzt geöffnete Liste",
+  "taskRowSubtaskCount": "{count, plural, one{{count} Unteraufgabe} other{{count} Unteraufgaben}}",
+  "taskRowShowSubtasks": "Unteraufgaben einblenden",
+  "taskRowHideSubtasks": "Unteraufgaben ausblenden",
+  "projectFavoritesFirstChip": "Favoriten zuerst",
+  "projectShareNext": "Danach freigeben",
+  "projectShareNextSubtitle": "Personen und Teams einladen, sobald es angelegt ist"
 }
