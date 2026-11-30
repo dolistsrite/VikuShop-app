@@ -17,6 +17,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/subscription_repository.dart';
 import 'package:vikunja_mobile/core/repositories/subscription_repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
@@ -410,7 +411,10 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       _lastShown = (repository: repository, content: content);
       refreshWhenStale(view, content.loadedAt, board: delegate.board);
     }
-    final tabs = views.length > 1
+    final compactControls =
+        ref.watch(compactViewControlsProvider).value ??
+        compactViewControlsByDefault;
+    final tabs = views.length > 1 && !compactControls
         ? ProjectViewTabs(
             views: views,
             selectedId: viewId,
@@ -420,7 +424,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
     final onShowDoneChanged = kind == ViewFilterKind.openOnly
         ? () => _toggleShowDone(listKey, preferences)
         : null;
-    final controls = delegate.controls(
+    final viewControls = delegate.controls(
       context,
       ref,
       key: _controlsKey,
@@ -430,7 +434,19 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       columns: columns,
       storedColumns: storedColumns,
       onShowDoneChanged: onShowDoneChanged,
+      compact: compactControls,
     );
+    // Compact, the views are a chip at the end of the controls.
+    final controls = compactControls && views.length > 1
+        ? ControlsWithViewsChip(
+            controls: viewControls,
+            viewsChip: ProjectViewsChip(
+              views: views,
+              selectedId: viewId,
+              onSelected: _selectView,
+            ),
+          )
+        : viewControls;
     final progress = _followable && ProjectAppBarBottom.showsProgressIn(context)
         ? ref.watch(projectProgressProvider(widget.projectId)).value
         : null;

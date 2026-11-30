@@ -86,6 +86,7 @@ sealed class ProjectViewDelegate {
     required Set<TableColumn> columns,
     required Set<TableColumn> storedColumns,
     required VoidCallback? onShowDoneChanged,
+    bool compact = false,
   }) => null;
 
   void _savePreferences(
@@ -292,6 +293,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
     required Set<TableColumn> columns,
     required Set<TableColumn> storedColumns,
     required VoidCallback? onShowDoneChanged,
+    bool compact = false,
   }) => ProjectListControls(
     key: key,
     sort: preferences.sort,
@@ -310,6 +312,7 @@ final class ListViewDelegate extends ProjectViewDelegate {
       listKey,
       preferences.copyWith(hideNotStarted: !preferences.hideNotStarted),
     ),
+    compact: compact,
   );
 
   Future<void> _chooseSort(
@@ -448,6 +451,7 @@ final class TableViewDelegate extends ProjectViewDelegate {
     required Set<TableColumn> columns,
     required Set<TableColumn> storedColumns,
     required VoidCallback? onShowDoneChanged,
+    bool compact = false,
   }) => ProjectTableControls(
     key: key,
     sortLabel: tableSortLabel(
@@ -467,6 +471,7 @@ final class TableViewDelegate extends ProjectViewDelegate {
     onColumns: () => unawaited(_chooseTableColumns(context, ref, columns)),
     showDone: preferences.showDone,
     onShowDoneChanged: onShowDoneChanged,
+    compact: compact,
   );
 
   Future<void> _chooseTableSort(
@@ -598,6 +603,7 @@ final class TimelineViewDelegate extends ProjectViewDelegate {
     required Set<TableColumn> columns,
     required Set<TableColumn> storedColumns,
     required VoidCallback? onShowDoneChanged,
+    bool compact = false,
   }) => ProjectTimelineControls(
     key: key,
     viewId: viewId,
@@ -670,7 +676,8 @@ final class BoardViewDelegate extends ProjectViewDelegate {
       canChangeView: frame.access.canChooseDoneAndDefaultColumn,
       offline: frame.offline,
       downloadFailed: frame.downloadFailed,
-      notes: [?frame.notice, ?frame.archivedNote],
+      // A board has no controls but the compact views chip.
+      notes: [?frame.controls, ?frame.notice, ?frame.archivedNote],
       now: frame.now,
       minimumPriority: frame.minimumPriority,
       pendingIds: frame.pendingIds,

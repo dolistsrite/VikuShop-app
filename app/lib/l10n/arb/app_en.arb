@@ -6049,6 +6049,31 @@
   "@projectHideNotStartedChip": {
     "description": "Filter chip under a project's view tabs, after the sort chip, that leaves out of a list view the tasks whose start date is still ahead, with their subtasks, until it comes."
   },
+  "projectSortChip": "Sort",
+  "@projectSortChip": {
+    "description": "Chip under a project's title where the controls are compact (compactViewControlsTitle): opens the sort choices; its tooltip says the current sort (projectSortCurrent)."
+  },
+  "projectViewsChip": "Views",
+  "@projectViewsChip": {
+    "description": "Chip at the end of the chips under a project's title where the controls are compact (compactViewControlsTitle), and the title of its sheet: the project's views (List, Gantt, Table, Kanban and others) to switch to, in place of the tabs."
+  },
+  "projectViewsCurrent": "View: {view}",
+  "@projectViewsCurrent": {
+    "description": "Tooltip of the Views chip (projectViewsChip): the view shown now.",
+    "placeholders": {
+      "view": {
+        "type": "String"
+      }
+    }
+  },
+  "compactViewControlsTitle": "Compact list controls",
+  "@compactViewControlsTitle": {
+    "description": "Switch in the Account tab's Appearance section: a project's views show as a Views chip at the end of the chips above the tasks instead of as tabs, and the sort chip says Sort. A setting of this device."
+  },
+  "compactViewControlsSubtitle": "Views in a chip instead of tabs, to keep the top of a list short",
+  "@compactViewControlsSubtitle": {
+    "description": "Subtitle of the compactViewControlsTitle switch."
+  },
   "projectShowDoneChip": "Show done",
   "@projectShowDoneChip": {
     "description": "Filter chip under a project's view tabs that adds the done tasks to a list view."

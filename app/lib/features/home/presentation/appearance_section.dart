@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
@@ -60,6 +61,7 @@ class AppearanceSection extends ConsumerWidget {
         const _ShrinkPhotosTile(),
         const _CompactNewTaskTile(),
         const _FullHeightTaskDetailTile(),
+        const _CompactViewControlsTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -300,6 +302,34 @@ class _FullHeightTaskDetailTile extends ConsumerWidget {
       value: enabled,
       onChanged: (value) => unawaited(
         ref.read(fullHeightTaskDetailProvider.notifier).set(enabled: value),
+      ),
+    );
+  }
+}
+
+/// Whether a project's views are a chip instead of tabs.
+class _CompactViewControlsTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(compactViewControlsProvider).value ??
+        compactViewControlsByDefault;
+    return SwitchListTile(
+      secondary: const Icon(Icons.view_carousel_outlined),
+      title: Text(l10n.compactViewControlsTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.compactViewControlsSubtitle),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(compactViewControlsProvider.notifier).set(enabled: value),
       ),
     );
   }
