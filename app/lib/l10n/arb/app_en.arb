@@ -9614,9 +9614,9 @@
   },
   "fullHeightTaskDetailTitle": "Task details in full height",
   "@fullHeightTaskDetailTitle": {
-    "description": "Switch in the Account tab's Appearance section (Android): a task's details open in a sheet at full height instead of two thirds of the screen. A setting of this device."
+    "description": "Switch in the Account tab's Appearance section: a task's details (Android) open in a sheet at full height instead of two thirds of the screen, and the new task sheet takes the full height with its form at the top. A setting of this device."
   },
-  "fullHeightTaskDetailSubtitle": "Open a task at the top of the screen, so it does not move while you use it",
+  "fullHeightTaskDetailSubtitle": "Open a task, and the new task sheet, at the top of the screen, so they do not move while you use them",
   "@fullHeightTaskDetailSubtitle": {
     "description": "Subtitle of the fullHeightTaskDetailTitle switch."
   },

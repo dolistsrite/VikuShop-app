@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
@@ -1483,6 +1484,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       MediaQuery.viewInsetsOf(context).bottom,
       MediaQuery.viewPaddingOf(context).bottom,
     );
+    final full = ref.watch(fullHeightTaskDetailProvider).value ?? false;
     return PopScope(
       // Discard could not stop an add under way, which closes the sheet
       // itself.
@@ -1496,18 +1498,22 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         // rest scrolls; with little room left they scroll too.
         child: LayoutBuilder(
           builder: (context, constraints) => Column(
-            mainAxisSize: MainAxisSize.min,
+            // At full height the form stays at the top whether or not the
+            // keyboard is up; only the buttons move with it.
+            mainAxisSize: full ? MainAxisSize.max : MainAxisSize.min,
             children: [
               Flexible(
+                fit: full ? FlexFit.tight : FlexFit.loose,
                 // A sliver viewport, so a field it cuts keeps its whole size
                 // for screen readers.
                 child: CustomScrollView(
                   controller: _scroll,
-                  shrinkWrap: true,
+                  shrinkWrap: !full,
                   // Short of room, the headline goes out of view before the
                   // due date and priority rows do; the field keeps its
-                  // caret in view itself. The longer form starts at its top.
-                  reverse: !_moreOptions,
+                  // caret in view itself. The longer form starts at its top,
+                  // as does the form at full height.
+                  reverse: !full && !_moreOptions,
                   slivers: [SliverToBoxAdapter(child: content)],
                 ),
               ),
