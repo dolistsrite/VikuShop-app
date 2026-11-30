@@ -6055,7 +6055,7 @@
   },
   "projectOptionsChip": "Options",
   "@projectOptionsChip": {
-    "description": "Chip under a project's title where the controls are compact, and the title of its sheet: the list's options to tick, such as Favorites first and Start date reached."
+    "description": "Chip under a project's title where the controls are compact, and the title of its sheet: the list's options to check, such as Favorites first and Start date reached."
   },
   "projectViewsChip": "Views",
   "@projectViewsChip": {

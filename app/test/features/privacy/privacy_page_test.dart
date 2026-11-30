@@ -566,7 +566,9 @@ void main() {
     );
     useResumedLifecycle(tester);
     // Tall enough for the sections around it, which the list builds lazily.
-    usePhoneSurface(tester, logicalSize: const Size(400, 2000));
+    // Tall enough for the headings around it: the fork's Appearance section
+    // is longer.
+    usePhoneSurface(tester, logicalSize: const Size(400, 4000));
     await pumpSignedInApp(
       tester,
       auth: auth,

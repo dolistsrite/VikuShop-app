@@ -106,7 +106,8 @@ Future<void> _scrollEveryListToEnd(WidgetTester tester) async {
     if (!list.mounted) continue;
     final position = list.position;
     if (position.axis != Axis.vertical) continue;
-    for (var page = 0; page < 80 && position.extentAfter > 0; page++) {
+    // The fork's Appearance section makes the Account tab longer.
+    for (var page = 0; page < 160 && position.extentAfter > 0; page++) {
       position.jumpTo(
         math.min(
           position.maxScrollExtent,
