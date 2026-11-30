@@ -10421,5 +10421,11 @@
   "compactNewTaskSubtitle": "Startdatum, Fälligkeit und Priorität nebeneinander",
   "newTaskCompactNone": "Keins",
   "fullHeightTaskDetailTitle": "Aufgabendetails in voller Höhe",
-  "fullHeightTaskDetailSubtitle": "Aufgaben oben am Bildschirm öffnen, damit sich beim Bearbeiten nichts verschiebt"
+  "fullHeightTaskDetailSubtitle": "Aufgaben und den Dialog „Neue Aufgabe“ oben am Bildschirm öffnen, damit sich beim Bearbeiten nichts verschiebt",
+  "projectSortChip": "Sortieren",
+  "projectViewsChip": "Ansichten",
+  "projectViewsCurrent": "Ansicht: {view}",
+  "projectOptionsChip": "Optionen",
+  "compactViewControlsTitle": "Kompakte Listensteuerung",
+  "compactViewControlsSubtitle": "Ansichten als Chip statt als Reiter, damit der Kopf einer Liste kurz bleibt"
 }

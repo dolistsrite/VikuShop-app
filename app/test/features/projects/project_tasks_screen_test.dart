@@ -600,6 +600,34 @@ void main() {
     ]);
   });
 
+  testWidgets('compact, favorites first and start date reached are ticked '
+      'in the Options sheet, whose chip shows while one is on', (tester) async {
+    await pumpProject(tester);
+    final container = containerOf(tester);
+    await container.read(compactViewControlsProvider.future);
+    await container
+        .read(compactViewControlsProvider.notifier)
+        .set(enabled: true);
+    await tester.pumpAndSettle();
+
+    final options = find.byKey(const ValueKey('project-options-chip'));
+    expect(
+      find.widgetWithText(FilterChip, en.projectFavoritesFirstChip),
+      findsNothing,
+    );
+    expect(tester.widget<FilterChip>(options).selected, isFalse);
+
+    await tester.ensureVisible(options);
+    await tester.pumpAndSettle();
+    await tester.tap(options);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectFavoritesFirstChip).last);
+    await tester.pumpAndSettle();
+
+    expect(data.listPreferences.views['view:11']?.favoritesFirst, isTrue);
+    expect(tester.widget<FilterChip>(options).selected, isTrue);
+  });
+
   testWidgets('compact, the views are a chip at the end of the controls '
       'instead of tabs, and the sort chip says Sort', (tester) async {
     await pumpProject(tester);

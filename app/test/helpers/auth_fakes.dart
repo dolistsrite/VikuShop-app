@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/core/auth/token_store.dart';
 import 'package:vikunja_mobile/core/auth/web_authenticator.dart';
 import 'package:vikunja_mobile/core/files/file_actions_providers.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/storage/draft_files.dart';
 import 'package:vikunja_mobile/core/storage/preferences_store.dart';
@@ -330,6 +331,9 @@ final class AuthFakes {
     // Its task details open at full height; the upstream tests are about
     // the sheet's first height of two thirds.
     preferences.values[fullHeightTaskDetailKey] = 'false';
+    // And its list controls are compact; the upstream tests are about the
+    // tabs and the chips.
+    preferences.values[compactViewControlsKey] = 'false';
   }
 
   final secureStore = MemorySecureStore();

@@ -372,18 +372,40 @@ Widget _viewControls(
           tooltip: l10n.projectSortCurrent(sortLabel),
           onPressed: onSort,
         ),
-        if (onFavoritesFirstChanged != null)
+        // Compact, the options are ticked in a sheet behind one chip, which
+        // shows as selected while one of them is on.
+        if (compact &&
+            (onFavoritesFirstChanged != null ||
+                onHideNotStartedChanged != null))
           FilterChip(
-            label: Text(l10n.projectFavoritesFirstChip),
-            selected: favoritesFirst,
-            onSelected: (_) => onFavoritesFirstChanged(),
-          ),
-        if (onHideNotStartedChanged != null)
-          FilterChip(
-            label: Text(l10n.projectHideNotStartedChip),
-            selected: hideNotStarted,
-            onSelected: (_) => onHideNotStartedChanged(),
-          ),
+            key: const ValueKey('project-options-chip'),
+            label: ChipWithArrow(l10n.projectOptionsChip),
+            selected: favoritesFirst || hideNotStarted,
+            showCheckmark: false,
+            onSelected: (_) => unawaited(
+              _chooseOption(
+                context,
+                favoritesFirst: favoritesFirst,
+                onFavoritesFirstChanged: onFavoritesFirstChanged,
+                hideNotStarted: hideNotStarted,
+                onHideNotStartedChanged: onHideNotStartedChanged,
+              ),
+            ),
+          )
+        else ...[
+          if (onFavoritesFirstChanged != null)
+            FilterChip(
+              label: Text(l10n.projectFavoritesFirstChip),
+              selected: favoritesFirst,
+              onSelected: (_) => onFavoritesFirstChanged(),
+            ),
+          if (onHideNotStartedChanged != null)
+            FilterChip(
+              label: Text(l10n.projectHideNotStartedChip),
+              selected: hideNotStarted,
+              onSelected: (_) => onHideNotStartedChanged(),
+            ),
+        ],
         if (onColumns != null)
           ActionChip(
             avatar: const Icon(Icons.view_column_outlined),
@@ -393,6 +415,46 @@ Widget _viewControls(
       ],
     ),
   );
+}
+
+enum _ListOption { favoritesFirst, hideNotStarted }
+
+/// The compact options chip's sheet: each option checked while on; a tap
+/// turns it on or off.
+Future<void> _chooseOption(
+  BuildContext context, {
+  required bool favoritesFirst,
+  required VoidCallback? onFavoritesFirstChanged,
+  required bool hideNotStarted,
+  required VoidCallback? onHideNotStartedChanged,
+}) async {
+  final l10n = context.l10n;
+  final picked = await showOptionSheet<_ListOption>(
+    context,
+    title: l10n.projectOptionsChip,
+    options: [
+      if (onFavoritesFirstChanged != null)
+        SheetOption(
+          value: _ListOption.favoritesFirst,
+          label: l10n.projectFavoritesFirstChip,
+          selected: favoritesFirst,
+        ),
+      if (onHideNotStartedChanged != null)
+        SheetOption(
+          value: _ListOption.hideNotStarted,
+          label: l10n.projectHideNotStartedChip,
+          selected: hideNotStarted,
+        ),
+    ],
+  );
+  switch (picked) {
+    case _ListOption.favoritesFirst:
+      onFavoritesFirstChanged?.call();
+    case _ListOption.hideNotStarted:
+      onHideNotStartedChanged?.call();
+    case null:
+      break;
+  }
 }
 
 /// A chip's [text] followed by a small arrow: the chip opens a choice.

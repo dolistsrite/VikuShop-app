@@ -10,7 +10,7 @@ const compactViewControlsKey = 'project.compactcontrols';
 
 /// Whether a project's view controls are compact where nothing was
 /// picked on this device yet.
-const compactViewControlsByDefault = false;
+const compactViewControlsByDefault = true;
 
 /// Whether a project's screen shows its views as a "Views" chip at the
 /// end of the chips above the tasks instead of as tabs, and the sort chip

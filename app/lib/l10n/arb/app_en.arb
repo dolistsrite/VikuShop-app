@@ -6053,6 +6053,10 @@
   "@projectSortChip": {
     "description": "Chip under a project's title where the controls are compact (compactViewControlsTitle): opens the sort choices; its tooltip says the current sort (projectSortCurrent)."
   },
+  "projectOptionsChip": "Options",
+  "@projectOptionsChip": {
+    "description": "Chip under a project's title where the controls are compact, and the title of its sheet: the list's options to tick, such as Favorites first and Start date reached."
+  },
   "projectViewsChip": "Views",
   "@projectViewsChip": {
     "description": "Chip at the end of the chips under a project's title where the controls are compact (compactViewControlsTitle), and the title of its sheet: the project's views (List, Gantt, Table, Kanban and others) to switch to, in place of the tabs."
