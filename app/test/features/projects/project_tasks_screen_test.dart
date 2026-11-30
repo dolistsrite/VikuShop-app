@@ -7,6 +7,7 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/auth/session_manager.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
@@ -459,6 +460,36 @@ void main() {
       ('Orphan', 1),
     ]);
     expect(data.tasks.projectListRefreshes, [(1, 12)]);
+  });
+
+  testWidgets('compact, the views are a chip at the end of the controls '
+      'instead of tabs, and the sort chip says Sort', (tester) async {
+    await pumpProject(tester);
+    final container = containerOf(tester);
+    await container.read(compactViewControlsProvider.future);
+    await container
+        .read(compactViewControlsProvider.notifier)
+        .set(enabled: true);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Tab), findsNothing);
+    final views = find.byKey(const ValueKey('project-views-chip'));
+    expect(views, findsOneWidget);
+    expect(find.widgetWithText(ActionChip, en.projectSortChip), findsOneWidget);
+    expect(
+      tester.getTopRight(views).dx,
+      greaterThan(tester.getTopRight(showDoneChip).dx),
+    );
+
+    await tester.tap(views);
+    await tester.pumpAndSettle();
+    expect(find.text(en.projectViewsChip), findsWidgets);
+    await tester.tap(find.text('Kanban').last);
+    await tester.pumpAndSettle();
+
+    // A board has no controls of its own; the chip stays to switch back.
+    expect(find.widgetWithText(ActionChip, en.projectSortChip), findsNothing);
+    expect(views, findsOneWidget);
   });
 
   testWidgets('switching views keeps the tabs and the rows on screen while '

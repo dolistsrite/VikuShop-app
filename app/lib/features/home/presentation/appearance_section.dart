@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 
@@ -48,6 +49,7 @@ class AppearanceSection extends ConsumerWidget {
               ref.read(useSystemColorsProvider.notifier).set(enabled: value),
             ),
           ),
+        const _CompactViewControlsTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -154,6 +156,34 @@ class _ThemeRow extends ConsumerWidget {
             child: control,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Whether a project's views are a chip instead of tabs.
+class _CompactViewControlsTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(compactViewControlsProvider).value ??
+        compactViewControlsByDefault;
+    return SwitchListTile(
+      secondary: const Icon(Icons.view_carousel_outlined),
+      title: Text(l10n.compactViewControlsTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.compactViewControlsSubtitle),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(compactViewControlsProvider.notifier).set(enabled: value),
       ),
     );
   }

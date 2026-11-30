@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/layout/window_layout.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_view_labels.dart';
 import 'package:vikunja_mobile/features/sync/presentation/sync_progress_bar.dart';
 
@@ -253,10 +255,14 @@ class ProjectListControls extends StatelessWidget {
     required this.onSort,
     this.showDone = false,
     this.onShowDoneChanged,
+    this.compact = false,
     super.key,
   });
 
   final TaskListSort sort;
+
+  /// The sort chip says "Sort", the current sort in its tooltip.
+  final bool compact;
   final VoidCallback onSort;
   final bool showDone;
 
@@ -270,6 +276,7 @@ class ProjectListControls extends StatelessWidget {
     onSort: onSort,
     showDone: showDone,
     onShowDoneChanged: onShowDoneChanged,
+    compact: compact,
   );
 }
 
@@ -283,10 +290,14 @@ class ProjectTableControls extends StatelessWidget {
     required this.onColumns,
     this.showDone = false,
     this.onShowDoneChanged,
+    this.compact = false,
     super.key,
   });
 
   final String sortLabel;
+
+  /// The sort chip says "Sort", the current sort in its tooltip.
+  final bool compact;
   final VoidCallback onSort;
   final VoidCallback onColumns;
   final bool showDone;
@@ -302,6 +313,7 @@ class ProjectTableControls extends StatelessWidget {
     onColumns: onColumns,
     showDone: showDone,
     onShowDoneChanged: onShowDoneChanged,
+    compact: compact,
   );
 }
 
@@ -315,6 +327,7 @@ Widget _viewControls(
   required bool showDone,
   required VoidCallback? onShowDoneChanged,
   VoidCallback? onColumns,
+  bool compact = false,
 }) {
   final l10n = context.l10n;
   return SingleChildScrollView(
@@ -332,7 +345,9 @@ Widget _viewControls(
           ),
         ActionChip(
           avatar: const Icon(Icons.sort),
-          label: Text(sortLabel),
+          label: compact
+              ? ChipWithArrow(l10n.projectSortChip)
+              : Text(sortLabel),
           tooltip: l10n.projectSortCurrent(sortLabel),
           onPressed: onSort,
         ),
@@ -344,5 +359,91 @@ Widget _viewControls(
           ),
       ],
     ),
+  );
+}
+
+/// A chip's [text] followed by a small arrow: the chip opens a choice.
+class ChipWithArrow extends StatelessWidget {
+  const new(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(text),
+      const ExcludeSemantics(child: Icon(Icons.arrow_drop_down, size: 18)),
+    ],
+  );
+}
+
+/// The project's views as a "Views" chip that opens them in a sheet, the
+/// one shown checked; where the controls are compact, in place of the
+/// tabs.
+class ProjectViewsChip extends StatelessWidget {
+  const new({
+    required this.views,
+    required this.selectedId,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<ProjectView> views;
+  final int selectedId;
+  final ValueChanged<int> onSelected;
+
+  Future<void> _choose(BuildContext context) async {
+    final picked = await showOptionSheet<int>(
+      context,
+      title: context.l10n.projectViewsChip,
+      options: [
+        for (final view in views)
+          SheetOption(
+            value: view.id,
+            label: viewTitle(context.l10n, view),
+            selected: view.id == selectedId,
+          ),
+      ],
+    );
+    if (picked != null && picked != selectedId) onSelected(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final current = views.where((view) => view.id == selectedId).firstOrNull;
+    return ActionChip(
+      key: const ValueKey('project-views-chip'),
+      avatar: const Icon(Icons.view_carousel_outlined),
+      label: ChipWithArrow(l10n.projectViewsChip),
+      tooltip: current == null
+          ? null
+          : l10n.projectViewsCurrent(viewTitle(l10n, current)),
+      onPressed: () => unawaited(_choose(context)),
+    );
+  }
+}
+
+/// [controls] scrolling sideways with [viewsChip] fixed at their end, so
+/// that another view is always one tap away.
+class ControlsWithViewsChip extends StatelessWidget {
+  const new({required this.viewsChip, this.controls, super.key});
+
+  final Widget? controls;
+  final Widget viewsChip;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: switch (controls) {
+          final controls? => ClipRect(child: controls),
+          null => const SizedBox.shrink(),
+        },
+      ),
+      const SizedBox(width: 8),
+      viewsChip,
+    ],
   );
 }

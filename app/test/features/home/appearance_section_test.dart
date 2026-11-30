@@ -10,6 +10,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -160,6 +161,7 @@ void main() {
     expect(top(themeLine), lessThan(top(segments)));
     for (final row in [
       find.widgetWithText(SwitchListTile, en.appearanceSystemColors),
+      find.widgetWithText(SwitchListTile, en.compactViewControlsTitle),
       find.widgetWithText(ListTile, en.appLanguageTitle),
     ]) {
       expect(
@@ -170,7 +172,26 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(3));
+    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(4));
+  });
+
+  testWidgets('compact list controls are off at first, stored on this '
+      'device and send nothing to the server', (tester) async {
+    await pumpAccountTab(tester);
+    final row = find.widgetWithText(
+      SwitchListTile,
+      en.compactViewControlsTitle,
+    );
+    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isFalse);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isTrue);
+    expect(auth.preferences.values[compactViewControlsKey], 'true');
+    expectNothingSent();
   });
 
   testWidgets('the chosen theme carries a check where the segments have room '
@@ -363,7 +384,7 @@ void main() {
     await scrollToAppearance(tester, de);
 
     expect(find.text(de.appearanceTheme), findsOneWidget);
-    expect(find.text(de.appearanceOnThisDevice), findsOneWidget);
+    expect(find.text(de.appearanceOnThisDevice), findsWidgets);
     for (final label in [
       de.appearanceThemeLight,
       de.appearanceThemeSystem,
