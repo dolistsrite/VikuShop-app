@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
@@ -56,6 +57,7 @@ class AppearanceSection extends ConsumerWidget {
         const _StartScreenTile(),
         const _SubtaskDisplayTile(),
         const _ShrinkPhotosTile(),
+        const _CompactNewTaskTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -241,6 +243,33 @@ class _ShrinkPhotosTile extends ConsumerWidget {
       value: enabled,
       onChanged: (value) => unawaited(
         ref.read(shrinkPhotosProvider.notifier).set(enabled: value),
+      ),
+    );
+  }
+}
+
+/// Whether the new task sheet puts its dates and priority in one row.
+class _CompactNewTaskTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(compactNewTaskProvider).value ?? compactNewTaskByDefault;
+    return SwitchListTile.adaptive(
+      secondary: const Icon(Icons.view_week_outlined),
+      title: Text(l10n.compactNewTaskTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.compactNewTaskSubtitle),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(compactNewTaskProvider.notifier).set(enabled: value),
       ),
     );
   }

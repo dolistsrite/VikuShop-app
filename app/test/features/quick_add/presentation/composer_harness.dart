@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/platform/app_shortcuts.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/local_quick_add_service.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
@@ -149,8 +151,18 @@ final class ComposerHarness {
   }
 
   /// Opens the sheet from the overview's FAB, or from project [projectId]'s.
-  Future<void> open(WidgetTester tester, {int? projectId}) async {
+  /// With [compact] the sheet shows its dates and priority in one row.
+  Future<void> open(
+    WidgetTester tester, {
+    int? projectId,
+    bool compact = false,
+  }) async {
     await pumpApp(tester);
+    if (compact) {
+      await containerOf(tester)
+          .read(compactNewTaskProvider.notifier)
+          .set(enabled: true);
+    }
     if (projectId != null) {
       containerOf(tester)
           .read(appRouterProvider)
@@ -160,6 +172,16 @@ final class ComposerHarness {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.byType(NewTaskSheet), findsOneWidget);
+    if (compact) {
+      // The sheet's own scope, which an account's may be.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NewTaskSheet)),
+      );
+      // Loaded first, so that the stored value does not overwrite it.
+      await container.read(compactNewTaskProvider.future);
+      await container.read(compactNewTaskProvider.notifier).set(enabled: true);
+      await tester.pumpAndSettle();
+    }
   }
 }
 
@@ -175,25 +197,9 @@ MagicTextEditingController composerController(WidgetTester tester) =>
     tester.widget<TextField>(composerField()).controller!
         as MagicTextEditingController;
 
-/// The start date's row of chips, above the due date's.
-const ValueKey<String> startDateRowKey = ValueKey('new-task-start');
-
-/// What [finder] finds outside the start date's row, whose chips repeat
-/// the due date's.
-Finder outsideStartRow(Finder finder) => find.byElementPredicate((element) {
-  if (!finder.evaluate().contains(element)) return false;
-  var inStartRow = false;
-  element.visitAncestorElements((ancestor) {
-    inStartRow = ancestor.widget.key == startDateRowKey;
-    return !inStartRow;
-  });
-  return !inStartRow;
-}, description: 'outside the start date row: $finder');
-
-/// The sheet's control showing [text], outside the start date's row.
-Finder inSheet(String text) => outsideStartRow(
-  find.descendant(of: find.byType(NewTaskSheet), matching: find.text(text)),
-);
+/// The sheet's control showing [text].
+Finder inSheet(String text) =>
+    find.descendant(of: find.byType(NewTaskSheet), matching: find.text(text));
 
 /// Taps the sheet's chip or button showing [text], after scrolling its row
 /// and the sheet to it.

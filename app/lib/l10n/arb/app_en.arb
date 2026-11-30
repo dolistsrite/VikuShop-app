@@ -9600,6 +9600,18 @@
       }
     }
   },
+  "compactNewTaskTitle": "Compact new task sheet",
+  "@compactNewTaskTitle": {
+    "description": "Switch in the Account tab's Appearance section: the new task sheet shows the start date, the due date and the priority side by side, each a button that opens its choices, instead of rows of chips. A setting of this device."
+  },
+  "compactNewTaskSubtitle": "Start date, due date and priority side by side",
+  "@compactNewTaskSubtitle": {
+    "description": "Subtitle of the compactNewTaskTitle switch."
+  },
+  "newTaskCompactNone": "None",
+  "@newTaskCompactNone": {
+    "description": "Value of a date button in the compact new task sheet (compactNewTaskTitle) while no date is set."
+  },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {
     "description": "Row in the Account tab's Appearance section that opens the system's language settings for this app (Android 13+ per-app language, the app's page in iOS Settings)."

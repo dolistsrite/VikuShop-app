@@ -10,6 +10,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
@@ -166,6 +167,7 @@ void main() {
       find.widgetWithText(ListTile, en.startScreenTitle),
       find.widgetWithText(ListTile, en.subtaskDisplayTitle),
       find.widgetWithText(SwitchListTile, en.shrinkPhotosTitle),
+      find.widgetWithText(SwitchListTile, en.compactNewTaskTitle),
       find.widgetWithText(ListTile, en.appLanguageTitle),
     ]) {
       expect(
@@ -176,7 +178,7 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(6));
+    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(7));
   });
 
   testWidgets('the start screen is picked from a sheet, stored on this '
@@ -252,6 +254,22 @@ void main() {
       expectNothingSent();
     },
   );
+
+  testWidgets('the compact new task sheet is off at first, stored on this '
+      'device and sends nothing to the server', (tester) async {
+    await pumpAccountTab(tester);
+    final row = find.widgetWithText(SwitchListTile, en.compactNewTaskTitle);
+    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isFalse);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(row).value, isTrue);
+    expect(auth.preferences.values[compactNewTaskKey], 'true');
+    expectNothingSent();
+  });
 
   testWidgets('the chosen theme carries a check where the segments have room '
       'for their icons', (tester) async {
