@@ -172,10 +172,9 @@ class _DraggableTaskDetailState extends ConsumerState<_DraggableTaskDetail> {
     );
   }
 
-  /// Read once: the sheet's first height.
-  late final bool _full =
-      ref.read(fullHeightTaskDetailProvider).value ??
-      fullHeightTaskDetailByDefault;
+  /// Read once: the sheet's first height. Loaded with the appearance;
+  /// until then the usual height.
+  late final bool _full = ref.read(fullHeightTaskDetailProvider).value ?? false;
 
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(

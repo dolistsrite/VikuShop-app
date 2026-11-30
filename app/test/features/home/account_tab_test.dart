@@ -148,8 +148,9 @@ void main() {
       "device's own settings and the appearance, above Sign out", (
     tester,
   ) async {
-    // Tall enough for the whole tab, which the list builds lazily.
-    usePhoneSurface(tester, logicalSize: const Size(400, 3200));
+    // Tall enough for the whole tab, which the list builds lazily; the
+    // fork's Appearance section is longer.
+    usePhoneSurface(tester, logicalSize: const Size(400, 4000));
     await pumpHome(tester);
 
     double top(Finder finder) => tester.getTopLeft(finder).dy;

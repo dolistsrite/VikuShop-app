@@ -277,24 +277,28 @@ void main() {
     },
   );
 
-  testWidgets('full height task details are off at first, stored on this '
-      'device and send nothing to the server', (tester) async {
-    await pumpAccountTab(tester);
-    final row = find.widgetWithText(
-      SwitchListTile,
-      en.fullHeightTaskDetailTitle,
-    );
-    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'full height task details are on at first in this fork, stored on this '
+    'device and send nothing to the server',
+    (tester) async {
+      auth.preferences.values.remove(fullHeightTaskDetailKey);
+      await pumpAccountTab(tester);
+      final row = find.widgetWithText(
+        SwitchListTile,
+        en.fullHeightTaskDetailTitle,
+      );
+      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isFalse);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isTrue);
-    expect(auth.preferences.values[fullHeightTaskDetailKey], 'true');
-    expectNothingSent();
-  });
+      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      expect(auth.preferences.values[fullHeightTaskDetailKey], 'false');
+      expectNothingSent();
+    },
+  );
 
   testWidgets('the chosen theme carries a check where the segments have room '
       'for their icons', (tester) async {

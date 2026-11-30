@@ -10,7 +10,7 @@ const fullHeightTaskDetailKey = 'taskdetail.fullheight';
 
 /// Whether a task's details open at full height where nothing was picked
 /// on this device yet.
-const fullHeightTaskDetailByDefault = false;
+const fullHeightTaskDetailByDefault = true;
 
 /// Whether the sheet with a task's details opens at its full height
 /// instead of two thirds of the screen, so that it does not grow while it

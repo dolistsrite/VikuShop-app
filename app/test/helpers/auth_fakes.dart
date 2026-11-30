@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/core/auth/token_store.dart';
 import 'package:vikunja_mobile/core/auth/web_authenticator.dart';
 import 'package:vikunja_mobile/core/files/file_actions_providers.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/storage/draft_files.dart';
 import 'package:vikunja_mobile/core/storage/preferences_store.dart';
 import 'package:vikunja_mobile/core/storage/secure_store.dart';
@@ -326,6 +327,9 @@ final class AuthFakes {
     // This fork's new task sheet starts compact; the upstream tests are
     // about its rows of chips.
     preferences.values[compactNewTaskKey] = 'false';
+    // Its task details open at full height; the upstream tests are about
+    // the sheet's first height of two thirds.
+    preferences.values[fullHeightTaskDetailKey] = 'false';
   }
 
   final secureStore = MemorySecureStore();

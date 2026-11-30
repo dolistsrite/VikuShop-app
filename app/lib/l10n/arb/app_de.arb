@@ -10419,5 +10419,7 @@
   "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server",
   "compactNewTaskTitle": "Kompakter Dialog „Neue Aufgabe“",
   "compactNewTaskSubtitle": "Startdatum, Fälligkeit und Priorität nebeneinander",
-  "newTaskCompactNone": "Keins"
+  "newTaskCompactNone": "Keins",
+  "fullHeightTaskDetailTitle": "Aufgabendetails in voller Höhe",
+  "fullHeightTaskDetailSubtitle": "Aufgaben oben am Bildschirm öffnen, damit sich beim Bearbeiten nichts verschiebt"
 }
