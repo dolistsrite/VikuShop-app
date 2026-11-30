@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/new_project_sheet.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tasks_screen.dart';
+import 'package:vikunja_mobile/features/sharing/presentation/project_share_page.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_data.dart';
@@ -77,6 +78,29 @@ void main() {
     expect(find.byType(ProjectTasksScreen), findsOneWidget);
     expect(find.widgetWithText(AppBar, 'Launch'), findsOneWidget);
     expect(find.text(en.projectCreated), findsOneWidget);
+  });
+
+  testWidgets('with share next on, the new project opens with its sharing '
+      'page over it', (tester) async {
+    await pumpProjects(tester);
+    await openSheet(tester);
+    final shareNext = find.widgetWithText(SwitchListTile, en.projectShareNext);
+    expect(tester.widget<SwitchListTile>(shareNext).value, isFalse);
+
+    await tester.enterText(titleField(), 'Groceries');
+    await tester.ensureVisible(shareNext);
+    await tester.tap(shareNext);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectCreate));
+    await tester.pumpAndSettle();
+
+    expect(data.projects.creates.single.title, 'Groceries');
+    expect(find.byType(ProjectSharePage), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectSharePage), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Groceries'), findsOneWidget);
   });
 
   testWidgets('a title of only spaces cannot be created', (tester) async {
