@@ -7,6 +7,7 @@ import 'package:vikunja_mobile/app/router/account_bound_screen.dart';
 import 'package:vikunja_mobile/app/router/pushed_pages.dart';
 import 'package:vikunja_mobile/app/router/root_modal_routes.dart';
 import 'package:vikunja_mobile/app/router/splash_screen.dart';
+import 'package:vikunja_mobile/app/router/start_location.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/links/deep_link_providers.dart';
@@ -268,6 +269,7 @@ GoRouter appRouter(Ref ref) {
   // route.
   final account = ValueNotifier(_routedAccount(ref));
   final onboarded = ValueNotifier(ref.read(notificationsOnboardingProvider));
+  final start = ValueNotifier(ref.read(startLocationProvider));
   void checkAccount() => account.value = _routedAccount(ref);
   ref
     ..listen(currentServerProvider, (_, next) => currentServer.value = next)
@@ -280,9 +282,11 @@ GoRouter appRouter(Ref ref) {
       notificationsOnboardingProvider,
       (_, next) => onboarded.value = next,
     )
+    ..listen(startLocationProvider, (_, next) => start.value = next)
     ..onDispose(currentServer.dispose)
     ..onDispose(account.dispose)
-    ..onDispose(onboarded.dispose);
+    ..onDispose(onboarded.dispose)
+    ..onDispose(start.dispose);
 
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   final commentEdits = _PushedTargets<CommentTarget>();
@@ -315,7 +319,12 @@ GoRouter appRouter(Ref ref) {
     // reads the link itself.
     overridePlatformDefaultLocation: true,
     observers: [ref.watch(rootModalRoutesProvider), PushedPages()],
-    refreshListenable: Listenable.merge([currentServer, account, onboarded]),
+    refreshListenable: Listenable.merge([
+      currentServer,
+      account,
+      onboarded,
+      start,
+    ]),
     redirect: (context, state) {
       // Never a route; [_AppSchemeLinks] takes these before they get here.
       if (ref.read(deepLinkRelayProvider).accept(state.uri)) {
@@ -332,6 +341,7 @@ GoRouter appRouter(Ref ref) {
         syncStatus: _syncStatusOfActive(ref, registry),
         notificationsOnboarded: onboarded.value,
         hasServer: currentServer.value != null,
+        start: start.value,
       );
       if (redirect != null) return redirect;
       final guest = registry.value?.activeAccount?.account.isLinkShare ?? false;
@@ -694,13 +704,15 @@ _RoutedAccount _routedAccount(Ref ref) {
 /// waits for the account's first full sync (and for its engine to report
 /// at all), then for the notification setup, once per device; the splash
 /// holds until the flag is read, which bootstrap does before the first
-/// frame.
+/// frame. From the splash the app goes to the [start] screen picked on the
+/// device, holding while it is read and taking the overview should it fail.
 String? _redirect({
   required String location,
   required AsyncValue<AccountRegistryState> accounts,
   required AsyncValue<SyncStatus> syncStatus,
   required AsyncValue<bool> notificationsOnboarded,
   required bool hasServer,
+  AsyncValue<String> start = const AsyncData(AppRoutes.overview),
 }) {
   if (accountsStillOpening(accounts)) return AppRoutes.splash;
   final signedIn = accounts.value?.activeAccount != null;
@@ -725,7 +737,11 @@ String? _redirect({
     AppRoutes.splash => switch (onboarded) {
       null => null,
       false => AppRoutes.notificationsSetup,
-      true => AppRoutes.overview,
+      true => switch (start) {
+        AsyncData(:final value) => value,
+        AsyncError() => AppRoutes.overview,
+        AsyncLoading() => null,
+      },
     },
     AppRoutes.firstSync when synced =>
       onboarded == false ? AppRoutes.notificationsSetup : AppRoutes.overview,

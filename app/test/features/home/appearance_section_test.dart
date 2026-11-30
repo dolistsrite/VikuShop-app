@@ -10,6 +10,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -160,6 +161,7 @@ void main() {
     expect(top(themeLine), lessThan(top(segments)));
     for (final row in [
       find.widgetWithText(SwitchListTile, en.appearanceSystemColors),
+      find.widgetWithText(ListTile, en.startScreenTitle),
       find.widgetWithText(ListTile, en.appLanguageTitle),
     ]) {
       expect(
@@ -170,7 +172,31 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(3));
+    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(4));
+  });
+
+  testWidgets('the start screen is picked from a sheet, stored on this '
+      'device and sends nothing to the server', (tester) async {
+    await pumpAccountTab(tester);
+    final row = find.widgetWithText(ListTile, en.startScreenTitle);
+    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: row, matching: find.text(en.tabOverview)),
+      findsOneWidget,
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.startScreenLastList).last);
+    await tester.pumpAndSettle();
+
+    expect(auth.preferences.values[startScreenKey], 'lastList');
+    expect(
+      find.descendant(of: row, matching: find.text(en.startScreenLastList)),
+      findsOneWidget,
+    );
+    expectNothingSent();
   });
 
   testWidgets('the chosen theme carries a check where the segments have room '
@@ -363,7 +389,7 @@ void main() {
     await scrollToAppearance(tester, de);
 
     expect(find.text(de.appearanceTheme), findsOneWidget);
-    expect(find.text(de.appearanceOnThisDevice), findsOneWidget);
+    expect(find.text(de.appearanceOnThisDevice), findsWidgets);
     for (final label in [
       de.appearanceThemeLight,
       de.appearanceThemeSystem,

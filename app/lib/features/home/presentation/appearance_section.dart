@@ -9,15 +9,18 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
+import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 
 final _log = Logger('AppearanceSection');
 
 /// The settings of this device, the same for every account and for guests:
 /// the theme, the choice between the system's colours and the brand blue
-/// where the system has a palette (Android 12 and later), and the way to
-/// the system's language page for the app (Android 13 and later, iOS).
+/// where the system has a palette (Android 12 and later), the screen the
+/// app starts on, and the way to the system's language page for the app
+/// (Android 13 and later, iOS).
 class AppearanceSection extends ConsumerWidget {
   const new({super.key});
 
@@ -48,6 +51,7 @@ class AppearanceSection extends ConsumerWidget {
               ref.read(useSystemColorsProvider.notifier).set(enabled: value),
             ),
           ),
+        const _StartScreenTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -164,6 +168,60 @@ String _themeLabel(AppLocalizations l10n, ThemeMode mode) => switch (mode) {
   ThemeMode.system => l10n.appearanceThemeSystem,
   ThemeMode.dark => l10n.appearanceThemeDark,
 };
+
+/// The screen the app opens on, picked from a sheet.
+class _StartScreenTile extends ConsumerWidget {
+  const new();
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    StartScreen current,
+  ) async {
+    final l10n = context.l10n;
+    final picked = await showOptionSheet<StartScreen>(
+      context,
+      title: l10n.startScreenTitle,
+      options: [
+        for (final screen in StartScreen.values)
+          SheetOption(
+            value: screen,
+            label: _startScreenLabel(l10n, screen),
+            selected: screen == current,
+          ),
+      ],
+    );
+    if (picked == null || picked == current) return;
+    await ref.read(startScreenChoiceProvider.notifier).set(picked);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final current =
+        ref.watch(startScreenChoiceProvider).value ?? StartScreen.overview;
+    return ListTile(
+      leading: const Icon(Icons.start),
+      title: Text(l10n.startScreenTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_startScreenLabel(l10n, current)),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      onTap: () => unawaited(_choose(context, ref, current)),
+    );
+  }
+}
+
+String _startScreenLabel(AppLocalizations l10n, StartScreen screen) =>
+    switch (screen) {
+      StartScreen.overview => l10n.tabOverview,
+      StartScreen.upcoming => l10n.tabUpcoming,
+      StartScreen.projects => l10n.tabProjects,
+      StartScreen.lastList => l10n.startScreenLastList,
+    };
 
 class _AppLanguageTile extends ConsumerWidget {
   const new();

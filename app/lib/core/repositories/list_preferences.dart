@@ -13,6 +13,11 @@ abstract interface class ListPreferences {
   Stream<int?> watchLastView(int projectId);
   Future<void> saveLastView(int projectId, int viewId);
 
+  /// The project whose tasks were opened last, which the app starts on
+  /// when the start screen is the last list; null until one is opened.
+  Stream<int?> watchLastProject();
+  Future<void> saveLastProject(int projectId);
+
   /// Whether the new-task sheet stays open after adding, for several tasks
   /// in a row; off until turned on.
   Stream<bool> watchNewTaskKeepOpen();

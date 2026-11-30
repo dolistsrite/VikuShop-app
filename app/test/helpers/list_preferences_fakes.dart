@@ -9,13 +9,15 @@ import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 final class FakeListPreferences implements ListPreferences {
   final Map<String, ViewPreferences> views = {};
   final Map<int, int> lastViews = {};
+  int? lastProject;
   bool newTaskKeepOpen = false;
   UpcomingPreferences upcoming = const UpcomingPreferences();
   ProjectTreePreferences projectTree = const ProjectTreePreferences();
   Set<TableColumn> tableColumns = TableColumn.defaults;
 
   /// Every save, in order: `view <listKey>`, `lastView <projectId>`,
-  /// `newTaskKeepOpen`, `upcoming`, `projectTree` or `tableColumns`.
+  /// `newTaskKeepOpen`, `upcoming`, `projectTree` or `tableColumns`. Not
+  /// [lastProject], which every project screen saves as it opens.
   final List<String> saves = [];
 
   final _changes = StreamController<void>.broadcast();
@@ -44,6 +46,15 @@ final class FakeListPreferences implements ListPreferences {
   Future<void> saveLastView(int projectId, int viewId) async {
     saves.add('lastView $projectId');
     lastViews[projectId] = viewId;
+    _changes.add(null);
+  }
+
+  @override
+  Stream<int?> watchLastProject() => _watch(() => lastProject);
+
+  @override
+  Future<void> saveLastProject(int projectId) async {
+    lastProject = projectId;
     _changes.add(null);
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
+import 'package:vikunja_mobile/app/router/start_location.dart';
 import 'package:vikunja_mobile/app/vikunja_app.dart';
 import 'package:vikunja_mobile/app/widgets/release_error_widget.dart';
 import 'package:vikunja_mobile/bootstrap/appearance_start.dart';
@@ -95,6 +96,7 @@ Future<void> prepareFirstFrame(ProviderContainer container) async {
       if (accounts.activeAccount case final entry?) ...[
         firstSyncStatus(container, entry.id),
         container.read(notificationsOnboardingProvider.future),
+        container.read(startLocationProvider.future),
       ],
     ]).timeout(startupReadLimit);
   } on Object catch (error) {
