@@ -10409,5 +10409,10 @@
   "projectFavoritesFirstChip": "Favoriten zuerst",
   "projectShareNext": "Danach freigeben",
   "projectShareNextSubtitle": "Personen und Teams einladen, sobald es angelegt ist",
-  "projectHideNotStartedChip": "Ab Startdatum"
+  "projectHideNotStartedChip": "Startdatum erreicht",
+  "subtaskDisplayTitle": "Unteraufgaben zeigen",
+  "subtaskDisplayList": "In der Liste",
+  "subtaskDisplayDetail": "Nur auf der Detailseite",
+  "shareDoneButton": "Fertig",
+  "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert."
 }
