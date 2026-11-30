@@ -385,7 +385,9 @@ void main() {
 
     await tester.tap(find.text(en.privacyLockAfter));
     await tester.pumpAndSettle();
-    final sheet = find.byType(BottomSheet);
+    final sheet = find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    );
     for (final label in [
       en.privacyLockAfterImmediately,
       en.privacyLockAfterMinutes(1),

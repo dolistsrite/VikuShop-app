@@ -465,7 +465,12 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpSweepApp(tester);
       await _tapRow(tester, 'Call the plumber');
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(TaskDetailPane), findsNothing);
       _expectNoRowSelected(tester);
 
@@ -577,7 +582,12 @@ void main() {
     useWindow(tester, androidTabletPortrait);
     await tester.pumpAndSettle();
     expect(find.byType(TaskDetailPane), findsNothing);
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
+      findsOneWidget,
+    );
     expect(_paneTaskId(tester), isNull);
     _expectNoRowSelected(tester);
   });

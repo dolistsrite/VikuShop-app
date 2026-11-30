@@ -55,7 +55,12 @@ void _expectSheet(WidgetTester tester) {
 void _expectPane(WidgetTester tester, String title) {
   expect(find.byType(TaskDetailPane), findsOneWidget);
   expect(_inPane(find.byType(TaskDetailSheet)), findsOneWidget);
-  expect(find.byType(BottomSheet), findsNothing);
+  expect(
+    find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    ),
+    findsNothing,
+  );
   expect(find.byType(ReadableSheetWidth), findsNothing);
   expect(_paneTitle(title), findsWidgets);
 }
@@ -112,7 +117,12 @@ void main() {
     await pumpSweepApp(tester);
     await _tapRow(tester, 'Call the plumber');
     _expectSheet(tester);
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('on an iPad in landscape the task opens in the pane', (
@@ -307,7 +317,9 @@ void main() {
     _expectSheet(tester);
     expect(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
         matching: find.text('Call the plumber'),
       ),
       findsWidgets,
@@ -351,7 +363,12 @@ void main() {
     await tester.pumpAndSettle();
     unawaited(opener.showTask(task));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an account switch closes the panes', (tester) async {

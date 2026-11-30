@@ -281,12 +281,12 @@ void main() {
       await pumpOverview(tester);
       await select(tester, ['Call mum']);
       await act(tester, en.taskDetailDueDate);
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.text(en.selectionCount(1)), findsOneWidget);
     });
 
@@ -797,7 +797,7 @@ void main() {
       expect(find.text(en.overdueRescheduleTitle(2)), findsOneWidget);
       await tester.tap(
         find.descendant(
-          of: find.byType(BottomSheet),
+          of: find.byType(Dialog),
           matching: find.text(en.shortcutToday),
         ),
       );

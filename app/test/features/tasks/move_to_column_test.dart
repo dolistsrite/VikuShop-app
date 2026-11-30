@@ -223,7 +223,7 @@ void main() {
     }
 
     Finder inSheet(Finder finder) =>
-        find.descendant(of: find.byType(BottomSheet), matching: finder);
+        find.descendant(of: find.byType(Dialog), matching: finder);
 
     List<(String, String?)> options(WidgetTester tester) => [
       for (final tile in tester.widgetList<ListTile>(
@@ -263,7 +263,7 @@ void main() {
       ]);
       expect(messages, [en.boardMovedTo('Later (2)')]);
       expect(haptics, ['HapticFeedbackType.selectionClick']);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
     });
 
     testWidgets('a pick puts the card above the tasks the column shows '
@@ -389,7 +389,7 @@ void main() {
       await tester.pumpAndSettle();
       await moving;
 
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(data.tasks.placements, isEmpty);
     });
 
@@ -399,7 +399,7 @@ void main() {
       final screen = await ScreenToLeave.push(tester);
       await open(tester, report, from: screen.context);
       await screen.leave(tester);
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
 
       await pick(tester, 'Later (2)');
       await moving;
@@ -433,7 +433,7 @@ void main() {
       await tester.pumpAndSettle();
       await moving;
 
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(data.tasks.placements, isEmpty);
       expect(messages, isEmpty);
       expect(haptics, isEmpty);

@@ -104,8 +104,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder sheetText(String text) =>
-      find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+  Finder sheetText(String text) => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    ),
+    matching: find.text(text),
+  );
 
   Finder dialogText(String text) =>
       find.descendant(of: find.byType(Dialog), matching: find.text(text));
@@ -768,7 +772,12 @@ void main() {
 
       await tester.tap(find.text('Ben Brown'));
       await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
+        findsNothing,
+      );
     });
   });
 
@@ -955,7 +964,9 @@ void main() {
 
     await tester.enterText(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
         matching: find.byType(TextField),
       ),
       'kim',
@@ -981,7 +992,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(sheetText(en.sharePeopleSearchOffline), findsOneWidget);
     final field = find.descendant(
-      of: find.byType(BottomSheet),
+      of: find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
       matching: find.byType(TextField),
     );
     expect(tester.widget<TextField>(field).enabled, isNot(isFalse));
@@ -1041,7 +1054,9 @@ void main() {
     await tester.pumpAndSettle();
     data.users.searchFailure = const NetworkFailure(NetworkProblem.unreachable);
     final field = find.descendant(
-      of: find.byType(BottomSheet),
+      of: find.byWidgetPredicate(
+        (widget) => widget is Dialog || widget is BottomSheet,
+      ),
       matching: find.byType(TextField),
     );
 
@@ -1069,7 +1084,9 @@ void main() {
 
     await tester.enterText(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byWidgetPredicate(
+          (widget) => widget is Dialog || widget is BottomSheet,
+        ),
         matching: find.byType(TextField),
       ),
       'kim',

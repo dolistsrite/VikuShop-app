@@ -131,14 +131,6 @@ const overlayInventory = <String, OverlayCoverage>{
     'the same Material date picker dialog as the first day, for '
     'the last day of the range',
   ),
-  'features/common/presentation/option_sheet.dart '
-      'showOptionSheet showReadableCupertinoSheet': Swept(
-    'option sheet',
-  ),
-  'features/common/presentation/option_sheet.dart '
-      'showOptionSheet showModalBottomSheet': Swept(
-    'option sheet',
-  ),
   'features/connection/presentation/browser_leg_hint.dart '
       'confirmBrowserLeg showAdaptiveDialog': Exempt(
     'swept as the "browser hint" state of the server overview',

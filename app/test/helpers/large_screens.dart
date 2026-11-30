@@ -151,8 +151,12 @@ Rect overlayMaterialRect(WidgetTester tester, Finder overlay) => tester.getRect(
 Rect dialogRect(WidgetTester tester) =>
     overlayMaterialRect(tester, find.byType(Dialog).last);
 
-Rect bottomSheetRect(WidgetTester tester) =>
-    overlayMaterialRect(tester, find.byType(BottomSheet).last);
+Rect bottomSheetRect(WidgetTester tester) => overlayMaterialRect(
+  tester,
+  find
+      .byWidgetPredicate((widget) => widget is Dialog || widget is BottomSheet)
+      .last,
+);
 
 /// The visible bar of the snackbar showing; [SnackBar] itself may span its
 /// scaffold.

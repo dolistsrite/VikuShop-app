@@ -199,7 +199,7 @@ void main() {
     await pumpUpcoming(tester);
     await openRangeSheet(tester);
 
-    final sheet = find.byType(DraggableScrollableSheet);
+    final sheet = find.byType(Dialog);
     expect(find.text(en.upcomingSelectRange), findsOneWidget);
     for (final label in [
       en.rangeToday,
@@ -710,7 +710,7 @@ void main() {
     expect(find.text(en.overdueRescheduleTitle(2)), findsOneWidget);
     await tester.tap(
       find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byType(Dialog),
         matching: find.text(en.shortcutToday),
       ),
     );

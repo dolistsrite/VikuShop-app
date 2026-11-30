@@ -115,11 +115,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder sheetTiles<T extends Widget>() =>
-      find.descendant(of: find.byType(BottomSheet), matching: find.byType(T));
+  Finder sheetTiles<T extends Widget>() => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    ),
+    matching: find.byType(T),
+  );
 
-  Finder inSheet(String text) =>
-      find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+  Finder inSheet(String text) => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is Dialog || widget is BottomSheet,
+    ),
+    matching: find.text(text),
+  );
 
   Future<void> openSort(WidgetTester tester, String current) async {
     await tester.tap(find.byTooltip(en.projectSortCurrent(current)));

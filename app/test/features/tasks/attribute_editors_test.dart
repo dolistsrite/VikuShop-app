@@ -103,7 +103,7 @@ void main() {
       tester.element(find.byType(Scaffold).first);
 
   Finder inSheet(Finder finder) =>
-      find.descendant(of: find.byType(BottomSheet).last, matching: finder);
+      find.descendant(of: find.byType(Dialog).last, matching: finder);
 
   List<({String label, String? shown, String? spoken, bool selected})> options(
     WidgetTester tester,
@@ -243,7 +243,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 1);
 
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutToday);
+      await tapIn(tester, find.byType(Dialog), en.shortcutToday);
 
       expect(data.tasks.updates, [
         (1, TaskChanges(dueDate: DateChange.set(now.toUtc()))),
@@ -253,14 +253,14 @@ void main() {
         changedTo('10/10/2026 12:00', 'Saturday, October 10, 2026', '12:00'),
       );
       expect(find.widgetWithText(SnackBarAction, en.undo), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
     });
 
     testWidgets('Undo puts the due date back, and goes by itself after a '
         'while', (tester) async {
       await pumpApp(tester);
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
 
       await tester.tap(find.text(en.undo));
       await tester.pumpAndSettle();
@@ -277,7 +277,7 @@ void main() {
       expect(task(2).dueDate, due.toUtc());
 
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutToday);
+      await tapIn(tester, find.byType(Dialog), en.shortcutToday);
       expect(find.byType(SnackBar), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -295,7 +295,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutToday);
+      await tapIn(tester, find.byType(Dialog), en.shortcutToday);
 
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
@@ -307,7 +307,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 2);
 
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tap(find.text('20'));
       await tester.tap(find.text('OK'));
@@ -335,10 +335,10 @@ void main() {
         'writes nothing; nor does dismissing', (tester) async {
       await pumpApp(tester);
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutTomorrow);
+      await tapIn(tester, find.byType(Dialog), en.shortcutTomorrow);
 
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       tester.takeAnnouncements();
@@ -348,7 +348,7 @@ void main() {
       await open(tester, 2);
       await dismiss(tester);
 
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(data.tasks.updates, isEmpty);
       expect(said(tester), isEmpty);
     });
@@ -371,10 +371,10 @@ void main() {
         options(tester).where((option) => option.selected).single.label,
         en.shortcutTomorrow,
       );
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutTomorrow);
+      await tapIn(tester, find.byType(Dialog), en.shortcutTomorrow);
 
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       tester.takeAnnouncements();
@@ -385,7 +385,7 @@ void main() {
       expect(said(tester), isEmpty);
 
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutToday);
+      await tapIn(tester, find.byType(Dialog), en.shortcutToday);
       expect(data.tasks.updates, [
         (
           4,
@@ -411,7 +411,7 @@ void main() {
         ['10/10/2026 17:45', '11/10/2026 17:45', '17/10/2026 17:45', null],
       );
 
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       await tester.tap(find.text('20'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
@@ -436,7 +436,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 2);
 
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       await tester.tap(find.text('20'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
@@ -466,7 +466,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 2);
 
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
       expect(find.byType(DatePickerDialog), findsOneWidget);
       tester.takeAnnouncements();
       await tester.tap(find.text('Cancel'));
@@ -497,7 +497,7 @@ void main() {
       ];
       await pumpApp(tester);
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
 
       expect(dialog(), findsOneWidget);
       expect(find.text(en.taskDetailDueDateCoincideBody), findsOneWidget);
@@ -508,7 +508,7 @@ void main() {
       expect(said(tester), isEmpty);
 
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
       await tester.tap(find.text(en.taskDetailDueDateCoincideConfirm));
       await tester.pumpAndSettle();
 
@@ -554,12 +554,12 @@ void main() {
       ];
       await pumpApp(tester);
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
       expect(dialog(), findsNothing);
       expect(data.tasks.updates, hasLength(1));
 
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.taskEditClearDueDate);
+      await tapIn(tester, find.byType(Dialog), en.taskEditClearDueDate);
       expect(dialog(), findsOneWidget);
       await tester.tap(find.text(en.taskDetailDueDateCoincideConfirm));
       await tester.pumpAndSettle();
@@ -591,7 +591,7 @@ void main() {
       ];
       await pumpApp(tester);
       await open(tester, 4);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
 
       expect(dialog(), findsNothing);
       expect(data.tasks.updates, [
@@ -609,7 +609,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 2);
 
-      await tapIn(tester, find.byType(BottomSheet), en.taskEditClearDueDate);
+      await tapIn(tester, find.byType(Dialog), en.taskEditClearDueDate);
 
       expect(data.tasks.updates, [
         (2, const TaskChanges(dueDate: DateChange.clear())),
@@ -627,7 +627,7 @@ void main() {
     testWidgets('an Undo the device cannot store says so', (tester) async {
       await pumpApp(tester);
       await open(tester, 2);
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutNextWeek);
+      await tapIn(tester, find.byType(Dialog), en.shortcutNextWeek);
       data.tasks.beforeWrite = () async =>
           throw const FileSystemException('No space left on device');
 
@@ -664,7 +664,7 @@ void main() {
         ],
       );
 
-      await tapIn(tester, find.byType(BottomSheet), en.priorityUnset);
+      await tapIn(tester, find.byType(Dialog), en.priorityUnset);
 
       expect(data.tasks.updates, [(2, const TaskChanges(priority: 0))]);
       expect(said(tester), [en.prioritySemantics(en.priorityUnset)]);
@@ -677,7 +677,7 @@ void main() {
       data.tasks.beforeWrite = () async =>
           throw const FileSystemException('No space left on device');
 
-      await tapIn(tester, find.byType(BottomSheet), en.priorityUnset);
+      await tapIn(tester, find.byType(Dialog), en.priorityUnset);
 
       expect(said(tester), isEmpty);
       expect(find.text(en.localChangeFailed), findsOneWidget);
@@ -688,7 +688,7 @@ void main() {
       await pumpApp(tester);
       await open(tester, 2);
 
-      await tapIn(tester, find.byType(BottomSheet), en.priorityHigh);
+      await tapIn(tester, find.byType(Dialog), en.priorityHigh);
 
       expect(data.tasks.updates, isEmpty);
       expect(said(tester), isEmpty);
@@ -702,7 +702,7 @@ void main() {
         en.priorityUnset,
       );
 
-      await tapIn(tester, find.byType(BottomSheet), en.priorityDoNow);
+      await tapIn(tester, find.byType(Dialog), en.priorityDoNow);
 
       expect(data.tasks.updates, [(1, const TaskChanges(priority: 5))]);
       expect(said(tester), [en.prioritySemantics(en.priorityDoNow)]);
@@ -874,7 +874,7 @@ void main() {
         'priority',
         (context) =>
             editPriority(context, repository: data.tasks, task: task(2)),
-        (tester) => tapIn(tester, find.byType(BottomSheet), en.priorityLow),
+        (tester) => tapIn(tester, find.byType(Dialog), en.priorityLow),
       ),
       (
         'due date',
@@ -885,7 +885,7 @@ void main() {
           now: now,
           display: slashed,
         ),
-        (tester) => tapIn(tester, find.byType(BottomSheet), en.shortcutToday),
+        (tester) => tapIn(tester, find.byType(Dialog), en.shortcutToday),
       ),
       (
         'clear due date',
@@ -896,8 +896,7 @@ void main() {
           now: now,
           display: slashed,
         ),
-        (tester) =>
-            tapIn(tester, find.byType(BottomSheet), en.taskEditClearDueDate),
+        (tester) => tapIn(tester, find.byType(Dialog), en.taskEditClearDueDate),
       ),
       (
         'labels',
@@ -996,7 +995,7 @@ void main() {
       route.navigator!.removeRoute(route);
       await tester.pumpAndSettle();
 
-      await tapIn(tester, find.byType(BottomSheet), en.shortcutToday);
+      await tapIn(tester, find.byType(Dialog), en.shortcutToday);
 
       expect(data.tasks.updates, hasLength(1));
       expect(find.byType(SnackBar), findsNothing);
@@ -1053,7 +1052,7 @@ void main() {
       await tester.pumpAndSettle();
       await screen.leave(tester);
 
-      await tapIn(tester, find.byType(BottomSheet), en.taskEditClearDueDate);
+      await tapIn(tester, find.byType(Dialog), en.taskEditClearDueDate);
 
       expect(find.text(en.taskDetailDueDateCoincideBody), findsNothing);
       expect(data.tasks.updates, isEmpty);
@@ -1076,7 +1075,7 @@ void main() {
       await tester.pumpAndSettle();
       await screen.leave(tester);
 
-      await tapIn(tester, find.byType(BottomSheet), en.newTaskPickDate);
+      await tapIn(tester, find.byType(Dialog), en.newTaskPickDate);
 
       expect(find.byType(DatePickerDialog), findsNothing);
       expect(data.tasks.updates, isEmpty);
