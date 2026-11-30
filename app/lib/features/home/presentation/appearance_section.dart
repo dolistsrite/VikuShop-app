@@ -230,7 +230,7 @@ class _ShrinkPhotosTile extends ConsumerWidget {
     final l10n = context.l10n;
     final enabled =
         ref.watch(shrinkPhotosProvider).value ?? shrinkPhotosByDefault;
-    return SwitchListTile.adaptive(
+    return SwitchListTile(
       secondary: const Icon(Icons.photo_size_select_large),
       title: Text(l10n.shrinkPhotosTitle),
       subtitle: Column(
@@ -257,7 +257,7 @@ class _CompactNewTaskTile extends ConsumerWidget {
     final l10n = context.l10n;
     final enabled =
         ref.watch(compactNewTaskProvider).value ?? compactNewTaskByDefault;
-    return SwitchListTile.adaptive(
+    return SwitchListTile(
       secondary: const Icon(Icons.view_week_outlined),
       title: Text(l10n.compactNewTaskTitle),
       subtitle: Column(

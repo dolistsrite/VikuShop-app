@@ -255,21 +255,25 @@ void main() {
     },
   );
 
-  testWidgets('the compact new task sheet is off at first, stored on this '
-      'device and sends nothing to the server', (tester) async {
-    await pumpAccountTab(tester);
-    final row = find.widgetWithText(SwitchListTile, en.compactNewTaskTitle);
-    await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'the compact new task sheet is on at first in this fork, stored on this '
+    'device and sends nothing to the server',
+    (tester) async {
+      auth.preferences.values.remove(compactNewTaskKey);
+      await pumpAccountTab(tester);
+      final row = find.widgetWithText(SwitchListTile, en.compactNewTaskTitle);
+      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isFalse);
-    await tester.tap(row);
-    await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(row).value, isTrue);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
 
-    expect(tester.widget<SwitchListTile>(row).value, isTrue);
-    expect(auth.preferences.values[compactNewTaskKey], 'true');
-    expectNothingSent();
-  });
+      expect(tester.widget<SwitchListTile>(row).value, isFalse);
+      expect(auth.preferences.values[compactNewTaskKey], 'false');
+      expectNothingSent();
+    },
+  );
 
   testWidgets('the chosen theme carries a check where the segments have room '
       'for their icons', (tester) async {

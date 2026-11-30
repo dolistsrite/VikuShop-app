@@ -111,6 +111,9 @@ void main() {
     );
     expect(en.appLanguageName, 'English');
 
+    // Below the fork's extra rows of the section.
+    await tester.ensureVisible(row(en.appLanguageTitle));
+    await tester.pumpAndSettle();
     await tester.tap(row(en.appLanguageTitle));
     await tester.pump();
 
@@ -141,6 +144,9 @@ void main() {
   testWidgets("iOS: the row opens the app's settings page", (tester) async {
     await pumpAccountTab(tester, ios: true);
 
+    // Below the fork's extra rows of the section.
+    await tester.ensureVisible(row(en.appLanguageTitle));
+    await tester.pumpAndSettle();
     await tester.tap(row(en.appLanguageTitle));
     await tester.pump();
 
@@ -161,6 +167,9 @@ void main() {
     opens = false;
     await pumpAccountTab(tester, android: true);
 
+    // Below the fork's extra rows of the section.
+    await tester.ensureVisible(row(en.appLanguageTitle));
+    await tester.pumpAndSettle();
     await tester.tap(row(en.appLanguageTitle));
     await tester.pump();
 

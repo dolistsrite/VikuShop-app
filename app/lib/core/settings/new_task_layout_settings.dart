@@ -10,7 +10,7 @@ const compactNewTaskKey = 'newtask.compact';
 
 /// Whether the new task sheet is compact where nothing was picked on this
 /// device yet.
-const compactNewTaskByDefault = false;
+const compactNewTaskByDefault = true;
 
 /// Whether the new task sheet puts the start date, the due date and the
 /// priority side by side, each a button that opens its choices, instead

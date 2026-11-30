@@ -10416,5 +10416,8 @@
   "shareDoneButton": "Fertig",
   "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert.",
   "shrinkPhotosTitle": "Fotos verkleinern",
-  "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server"
+  "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server",
+  "compactNewTaskTitle": "Kompakter Dialog „Neue Aufgabe“",
+  "compactNewTaskSubtitle": "Startdatum, Fälligkeit und Priorität nebeneinander",
+  "newTaskCompactNone": "Keins"
 }

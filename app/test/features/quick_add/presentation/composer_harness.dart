@@ -172,16 +172,15 @@ final class ComposerHarness {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.byType(NewTaskSheet), findsOneWidget);
-    if (compact) {
-      // The sheet's own scope, which an account's may be.
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(NewTaskSheet)),
-      );
-      // Loaded first, so that the stored value does not overwrite it.
-      await container.read(compactNewTaskProvider.future);
-      await container.read(compactNewTaskProvider.notifier).set(enabled: true);
-      await tester.pumpAndSettle();
-    }
+    // The sheet's own scope, which an account's may be.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(NewTaskSheet)),
+    );
+    // Loaded first, so that the stored value does not overwrite it; set
+    // either way, as this fork starts compact.
+    await container.read(compactNewTaskProvider.future);
+    await container.read(compactNewTaskProvider.notifier).set(enabled: compact);
+    await tester.pumpAndSettle();
   }
 }
 

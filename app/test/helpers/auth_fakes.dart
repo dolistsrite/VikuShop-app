@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/core/auth/server_clock_offsets.dart';
 import 'package:vikunja_mobile/core/auth/token_store.dart';
 import 'package:vikunja_mobile/core/auth/web_authenticator.dart';
 import 'package:vikunja_mobile/core/files/file_actions_providers.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/storage/draft_files.dart';
 import 'package:vikunja_mobile/core/storage/preferences_store.dart';
 import 'package:vikunja_mobile/core/storage/secure_store.dart';
@@ -322,6 +323,9 @@ final class AuthFakes {
     if (notificationsOnboarded) {
       preferences.values[notificationsOnboardedKey] = 'true';
     }
+    // This fork's new task sheet starts compact; the upstream tests are
+    // about its rows of chips.
+    preferences.values[compactNewTaskKey] = 'false';
   }
 
   final secureStore = MemorySecureStore();
