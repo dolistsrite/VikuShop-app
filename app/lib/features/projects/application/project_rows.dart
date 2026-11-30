@@ -20,6 +20,7 @@ final class ProjectRows {
     ViewPreferences preferences,
     Map<int, Task> leaving,
     DateTime? at,
+    bool foldAll,
     ProjectListModel model,
   })?
   _list;
@@ -41,6 +42,7 @@ final class ProjectRows {
     required ViewPreferences preferences,
     Map<int, Task> leaving = const {},
     DateTime? now,
+    bool foldAll = false,
   }) {
     // Only a list that hides tasks not yet started changes with the time.
     final at = preferences.hideNotStarted ? now : null;
@@ -49,6 +51,7 @@ final class ProjectRows {
             last.kind == kind &&
             last.preferences == preferences &&
             last.at == at &&
+            last.foldAll == foldAll &&
             mapEquals(last.leaving, leaving)) {
       return last.model;
     }
@@ -58,6 +61,7 @@ final class ProjectRows {
       preferences: preferences,
       leaving: leaving,
       now: at,
+      foldAll: foldAll,
     );
     _list = (
       source: source,
@@ -65,6 +69,7 @@ final class ProjectRows {
       preferences: preferences,
       leaving: leaving,
       at: at,
+      foldAll: foldAll,
       model: model,
     );
     return model;

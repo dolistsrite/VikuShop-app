@@ -3901,7 +3901,7 @@
   "boardColumnChangeFailed": "The change couldn't be saved.",
   "taskRowSubtaskCount": "{count, plural, one{{count} subtask} other{{count} subtasks}}",
   "@taskRowSubtaskCount": {
-    "description": "Button below a task's row in a project's List view that folds the subtasks nested under it and shows them again; count is how many subtasks the list nests under it.",
+    "description": "Button below a task's row in a project's List view that folds the subtasks nested under it and shows them again; count is how many subtasks the list nests under it. Where subtasks show only on the task's page (subtaskDisplayDetail), the same text without a button, only telling how many there are.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -9574,6 +9574,18 @@
   "startScreenLastList": "Last opened list",
   "@startScreenLastList": {
     "description": "Option of the start screen setting (startScreenTitle): the app opens on the project whose tasks were opened last, else on the overview."
+  },
+  "subtaskDisplayTitle": "Show subtasks",
+  "@subtaskDisplayTitle": {
+    "description": "Settings row, and the title of its sheet, for where a project's List view shows a task's subtasks: nested in the list, or only on the task's page. A setting of this device."
+  },
+  "subtaskDisplayList": "In the list",
+  "@subtaskDisplayList": {
+    "description": "Option of the subtask setting (subtaskDisplayTitle): subtasks show nested under their task in a project's List view, as on the web."
+  },
+  "subtaskDisplayDetail": "Only on the task's page",
+  "@subtaskDisplayDetail": {
+    "description": "Option of the subtask setting (subtaskDisplayTitle): a project's List view shows only the top-level tasks, each with its number of subtasks; the subtasks show once the task is opened."
   },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {

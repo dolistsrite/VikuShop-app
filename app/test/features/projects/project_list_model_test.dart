@@ -87,6 +87,24 @@ void main() {
       expect(model.doneRows, isNull);
     });
 
+    test('foldAll folds every task with subtasks, keeping their count', () {
+      final model = buildProjectListModel(
+        source(),
+        kind: ViewFilterKind.openOnly,
+        preferences: const ViewPreferences(),
+        foldAll: true,
+      );
+
+      expect(idsAndDepths(model.rows), [(8, 0), (7, 0), (6, 0), (1, 0)]);
+      final parent = model.rows.singleWhere((row) => row.task.id == 1);
+      expect(parent.folded, isTrue);
+      expect(parent.subtaskCount, 2);
+      expect(
+        model.rows.where((row) => row.task.id != 1).map((row) => row.folded),
+        everyElement(isFalse),
+      );
+    });
+
     test('manual order follows the view positions, tasks the download did '
         'not have first', () {
       final model = buildProjectListModel(

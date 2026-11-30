@@ -392,19 +392,19 @@ final class TaskRowSelection {
 /// What [TaskRow.subtasks] shows and does.
 @immutable
 final class TaskRowSubtasks {
-  const new({
-    required this.count,
-    required this.folded,
-    required this.onFoldedChanged,
-  });
+  const new({required this.count, required this.folded, this.onFoldedChanged});
 
   final int count;
   final bool folded;
-  final ValueChanged<bool> onFoldedChanged;
+
+  /// Folds or shows them; null where they show only on the task's page,
+  /// and the row only tells how many there are.
+  final ValueChanged<bool>? onFoldedChanged;
 }
 
 /// "3 subtasks" with a chevron, below a row's texts; screen readers hear
-/// whether the subtasks show.
+/// whether the subtasks show. Without [TaskRowSubtasks.onFoldedChanged]
+/// only the number, as part of the row.
 class _SubtasksToggle extends StatelessWidget {
   const new({required this.subtasks});
 
@@ -414,6 +414,34 @@ class _SubtasksToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final folded = subtasks.folded;
+    final label = Text(l10n.taskRowSubtaskCount(subtasks.count));
+    final onFoldedChanged = subtasks.onFoldedChanged;
+    if (onFoldedChanged == null) {
+      final theme = Theme.of(context);
+      return Padding(
+        key: const ValueKey('subtasks-count'),
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.checklist,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                child: label,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: MergeSemantics(
@@ -428,9 +456,9 @@ class _SubtasksToggle extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
               visualDensity: VisualDensity.compact,
             ),
-            onPressed: () => subtasks.onFoldedChanged(!folded),
+            onPressed: () => onFoldedChanged(!folded),
             icon: Icon(folded ? Icons.chevron_right : Icons.expand_more),
-            label: Text(l10n.taskRowSubtaskCount(subtasks.count)),
+            label: label,
           ),
         ),
       ),

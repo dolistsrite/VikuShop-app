@@ -7,6 +7,7 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/auth/session_manager.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
@@ -553,6 +554,49 @@ void main() {
     ]);
     expect(data.listPreferences.views['view:11']?.foldedTaskIds, isEmpty);
     semantics.dispose();
+  });
+
+  testWidgets('with subtasks shown only on the task page, the list shows '
+      'the top-level tasks with their number of subtasks and no button', (
+    tester,
+  ) async {
+    await pumpProject(tester);
+    await containerOf(tester)
+        .read(subtaskDisplayChoiceProvider.notifier)
+        .set(SubtaskDisplay.detail);
+    await tester.pumpAndSettle();
+
+    expect(rows(tester), [
+      ('Seven', 0),
+      ('Parent', 0),
+      ('Eight', 0),
+      ('Orphan', 0),
+    ]);
+    expect(find.byKey(const ValueKey('subtasks-toggle')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Parent'),
+          matching: find.byType(TaskRow),
+        ),
+        matching: find.text('2 subtasks'),
+      ),
+      findsOneWidget,
+    );
+    // Nothing is stored for the view: the setting folds them all.
+    expect(data.listPreferences.saves, isEmpty);
+
+    await containerOf(tester)
+        .read(subtaskDisplayChoiceProvider.notifier)
+        .set(SubtaskDisplay.list);
+    await tester.pumpAndSettle();
+
+    expect(rows(tester).sublist(1, 5), [
+      ('Parent', 0),
+      ('Open child', 1),
+      ('Grandchild', 2),
+      ('Done child', 1),
+    ]);
   });
 
   testWidgets('switching views keeps the tabs and the rows on screen while '

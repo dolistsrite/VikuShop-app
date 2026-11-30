@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
+import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -52,6 +53,7 @@ class AppearanceSection extends ConsumerWidget {
             ),
           ),
         const _StartScreenTile(),
+        const _SubtaskDisplayTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -162,6 +164,58 @@ class _ThemeRow extends ConsumerWidget {
     );
   }
 }
+
+/// Where a list view shows subtasks, picked from a sheet.
+class _SubtaskDisplayTile extends ConsumerWidget {
+  const new();
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    SubtaskDisplay current,
+  ) async {
+    final l10n = context.l10n;
+    final picked = await showOptionSheet<SubtaskDisplay>(
+      context,
+      title: l10n.subtaskDisplayTitle,
+      options: [
+        for (final display in SubtaskDisplay.values)
+          SheetOption(
+            value: display,
+            label: _subtaskDisplayLabel(l10n, display),
+            selected: display == current,
+          ),
+      ],
+    );
+    if (picked == null || picked == current) return;
+    await ref.read(subtaskDisplayChoiceProvider.notifier).set(picked);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final current =
+        ref.watch(subtaskDisplayChoiceProvider).value ?? SubtaskDisplay.list;
+    return ListTile(
+      leading: const Icon(Icons.checklist),
+      title: Text(l10n.subtaskDisplayTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_subtaskDisplayLabel(l10n, current)),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      onTap: () => unawaited(_choose(context, ref, current)),
+    );
+  }
+}
+
+String _subtaskDisplayLabel(AppLocalizations l10n, SubtaskDisplay display) =>
+    switch (display) {
+      SubtaskDisplay.list => l10n.subtaskDisplayList,
+      SubtaskDisplay.detail => l10n.subtaskDisplayDetail,
+    };
 
 String _themeLabel(AppLocalizations l10n, ThemeMode mode) => switch (mode) {
   ThemeMode.light => l10n.appearanceThemeLight,
