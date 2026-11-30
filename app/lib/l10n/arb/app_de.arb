@@ -10414,5 +10414,7 @@
   "subtaskDisplayList": "In der Liste",
   "subtaskDisplayDetail": "Nur auf der Detailseite",
   "shareDoneButton": "Fertig",
-  "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert."
+  "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert.",
+  "shrinkPhotosTitle": "Fotos verkleinern",
+  "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server"
 }
