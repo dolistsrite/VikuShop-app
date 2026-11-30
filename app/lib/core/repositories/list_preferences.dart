@@ -82,9 +82,9 @@ final class ProjectTreePreferences {
 String listKeyFor({required int projectId, required int viewId}) =>
     viewId == 0 ? 'project:$projectId' : 'view:$viewId';
 
-/// How the user left one view: [sort], [showDone], [doneCollapsed] and
-/// [foldedTaskIds] for a list view (and [showDone] for a table view),
-/// [tableSort] for a table
+/// How the user left one view: [sort], [showDone], [doneCollapsed],
+/// [foldedTaskIds] and [favoritesFirst] for a list view (and [showDone] for
+/// a table view), [tableSort] for a table
 /// view, [timeline] for a Gantt view.
 @immutable
 final class ViewPreferences {
@@ -93,6 +93,7 @@ final class ViewPreferences {
     this.showDone = false,
     this.doneCollapsed = false,
     this.foldedTaskIds = const {},
+    this.favoritesFirst = false,
     this.tableSort = TableSort.defaultSort,
     this.timeline = const TimelinePreferences(),
   });
@@ -107,6 +108,10 @@ final class ViewPreferences {
   /// The tasks whose subtasks a list view hides under them; every task's
   /// show by default.
   final Set<int> foldedTaskIds;
+
+  /// A list view puts its favorite tasks above the others, each part in
+  /// [sort]'s order; off by default.
+  final bool favoritesFirst;
   final TableSort tableSort;
   final TimelinePreferences timeline;
 
@@ -115,6 +120,7 @@ final class ViewPreferences {
     bool? showDone,
     bool? doneCollapsed,
     Set<int>? foldedTaskIds,
+    bool? favoritesFirst,
     TableSort? tableSort,
     TimelinePreferences? timeline,
   }) => ViewPreferences(
@@ -122,6 +128,7 @@ final class ViewPreferences {
     showDone: showDone ?? this.showDone,
     doneCollapsed: doneCollapsed ?? this.doneCollapsed,
     foldedTaskIds: foldedTaskIds ?? this.foldedTaskIds,
+    favoritesFirst: favoritesFirst ?? this.favoritesFirst,
     tableSort: tableSort ?? this.tableSort,
     timeline: timeline ?? this.timeline,
   );
@@ -133,6 +140,7 @@ final class ViewPreferences {
       other.showDone == showDone &&
       other.doneCollapsed == doneCollapsed &&
       setEquals(other.foldedTaskIds, foldedTaskIds) &&
+      other.favoritesFirst == favoritesFirst &&
       other.tableSort == tableSort &&
       other.timeline == timeline;
 
@@ -142,6 +150,7 @@ final class ViewPreferences {
     showDone,
     doneCollapsed,
     Object.hashAllUnordered(foldedTaskIds),
+    favoritesFirst,
     tableSort,
     timeline,
   );

@@ -293,6 +293,12 @@ final class ListViewDelegate extends ProjectViewDelegate {
     onSort: () => unawaited(_chooseSort(context, ref, listKey, preferences)),
     showDone: preferences.showDone,
     onShowDoneChanged: onShowDoneChanged,
+    favoritesFirst: preferences.favoritesFirst,
+    onFavoritesFirstChanged: () => _savePreferences(
+      ref,
+      listKey,
+      preferences.copyWith(favoritesFirst: !preferences.favoritesFirst),
+    ),
   );
 
   Future<void> _chooseSort(
@@ -341,7 +347,9 @@ final class ListViewDelegate extends ProjectViewDelegate {
               view: view,
               sort: preferences.sort,
               archived: frame.archived,
-              writable: frame.access.canReorderOrBoard,
+              // The favorites' place would contradict the positions.
+              writable:
+                  frame.access.canReorderOrBoard && !preferences.favoritesFirst,
             )
         ? view
         : null;

@@ -114,16 +114,20 @@ ProjectListModel buildProjectListModel(
       kind == ViewFilterKind.openOnly || kind == ViewFilterKind.none;
 
   List<ProjectListRow> rowsOf(Iterable<Task> matching) {
+    final favoritesFirst = preferences.favoritesFirst;
     final sorted = matching.toList()
-      ..sort(
-        (a, b) => compareTasksForList(
+      ..sort((a, b) {
+        if (favoritesFirst && a.isFavorite != b.isFavorite) {
+          return a.isFavorite ? -1 : 1;
+        }
+        return compareTasksForList(
           a,
           b,
           preferences.sort,
           positions: positions,
           separateDone: separateDone,
-        ),
-      );
+        );
+      });
     final rows = <ProjectListRow>[];
     void add(TaskTreeNode node, Task? parent) {
       final task = shownById[node.task.id] ?? node.task;

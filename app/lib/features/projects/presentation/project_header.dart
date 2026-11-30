@@ -245,14 +245,16 @@ class _ProjectViewTabsState extends State<ProjectViewTabs>
 }
 
 /// Above a list view's rows: whether its done tasks show, where the view
-/// leaves that to the user, and its sort; in one row that scrolls sideways
-/// when the chips do not fit.
+/// leaves that to the user, whether its favorites come first, and its
+/// sort; in one row that scrolls sideways when the chips do not fit.
 class ProjectListControls extends StatelessWidget {
   const new({
     required this.sort,
     required this.onSort,
     this.showDone = false,
     this.onShowDoneChanged,
+    this.favoritesFirst = false,
+    this.onFavoritesFirstChanged,
     super.key,
   });
 
@@ -262,6 +264,10 @@ class ProjectListControls extends StatelessWidget {
 
   /// Null hides the chip, for a view whose filter decides.
   final VoidCallback? onShowDoneChanged;
+  final bool favoritesFirst;
+
+  /// Null hides the chip.
+  final VoidCallback? onFavoritesFirstChanged;
 
   @override
   Widget build(BuildContext context) => _viewControls(
@@ -270,6 +276,8 @@ class ProjectListControls extends StatelessWidget {
     onSort: onSort,
     showDone: showDone,
     onShowDoneChanged: onShowDoneChanged,
+    favoritesFirst: favoritesFirst,
+    onFavoritesFirstChanged: onFavoritesFirstChanged,
   );
 }
 
@@ -315,6 +323,8 @@ Widget _viewControls(
   required bool showDone,
   required VoidCallback? onShowDoneChanged,
   VoidCallback? onColumns,
+  bool favoritesFirst = false,
+  VoidCallback? onFavoritesFirstChanged,
 }) {
   final l10n = context.l10n;
   return SingleChildScrollView(
@@ -336,6 +346,12 @@ Widget _viewControls(
           tooltip: l10n.projectSortCurrent(sortLabel),
           onPressed: onSort,
         ),
+        if (onFavoritesFirstChanged != null)
+          FilterChip(
+            label: Text(l10n.projectFavoritesFirstChip),
+            selected: favoritesFirst,
+            onSelected: (_) => onFavoritesFirstChanged(),
+          ),
         if (onColumns != null)
           ActionChip(
             avatar: const Icon(Icons.view_column_outlined),
