@@ -1312,8 +1312,8 @@ void main() {
       });
     }
 
-    testWidgets('with full height on, the sheet opens at its full height and '
-        'stays there when the field gets the focus', (tester) async {
+    testWidgets('with full height on, the details open as a page of their '
+        'own and stay put when the field gets the focus', (tester) async {
       await pumpApp(tester, size: const Size(400, 800));
       final container = containerOf(tester);
       await container.read(fullHeightTaskDetailProvider.future);
@@ -1329,6 +1329,11 @@ void main() {
       expect(tester.getSize(sheet()).height, closeTo(first, 1));
       // Taller than the usual first height of 0.65 of the room.
       expect(first, greaterThan(800 * 0.7));
+      // A page of its own: no handle to drag it by.
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle,
+        isFalse,
+      );
     });
 
     testWidgets("with iOS's Reduce Motion the sheet opens at a comment "

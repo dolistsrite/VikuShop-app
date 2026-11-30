@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -825,15 +824,13 @@ void main() {
 
   testWidgets('at full height the sheet fills the screen with its form at '
       'the top, which stays when the keyboard goes', (tester) async {
-    await harness.open(tester);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(NewTaskSheet)),
-    );
+    await harness.pumpApp(tester);
+    final container = containerOf(tester);
     await container.read(fullHeightTaskDetailProvider.future);
     await container
         .read(fullHeightTaskDetailProvider.notifier)
         .set(enabled: true);
-    await tester.pumpAndSettle();
+    await openSheet(tester);
 
     final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
     expect(
@@ -846,6 +843,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getTopLeft(composerField()).dy, title);
+    expect(
+      tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle,
+      isFalse,
+    );
     expect(tester.getBottomLeft(addButton()).dy, lessThan(screen.height - 300));
   });
 
