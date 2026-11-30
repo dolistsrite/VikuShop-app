@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/app/layout/pane_split.dart';
 import 'package:vikunja_mobile/app/layout/readable_snack_bars.dart';
 import 'package:vikunja_mobile/app/layout/window_layout.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
+import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/app/widgets/adaptive_navigation_bar.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/notifications/notification_providers.dart';
@@ -453,13 +454,10 @@ class _HomeShellState extends ConsumerState<HomeShell>
   ThemeData _branchThemeOf(ThemeData parent) {
     if (identical(parent, _parentTheme)) return _branchTheme;
     _parentTheme = parent;
+    // This fork's pages appear at once ([noPageTransitions]), which has no
+    // predictive back animation either.
     return _branchTheme = parent.copyWith(
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: {
-          ...parent.pageTransitionsTheme.builders,
-          TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
-        },
-      ),
+      pageTransitionsTheme: noPageTransitions,
     );
   }
 
