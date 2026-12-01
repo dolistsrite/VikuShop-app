@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
@@ -63,38 +62,17 @@ void main() {
       'and offers Undo; Mark as not done reopens it and takes the Undo '
       'away', (tester) async {
     await openDetail(tester, 'Bare task');
-    Finder markDone() =>
-        inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone));
-    Finder markNotDone() =>
-        inSheet(find.widgetWithText(OutlinedButton, en.taskDetailMarkNotDone));
-    expect(inSheet(find.text(en.taskDetailStatusOpen)), findsOneWidget);
-    final doneSize = tester.getSize(markDone());
-    final labelSize = tester
-        .renderObject<RenderParagraph>(
-          inSheet(find.text(en.taskDetailMarkDone)),
-        )
-        .text
-        .style
-        ?.fontSize;
+    // This fork: a circle beside the title in place of the button.
+    final circle = inSheet(find.byKey(const ValueKey('detail-done-circle')));
+    Finder markDone() => circle;
+    Finder markNotDone() => circle;
+    expect(tester.widget<Checkbox>(circle).value, isFalse);
 
     await tester.tap(markDone());
     await tester.pumpAndSettle();
 
     expect(data.tasks.writes, ['setDone 2 true']);
-    expect(markDone(), findsNothing);
-    expect(markNotDone(), findsOneWidget);
-    expect(tester.getSize(markNotDone()), doneSize);
-    expect(
-      tester
-          .renderObject<RenderParagraph>(
-            inSheet(find.text(en.taskDetailMarkNotDone)),
-          )
-          .text
-          .style
-          ?.fontSize,
-      labelSize,
-    );
-    expect(inSheet(find.text(en.taskDone)), findsOneWidget);
+    expect(tester.widget<Checkbox>(circle).value, isTrue);
     final title = tester.widget<Text>(inSheet(find.text('Bare task')));
     expect(title.style?.decoration, TextDecoration.lineThrough);
     expect(
@@ -109,7 +87,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(data.tasks.writes, ['setDone 2 true', 'undoDone 2']);
     expect(markDone(), findsOneWidget);
-    expect(inSheet(find.text(en.taskDetailStatusOpen)), findsOneWidget);
     expect(
       inSheet(find.textContaining(en.taskDetailDoneWhen(''))),
       findsNothing,
@@ -133,9 +110,7 @@ void main() {
     ];
     await openDetail(tester, 'Water the plants');
 
-    await tester.tap(
-      inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
-    );
+    await tester.tap(inSheet(find.byKey(const ValueKey('detail-done-circle'))));
     await tester.pumpAndSettle();
     expect(inSheet(find.text(en.taskMarkedDone)), findsOneWidget);
     // The server's answer: the next occurrence, open again.
@@ -181,9 +156,9 @@ void main() {
     ];
     await openDetail(tester, 'Water the plants');
     Finder markDone() =>
-        inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone));
+        inSheet(find.byKey(const ValueKey('detail-done-circle')));
     Finder markNotDone() =>
-        inSheet(find.widgetWithText(OutlinedButton, en.taskDetailMarkNotDone));
+        inSheet(find.byKey(const ValueKey('detail-done-circle')));
 
     await tester.tap(markDone());
     await tester.pumpAndSettle();
@@ -212,7 +187,7 @@ void main() {
     await openDetail(tester, 'Bare task');
     Future<void> markDoneAndClose({Duration wait = Duration.zero}) async {
       await tester.tap(
-        inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
+        inSheet(find.byKey(const ValueKey('detail-done-circle'))),
       );
       await tester.pumpAndSettle();
       expect(inSheet(find.text(en.taskMarkedDone)), findsOneWidget);
@@ -253,9 +228,7 @@ void main() {
     await pumpSignedInApp(tester, sync: data, auth: auth, now: now);
     await tester.tap(find.text('Bare task'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
-    );
+    await tester.tap(inSheet(find.byKey(const ValueKey('detail-done-circle'))));
     await tester.pumpAndSettle();
     expect(inSheet(find.text(en.taskMarkedDone)), findsOneWidget);
 
@@ -280,9 +253,7 @@ void main() {
     await pumpSignedInApp(tester, sync: data, auth: auth, now: now);
     await tester.tap(find.text('Bare task'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
-    );
+    await tester.tap(inSheet(find.byKey(const ValueKey('detail-done-circle'))));
     await tester.pumpAndSettle();
     final opener = containerOf(tester).read(taskOpenerProvider);
     // The switch's first step closes the sheet, which hands its Undo below
@@ -311,7 +282,7 @@ void main() {
       await openDetail(tester, 'Bare task');
 
       await tester.tap(
-        inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
+        inSheet(find.byKey(const ValueKey('detail-done-circle'))),
       );
       await tester.pumpAndSettle();
 
@@ -328,7 +299,7 @@ void main() {
       data.tasks.beforeWrite = null;
       await openDetail(tester, 'Bare task');
       await tester.tap(
-        inSheet(find.widgetWithText(FilledButton, en.taskDetailMarkDone)),
+        inSheet(find.byKey(const ValueKey('detail-done-circle'))),
       );
       await tester.pumpAndSettle();
       data.tasks.beforeWrite = failure;
@@ -427,10 +398,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TaskDetailSheet), findsOneWidget);
-    final done = inSheet(
-      find.widgetWithText(FilledButton, en.taskDetailMarkDone),
-    );
-    expect(tester.widget<FilledButton>(done).onPressed, isNull);
+    final done = inSheet(find.byKey(const ValueKey('detail-done-circle')));
+    expect(tester.widget<Checkbox>(done).onChanged, isNull);
     IconButton button(String tooltip) => tester.widget<IconButton>(
       find.ancestor(
         of: inSheet(find.byTooltip(tooltip)),
@@ -516,9 +485,11 @@ void main() {
     data.tasks.pendingTaskIds = {1};
     await openDetail(tester, 'Quarterly report');
 
-    await tester.ensureVisible(inSheet(find.text(en.taskDetailMarkDone)));
+    await tester.ensureVisible(
+      inSheet(find.byKey(const ValueKey('detail-done-circle'))),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(inSheet(find.text(en.taskDetailMarkDone)));
+    await tester.tap(inSheet(find.byKey(const ValueKey('detail-done-circle'))));
     await tester.pumpAndSettle();
     expect(data.tasks.writes, ['setDone 1 true']);
     await openMenu(tester, en.moreActions);
@@ -529,9 +500,10 @@ void main() {
   testWidgets('is in German', (tester) async {
     useLocale(tester, const Locale('de'));
     await openDetail(tester, 'Bare task');
-
-    expect(inSheet(find.text(de.taskDetailStatusOpen)), findsOneWidget);
-    expect(inSheet(find.text(de.taskDetailMarkDone)), findsOneWidget);
+    expect(
+      inSheet(find.byKey(const ValueKey('detail-done-circle'))),
+      findsOneWidget,
+    );
     expect(inSheet(find.byTooltip(de.taskAddFavourite)), findsOneWidget);
     await openMenu(tester, de.moreActions);
     await tester.tap(find.text(de.taskDelete));
