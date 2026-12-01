@@ -29,7 +29,7 @@ class ProjectAppBarBottom extends StatelessWidget
   final String? title;
   final Color? titleColor;
 
-  static const _titleSize = 28.0;
+  static const _titleSize = 22.0;
   static const _titleLineHeight = 1.25;
   static const _titleBottom = 8.0;
 
