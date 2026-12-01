@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/features/common/presentation/data_failure_card.da
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/loading_placeholder.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
+import 'package:vikunja_mobile/features/projects/presentation/project_list_body.dart';
 import 'package:vikunja_mobile/features/projects/presentation/reorder_slot.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_notice.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
@@ -114,6 +115,9 @@ void main() {
       find.byType(ListSectionHeader),
     ))
       header.title,
+    // This fork's done part has a pill in place of its heading.
+    for (final _ in tester.widgetList<DonePill>(find.byType(DonePill)))
+      en.projectTasksDoneSection,
   ];
 
   Future<void> openMenu(WidgetTester tester) async {
