@@ -10427,5 +10427,6 @@
   "projectViewsCurrent": "Ansicht: {view}",
   "projectOptionsChip": "Optionen",
   "compactViewControlsTitle": "Kompakte Listensteuerung",
-  "compactViewControlsSubtitle": "Ansichten als Chip statt als Reiter, damit der Kopf einer Liste kurz bleibt"
+  "compactViewControlsSubtitle": "Ansichten als Chip statt als Reiter, damit der Kopf einer Liste kurz bleibt",
+  "projectOpenCount": "{count, plural, =0{Nichts offen} one{{count} offen} other{{count} offen}}"
 }

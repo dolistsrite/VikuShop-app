@@ -87,8 +87,8 @@ class ProjectAppBarBottom extends StatelessWidget
   }
 }
 
-/// "3 of 5 done" beside a bar: the project's own tasks, not its
-/// subprojects'.
+/// How many of the project's own tasks are open, not its subprojects'
+/// ("12 open").
 class ProjectProgressLine extends StatelessWidget {
   const new({required this.progress, super.key});
 
@@ -107,39 +107,23 @@ class ProjectProgressLine extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final (:done, :total) = progress;
+    // This fork: how many are open, without the bar, which says little on
+    // a list that is used for years.
+    final open = total - done;
     return Semantics(
       container: true,
-      label: l10n.projectProgressSemantics(done, total),
+      label: l10n.projectOpenCount(open),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, _bottomPadding),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: total == 0 ? 0 : done / total,
-                    minHeight: 4,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: math.max(constraints.maxWidth * 0.6, 0),
-                  ),
-                  child: Text(
-                    l10n.projectProgressDone(done, total),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: _textSize,
-                      height: _lineHeight,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
+          child: Text(
+            l10n.projectOpenCount(open),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: _textSize,
+              height: _lineHeight,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
