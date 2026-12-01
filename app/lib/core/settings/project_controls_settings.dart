@@ -6,7 +6,9 @@ part 'project_controls_settings.g.dart';
 
 final _log = Logger('ProjectControls');
 
-const compactViewControlsKey = 'project.compactcontrols';
+// A new key in this fork: the switch is gone, an earlier choice no longer
+// counts.
+const compactViewControlsKey = 'project.compactcontrols.fork';
 
 /// Whether a project's view controls are compact where nothing was
 /// picked on this device yet.

@@ -10,12 +10,9 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
-import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
-import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
-import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -169,9 +166,6 @@ void main() {
       find.widgetWithText(ListTile, en.startScreenTitle),
       find.widgetWithText(ListTile, en.subtaskDisplayTitle),
       find.widgetWithText(SwitchListTile, en.shrinkPhotosTitle),
-      find.widgetWithText(SwitchListTile, en.compactNewTaskTitle),
-      find.widgetWithText(SwitchListTile, en.fullHeightTaskDetailTitle),
-      find.widgetWithText(SwitchListTile, en.compactViewControlsTitle),
       find.widgetWithText(ListTile, en.appLanguageTitle),
     ]) {
       expect(
@@ -182,7 +176,7 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(9));
+    expect(find.text(en.appearanceOnThisDevice), findsNWidgets(6));
   });
 
   testWidgets('the start screen is picked from a sheet, stored on this '
@@ -255,72 +249,6 @@ void main() {
 
       expect(tester.widget<SwitchListTile>(row).value, isFalse);
       expect(auth.preferences.values[shrinkPhotosKey], 'false');
-      expectNothingSent();
-    },
-  );
-
-  testWidgets(
-    'the compact new task sheet is on at first in this fork, stored on this '
-    'device and sends nothing to the server',
-    (tester) async {
-      auth.preferences.values.remove(compactNewTaskKey);
-      await pumpAccountTab(tester);
-      final row = find.widgetWithText(SwitchListTile, en.compactNewTaskTitle);
-      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isTrue);
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isFalse);
-      expect(auth.preferences.values[compactNewTaskKey], 'false');
-      expectNothingSent();
-    },
-  );
-
-  testWidgets(
-    'full height task details are on at first in this fork, stored on this '
-    'device and send nothing to the server',
-    (tester) async {
-      auth.preferences.values.remove(fullHeightTaskDetailKey);
-      await pumpAccountTab(tester);
-      final row = find.widgetWithText(
-        SwitchListTile,
-        en.fullHeightTaskDetailTitle,
-      );
-      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isTrue);
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isFalse);
-      expect(auth.preferences.values[fullHeightTaskDetailKey], 'false');
-      expectNothingSent();
-    },
-  );
-
-  testWidgets(
-    'compact list controls are on at first in this fork, stored on this '
-    'device and send nothing to the server',
-    (tester) async {
-      auth.preferences.values.remove(compactViewControlsKey);
-      await pumpAccountTab(tester);
-      final row = find.widgetWithText(
-        SwitchListTile,
-        en.compactViewControlsTitle,
-      );
-      await tester.scrollUntilVisible(row, 100, scrollable: tabList());
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isTrue);
-      await tester.tap(row);
-      await tester.pumpAndSettle();
-
-      expect(tester.widget<SwitchListTile>(row).value, isFalse);
-      expect(auth.preferences.values[compactViewControlsKey], 'false');
       expectNothingSent();
     },
   );

@@ -6,7 +6,9 @@ part 'new_task_layout_settings.g.dart';
 
 final _log = Logger('NewTaskLayout');
 
-const compactNewTaskKey = 'newtask.compact';
+// A new key in this fork: the switch is gone, an earlier choice no longer
+// counts.
+const compactNewTaskKey = 'newtask.compact.fork';
 
 /// Whether the new task sheet is compact where nothing was picked on this
 /// device yet.

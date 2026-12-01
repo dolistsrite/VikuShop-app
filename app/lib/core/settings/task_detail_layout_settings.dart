@@ -6,7 +6,9 @@ part 'task_detail_layout_settings.g.dart';
 
 final _log = Logger('TaskDetailLayout');
 
-const fullHeightTaskDetailKey = 'taskdetail.fullheight';
+// A new key in this fork: the switch is gone, an earlier choice no longer
+// counts.
+const fullHeightTaskDetailKey = 'taskdetail.fullheight.fork';
 
 /// Whether a task's details open at full height where nothing was picked
 /// on this device yet.
