@@ -76,11 +76,10 @@ void main() {
       findsNothing,
     );
     expect(inSheet('Work'), findsOneWidget);
-    expect(inSheet(en.taskDetailStatusOpen), findsOneWidget);
     expect(
       find.descendant(
         of: sheet,
-        matching: find.widgetWithText(FilledButton, en.taskDetailMarkDone),
+        matching: find.byKey(const ValueKey('detail-done-circle')),
       ),
       findsOneWidget,
     );
@@ -114,9 +113,17 @@ void main() {
     await openDetail(tester, 'Bare task');
 
     final sheet = find.byType(TaskDetailSheet);
+    // This fork: open shows as the empty circle beside the title.
     expect(
-      find.descendant(of: sheet, matching: find.text(en.taskDetailStatusOpen)),
-      findsOneWidget,
+      tester
+          .widget<Checkbox>(
+            find.descendant(
+              of: sheet,
+              matching: find.byKey(const ValueKey('detail-done-circle')),
+            ),
+          )
+          .value,
+      isFalse,
     );
     expect(
       find.descendant(
@@ -230,7 +237,7 @@ void main() {
       tester.getBottomLeft(chip).dy,
       lessThan(tester.getTopLeft(title).dy),
     );
-    for (final text in [en.taskDetailStatusOpen, en.taskNotYetSynced]) {
+    for (final text in [en.taskNotYetSynced]) {
       expect(
         tester.getTopLeft(inSheet(find.text(text))).dy,
         greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
@@ -276,9 +283,11 @@ void main() {
           lessThanOrEqualTo(tester.getTopLeft(taskTitle).dy),
         );
       }
+      // This fork: the title starts after the done circle; the parent
+      // lines up with the circle.
       expect(
         tester.getTopLeft(parent).dx,
-        closeTo(tester.getTopLeft(taskTitle).dx, 4),
+        lessThan(tester.getTopLeft(taskTitle).dx),
       );
       expect(tester.takeException(), isNull);
     }

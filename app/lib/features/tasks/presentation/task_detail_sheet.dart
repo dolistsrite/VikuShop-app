@@ -1312,17 +1312,49 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                     projectTitles: projectTitles,
                   ),
                   const SizedBox(height: 4),
+                  // This fork: the done circle beside the title, as in MS To
+                  // Do, in place of the full-width done button.
                   _Inset(
-                    child: TaskDetailTitle(
-                      task: task,
-                      onEdit: changer == null
-                          ? null
-                          : () => unawaited(_edit(task)),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 4),
+                          child: Checkbox(
+                            key: const ValueKey('detail-done-circle'),
+                            shape: const CircleBorder(),
+                            value: task.done,
+                            semanticLabel: task.done
+                                ? l10n.taskMarkNotDone
+                                : l10n.taskMarkDone,
+                            onChanged: changer == null || locked
+                                ? null
+                                : (_) => unawaited(
+                                    _actions.setDone(
+                                      changer,
+                                      task,
+                                      done: !task.done,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        Expanded(
+                          child: TaskDetailTitle(
+                            task: task,
+                            onEdit: changer == null
+                                ? null
+                                : () => unawaited(_edit(task)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  _Inset(
-                    child: TaskStatusLine(done: task.done, pending: pending),
-                  ),
+                  // Done or open shows in the circle; only a change still
+                  // waiting to sync needs saying.
+                  if (pending)
+                    _Inset(
+                      child: TaskStatusLine(done: task.done, pending: pending),
+                    ),
                   // The shell's banner is under the sheet.
                   if (offline && pane == null)
                     _Inset(
@@ -1357,21 +1389,54 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         pending: _actions.pendingTaskReactions,
                       ),
                     ),
-                  const SizedBox(height: 12),
-                  if (!locked)
-                    _Inset(
-                      child: TaskDoneButton(
-                        done: task.done,
-                        onPressed: changer == null
-                            ? null
-                            : () => unawaited(
-                                _actions.setDone(
-                                  changer,
-                                  task,
-                                  done: !task.done,
-                                ),
+                  const SizedBox(height: 4),
+                  if (task.parentTasks.isNotEmpty)
+                    ParentTasksBlock(
+                      parents: inCreationOrder(task.parentTasks),
+                      projectTitleOf: otherProjectTitle,
+                      onOpen: _open,
+                      onRemove: changer == null
+                          ? null
+                          : (parent) => unawaited(
+                              _removeRelation(
+                                changer,
+                                task,
+                                TaskRelationKind.parentTask,
+                                parent,
                               ),
-                      ),
+                            ),
+                    ),
+                  if (task.subtasks.isNotEmpty || changer != null)
+                    SubtasksSection(
+                      // Keeps the typed title and the focus when rows above
+                      // come or go, such as the pending note.
+                      key: const ValueKey('subtasks'),
+                      subtasks: inCreationOrder(task.subtasks),
+                      projectTitleOf: otherProjectTitle,
+                      onOpen: _open,
+                      onDoneChanged: repository == null
+                          ? null
+                          : (subtask, {required done}) => unawaited(
+                              _actions.setSubtaskDone(
+                                repository,
+                                subtask,
+                                done: done,
+                              ),
+                            ),
+                      isReadOnly: subtaskReadOnly,
+                      onRemove: changer == null
+                          ? null
+                          : (subtask) => unawaited(
+                              _removeRelation(
+                                changer,
+                                task,
+                                TaskRelationKind.subtask,
+                                subtask,
+                              ),
+                            ),
+                      onAdd: changer == null
+                          ? null
+                          : (title) => _addSubtask(changer, task, title),
                     ),
                   ...attributeSection(
                     context,
@@ -1428,54 +1493,6 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                           )
                         : null,
                   ),
-                  if (task.parentTasks.isNotEmpty)
-                    ParentTasksBlock(
-                      parents: inCreationOrder(task.parentTasks),
-                      projectTitleOf: otherProjectTitle,
-                      onOpen: _open,
-                      onRemove: changer == null
-                          ? null
-                          : (parent) => unawaited(
-                              _removeRelation(
-                                changer,
-                                task,
-                                TaskRelationKind.parentTask,
-                                parent,
-                              ),
-                            ),
-                    ),
-                  if (task.subtasks.isNotEmpty || changer != null)
-                    SubtasksSection(
-                      // Keeps the typed title and the focus when rows above
-                      // come or go, such as the pending note.
-                      key: const ValueKey('subtasks'),
-                      subtasks: inCreationOrder(task.subtasks),
-                      projectTitleOf: otherProjectTitle,
-                      onOpen: _open,
-                      onDoneChanged: repository == null
-                          ? null
-                          : (subtask, {required done}) => unawaited(
-                              _actions.setSubtaskDone(
-                                repository,
-                                subtask,
-                                done: done,
-                              ),
-                            ),
-                      isReadOnly: subtaskReadOnly,
-                      onRemove: changer == null
-                          ? null
-                          : (subtask) => unawaited(
-                              _removeRelation(
-                                changer,
-                                task,
-                                TaskRelationKind.subtask,
-                                subtask,
-                              ),
-                            ),
-                      onAdd: changer == null
-                          ? null
-                          : (title) => _addSubtask(changer, task, title),
-                    ),
                   ...descriptionSection(
                     task: task,
                     onLink: _openLink,

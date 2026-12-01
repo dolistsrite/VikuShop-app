@@ -313,13 +313,10 @@ void main() {
           (left, right, size.height),
         );
         expect(_sheetClip(tester).clipBehavior, Clip.antiAlias);
+        // This fork: the done circle beside the title.
         final done = tester.getRect(
-          find.ancestor(
-            of: find.text(en.taskDetailMarkDone),
-            matching: find.byType(FilledButton),
-          ),
+          find.byKey(const ValueKey('detail-done-circle')),
         );
-        expect(done.width, lessThanOrEqualTo(ReadableWidth.sheet));
         expectInBand(done, (left: card.left, right: card.right));
         expect(tester.takeException(), isNull);
       }, variant: _iOS);

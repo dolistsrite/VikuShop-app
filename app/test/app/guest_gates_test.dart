@@ -383,7 +383,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inSheet(find.byTooltip(en.taskEdit)), findsOneWidget);
-      expect(inSheet(find.text(en.taskDetailMarkDone)), findsOneWidget);
+      expect(
+        inSheet(find.byKey(const ValueKey('detail-done-circle'))),
+        findsOneWidget,
+      );
       expect(inSheet(find.byType(FollowButton)), findsNothing);
       expect(inSheet(find.byType(FavouriteButton)), findsNothing);
       final reactions = tester.widget<ReactionChips>(
@@ -440,7 +443,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inSheet(find.byTooltip(en.taskEdit)), findsNothing);
-      expect(inSheet(find.text(en.taskDetailMarkDone)), findsNothing);
+      // This fork: the done circle shows, but cannot be changed.
+      expect(
+        tester
+            .widget<Checkbox>(
+              inSheet(find.byKey(const ValueKey('detail-done-circle'))),
+            )
+            .onChanged,
+        isNull,
+      );
       expect(inSheet(find.byType(AddAttributeLine)), findsNothing);
       await tester.tap(inSheet(find.byTooltip(en.moreActions)));
       await tester.pumpAndSettle();
