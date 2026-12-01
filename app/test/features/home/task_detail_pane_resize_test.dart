@@ -97,6 +97,10 @@ void main() {
           200,
           scrollable: inPane(find.byType(Scrollable)).first,
         );
+        // This fork's page puts it lower, under the floating button once
+        // just scrolled into view.
+        await tester.ensureVisible(show);
+        await tester.pumpAndSettle();
         await tester.tap(show);
         await tester.pumpAndSettle();
         final menu = inPane(find.byTooltip(en.commentOptions('Anna')));

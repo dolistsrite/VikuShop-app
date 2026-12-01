@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
+import 'package:material_ui/material_ui.dart'
+    show FloatingActionButton, MaterialLocalizations;
 import 'package:vikunja_mobile/features/home/presentation/account_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_title.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -158,10 +159,20 @@ final class _TextContrastGuideline extends MinimumTextContrastGuideline {
   @override
   Future<Evaluation> evaluate(WidgetTester tester) {
     final pixelRatio = tester.view.devicePixelRatio;
+    // This fork: text a floating button covers on the first frame (New
+    // list over the Lists tab's last row) is sampled on the button's
+    // colour; the list scrolls it clear, with room below its last row.
+    final floating = [
+      for (final element in find.byType(FloatingActionButton).evaluate())
+        if (element.renderObject case final RenderBox box when box.hasSize)
+          box.localToGlobal(Offset.zero) & box.size,
+    ];
     _skippedTexts = {
       for (final node in reachableNodes(tester))
         for (final text in _texts(node.getSemanticsData()))
-          if (_clipped(node, text, pixelRatio)) text,
+          if (_clipped(node, text, pixelRatio) ||
+              floating.any(_logicalRect(node, pixelRatio).overlaps))
+            text,
       for (final element
           in find
               .descendant(
