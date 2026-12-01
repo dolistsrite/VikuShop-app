@@ -170,7 +170,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TaskDetailSheet), findsOneWidget);
-      expect(find.text(en.taskDetailMarkDone), findsNothing);
+      // This fork: the done circle shows, but cannot be changed.
+      expect(
+        tester
+            .widget<Checkbox>(find.byKey(const ValueKey('detail-done-circle')))
+            .onChanged,
+        isNull,
+      );
       expect(find.byTooltip(en.taskEdit), findsNothing);
       await tester.tap(inSheet(find.byTooltip(en.moreActions)));
       await tester.pumpAndSettle();
@@ -226,7 +232,13 @@ void main() {
       await tester.tap(find.text('Read me'));
       await tester.pumpAndSettle();
 
-      expect(find.text(en.taskDetailMarkDone), findsNothing);
+      // This fork: the done circle shows, but cannot be changed.
+      expect(
+        tester
+            .widget<Checkbox>(find.byKey(const ValueKey('detail-done-circle')))
+            .onChanged,
+        isNull,
+      );
       expect(find.byTooltip(en.taskEdit), findsNothing);
       expect(sheetWidget<FavouriteButton>(tester).onChanged, isNull);
     });
@@ -261,7 +273,7 @@ void main() {
       );
       await tester.tap(find.text('Write me'));
       await tester.pumpAndSettle();
-      expect(find.text(en.taskDetailMarkDone), findsOneWidget);
+      expect(find.byKey(const ValueKey('detail-done-circle')), findsOneWidget);
       expect(sheetWidget<FavouriteButton>(tester).onChanged, isNotNull);
       await scrollSheetTo(tester, inSheet(find.byType(RelatedTasksSection)));
       expect(sheetWidget<RelatedTasksSection>(tester).onAdd, isNotNull);
