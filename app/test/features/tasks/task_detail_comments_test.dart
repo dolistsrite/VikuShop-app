@@ -105,7 +105,11 @@ void main() {
       ..commentsByTask[4] = [...comments];
   }
 
-  Future<void> pumpApp(WidgetTester tester, {Size? size}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size? size,
+    bool firstReactionButtonHidden = false,
+  }) async {
     usePhoneSurface(tester, logicalSize: size ?? const Size(400, 2400));
     await auth.seedAccount(
       fullServer270(),
@@ -120,6 +124,7 @@ void main() {
         userRepositoryProvider.overrideWithValue(users),
         bridges.override,
       ],
+      firstReactionButtonHidden: firstReactionButtonHidden,
     );
   }
 
@@ -1355,5 +1360,13 @@ void main() {
       );
       await tester.pumpAndSettle();
     });
+  });
+
+  testWidgets('in this fork a task without reactions offers no button to '
+      'add the first', (tester) async {
+    await pumpApp(tester, firstReactionButtonHidden: true);
+    await showDetail(tester);
+
+    expect(inSheet(find.byTooltip(en.reactionAdd)), findsNothing);
   });
 }

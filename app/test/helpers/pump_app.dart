@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
 import 'auth_fakes.dart';
 import 'fakes.dart';
@@ -86,6 +87,7 @@ Future<void> pumpVikunjaApp(
   SyncFakes? sync,
   NotificationFakes? notifications,
   List<Override> overrides = const [],
+  bool firstReactionButtonHidden = false,
   bool settle = true,
 }) async {
   await tester.pumpWidget(
@@ -97,6 +99,11 @@ Future<void> pumpVikunjaApp(
           auth: auth,
           sync: sync,
           notifications: notifications,
+        ),
+        // This fork offers no button for a task's first reaction; the
+        // upstream tests are about it.
+        firstReactionButtonHiddenProvider.overrideWithValue(
+          firstReactionButtonHidden,
         ),
         ...overrides,
       ],

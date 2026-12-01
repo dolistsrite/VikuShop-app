@@ -78,6 +78,10 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.d
 
 final _log = Logger('TaskDetail');
 
+/// Whether a task without reactions offers no button to add the first
+/// (this fork's detail); the upstream tests are about the button.
+final firstReactionButtonHiddenProvider = Provider<bool>((_) => true);
+
 /// Shows what this device knows about [task] and, online, what only the
 /// server has (attachments, reactions, comments, whether the user follows
 /// it). [messengerBelow] is the messenger of the sheet this one opens over,
@@ -1333,8 +1337,12 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         ),
                       ),
                     ),
+                  // This fork: the reactions only where there are some;
+                  // no button to add the first.
                   if (details != null &&
-                      (details.reactions.isNotEmpty || mayReact))
+                      (details.reactions.isNotEmpty ||
+                          (mayReact &&
+                              !ref.read(firstReactionButtonHiddenProvider))))
                     _Inset(
                       child: ReactionChips(
                         reactions: details.reactions,
@@ -1449,7 +1457,13 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       // Keeps the typed title and the focus when rows above
                       // come or go, such as the pending note.
                       key: const ValueKey('subtasks'),
-                      subtasks: inCreationOrder(task.subtasks),
+                      // This fork: each as this device has it, with its
+                      // labels, where the relation brings a bare task.
+                      subtasks: [
+                        for (final subtask in inCreationOrder(task.subtasks))
+                          ref.watch(taskByIdProvider(subtask.id)).value ??
+                              subtask,
+                      ],
                       projectTitleOf: otherProjectTitle,
                       onOpen: _open,
                       onDoneChanged: repository == null

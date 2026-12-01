@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// One related task in a section card: its title, struck through when
 /// done; a tap opens it and the trailing button removes the relation.
@@ -46,13 +47,32 @@ class RelationRow extends StatelessWidget {
               )
             : null,
       ),
-      subtitle: projectTitle == null
+      // This fork: the task's labels too, as in the list's rows.
+      subtitle: projectTitle == null && task.labels.isEmpty
           ? null
-          : Text(
-              projectTitle,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (projectTitle != null)
+                  Text(
+                    projectTitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                if (task.labels.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        for (final label in task.labels)
+                          LabelPill(label: label),
+                      ],
+                    ),
+                  ),
+              ],
             ),
       onTap: onOpen,
       trailing: onRemove == null
