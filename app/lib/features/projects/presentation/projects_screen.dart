@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/main_action.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
@@ -153,92 +154,102 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen>
             savedFiltersValue.hasError) &&
         favoritesLoaded &&
         (openTaskCounts.hasValue || openTaskCounts.hasError);
-    return Scaffold(
-      appBar: ReadableAppBar(
-        maxWidth: ReadableWidth.list,
-        title: ScreenTitle(l10n.tabProjects),
-        actions: [
-          const SearchButton(),
-          if (!guest)
-            IconButton(
-              onPressed: _createProject,
-              tooltip: l10n.projectNew,
-              icon: const Icon(Icons.add),
-            ),
-          // Refresh is in the menu, where it leaves the title room on a
-          // narrow phone; pulling the list refreshes too.
-          PopupMenuButton<_Action>(
-            tooltip: l10n.moreActions,
-            routeSettings: const RouteSettings(name: _menuRouteName),
-            onOpened: () => _menuNavigator = Navigator.of(context),
-            onCanceled: () => _menuNavigator = null,
-            onSelected: (action) {
-              _menuNavigator = null;
-              switch (action) {
-                case _Action.refresh:
-                  unawaited(refresh());
-                case _Action.newSavedFilter:
-                  _createSavedFilter();
-                case _Action.toggleSavedFilters:
-                  _save(
-                    preferences.copyWith(showSavedFilters: !showSavedFilters),
-                  );
-                case _Action.toggleArchived:
-                  _save(
-                    preferences.copyWith(
-                      showArchived: !preferences.showArchived,
-                    ),
-                  );
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: _Action.refresh,
-                enabled: !refreshing,
-                child: Text(l10n.refresh),
-              ),
-              if (!guest) ...[
+    // This fork: New list is the screen's floating button, as New task is
+    // a list's, not a plus in the app bar.
+    final newList = guest
+        ? null
+        : MainAction(
+            icon: Icons.add,
+            label: l10n.projectNew,
+            onPressed: _createProject,
+          );
+    return MainActionClaim(
+      action: newList,
+      child: Scaffold(
+        floatingActionButton: MainActionButton.unlessBesideRail(
+          context,
+          newList,
+        ),
+        appBar: ReadableAppBar(
+          maxWidth: ReadableWidth.list,
+          title: ScreenTitle(l10n.tabProjects),
+          actions: [
+            const SearchButton(),
+            // Refresh is in the menu, where it leaves the title room on a
+            // narrow phone; pulling the list refreshes too.
+            PopupMenuButton<_Action>(
+              tooltip: l10n.moreActions,
+              routeSettings: const RouteSettings(name: _menuRouteName),
+              onOpened: () => _menuNavigator = Navigator.of(context),
+              onCanceled: () => _menuNavigator = null,
+              onSelected: (action) {
+                _menuNavigator = null;
+                switch (action) {
+                  case _Action.refresh:
+                    unawaited(refresh());
+                  case _Action.newSavedFilter:
+                    _createSavedFilter();
+                  case _Action.toggleSavedFilters:
+                    _save(
+                      preferences.copyWith(showSavedFilters: !showSavedFilters),
+                    );
+                  case _Action.toggleArchived:
+                    _save(
+                      preferences.copyWith(
+                        showArchived: !preferences.showArchived,
+                      ),
+                    );
+                }
+              },
+              itemBuilder: (context) => [
                 PopupMenuItem(
-                  value: _Action.newSavedFilter,
-                  child: Text(l10n.savedFilterNew),
+                  value: _Action.refresh,
+                  enabled: !refreshing,
+                  child: Text(l10n.refresh),
                 ),
+                if (!guest) ...[
+                  PopupMenuItem(
+                    value: _Action.newSavedFilter,
+                    child: Text(l10n.savedFilterNew),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: _Action.toggleSavedFilters,
+                    checked: showSavedFilters,
+                    child: Text(l10n.projectsShowSavedFilters),
+                  ),
+                ],
                 CheckedPopupMenuItem(
-                  value: _Action.toggleSavedFilters,
-                  checked: showSavedFilters,
-                  child: Text(l10n.projectsShowSavedFilters),
+                  value: _Action.toggleArchived,
+                  checked: preferences.showArchived,
+                  child: Text(l10n.projectsShowArchived),
                 ),
               ],
-              CheckedPopupMenuItem(
-                value: _Action.toggleArchived,
-                checked: preferences.showArchived,
-                child: Text(l10n.projectsShowArchived),
-              ),
-            ],
+            ),
+            const AccountSwitcherButton(),
+          ],
+          bottom: const SyncProgressBar(),
+        ),
+        body: buildRefreshable(
+          ready ? projects : const AsyncLoading<List<Project>>(),
+          loadingLabel: l10n.projectsLoading,
+          maxWidth: ReadableWidth.list,
+          builder: (projects, notice) => _Sections(
+            projects: projects,
+            preferences: preferences,
+            savedFilters: savedFilters,
+            favoriteTaskCount: favoriteTaskCount,
+            openTaskCounts: openTaskCounts.value ?? const {},
+            notice: notice,
+            selectedId: widget.selectedId,
+            onOpen: _open,
+            onCreate: guest ? null : _createProject,
+            // Hidden filters leave it to the menu.
+            onCreateSavedFilter: guest || !showSavedFilters
+                ? null
+                : _createSavedFilter,
+            onToggle: (projectId) => _toggle(preferences, projectId),
+            onExpand: _expand,
           ),
-          const AccountSwitcherButton(),
-        ],
-        bottom: const SyncProgressBar(),
-      ),
-      body: buildRefreshable(
-        ready ? projects : const AsyncLoading<List<Project>>(),
-        loadingLabel: l10n.projectsLoading,
-        maxWidth: ReadableWidth.list,
-        builder: (projects, notice) => _Sections(
-          projects: projects,
-          preferences: preferences,
-          savedFilters: savedFilters,
-          favoriteTaskCount: favoriteTaskCount,
-          openTaskCounts: openTaskCounts.value ?? const {},
-          notice: notice,
-          selectedId: widget.selectedId,
-          onOpen: _open,
-          onCreate: guest ? null : _createProject,
-          // Hidden filters leave it to the menu.
-          onCreateSavedFilter: guest || !showSavedFilters
-              ? null
-              : _createSavedFilter,
-          onToggle: (projectId) => _toggle(preferences, projectId),
-          onExpand: _expand,
         ),
       ),
     );

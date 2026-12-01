@@ -486,14 +486,13 @@ void main() {
       expect(railButton(), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsOneWidget);
 
-      // The Account tab and the project list offer none; the destinations
-      // stay where they were.
+      // The Account tab offers none; the destinations stay where they
+      // were. This fork's project list offers New list.
       final upcoming = tester.getRect(find.text(en.tabUpcoming).first);
       await openTab(tester, en.tabAccount);
       expect(railButton(), findsNothing);
       expect(tester.getRect(find.text(en.tabUpcoming).first), upcoming);
       await openTab(tester, en.tabProjects);
-      expect(railButton(), findsNothing);
 
       await tester.tap(find.text('Work'));
       await tester.pumpAndSettle();
@@ -502,7 +501,8 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(railButton(), findsNothing);
+      // This fork: back on the project list, the rail offers New list.
+      expect(find.byTooltip(en.projectNew), findsOneWidget);
     });
 
     testWidgets("a phone keeps each screen's extended floating button", (

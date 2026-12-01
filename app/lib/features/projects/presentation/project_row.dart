@@ -61,10 +61,8 @@ class ProjectRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final title = project.displayTitle(l10n);
-    final details = [
-      if (openTaskCount > 0) l10n.smartListOpenTaskCount(openTaskCount),
-      if (childCount > 0) l10n.projectChildCount(childCount),
-    ];
+    // This fork: the open count stands on the right, as in MS To Do.
+    final details = [if (childCount > 0) l10n.projectChildCount(childCount)];
     return SelectedTaskHighlight(
       selected: selected,
       child: ListTile(
@@ -92,6 +90,17 @@ class ProjectRow extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (openTaskCount > 0)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Text(
+                  '$openTaskCount',
+                  semanticsLabel: l10n.smartListOpenTaskCount(openTaskCount),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
             if (project.isArchived)
               Icon(
                 Icons.archive_outlined,

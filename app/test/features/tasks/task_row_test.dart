@@ -221,7 +221,8 @@ void main() {
         matching: find.byType(Icon),
       ),
     );
-    expect(folder().icon, Icons.folder_outlined);
+    // This fork: a list mark.
+    expect(folder().icon, Icons.format_list_bulleted);
     expect(folder().color, const Color(0xFF1973FF));
     expect(
       tester.getCenter(find.byType(ProjectIcon)).dx,
@@ -234,7 +235,7 @@ void main() {
       projectTitle: 'Home',
     );
     final context = tester.element(find.text('Home'));
-    expect(folder().color, Theme.of(context).colorScheme.onSurfaceVariant);
+    expect(folder().color, Theme.of(context).colorScheme.primary);
   });
 
   testWidgets('an overdue due date has its own icon, a done one the calendar', (
