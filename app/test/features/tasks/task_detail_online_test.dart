@@ -273,7 +273,8 @@ void main() {
       await openDetail(tester, 4);
 
       expect(data.details.calls, ['details 4']);
-      expect(inSheet(find.text(en.taskDetailAttachments)), findsOneWidget);
+      // This fork: without attachments only the Add row shows.
+      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
       expect(inSheet(find.text('photo.png')), findsOneWidget);
       expect(inSheet(find.text('1.5 KB')), findsOneWidget);
       expect(inSheet(find.text('notes.pdf')), findsOneWidget);
@@ -416,7 +417,8 @@ void main() {
       expect(inSheet(find.text(en.taskDetailDetailsOffline)), findsOneWidget);
       expect(inSheet(find.text('Ask Anna')), findsOneWidget);
       // Files can still be added; the server's list needs the connection.
-      expect(inSheet(find.text(en.taskDetailAttachments)), findsOneWidget);
+      // This fork: without attachments only the Add row shows.
+      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
       expect(inSheet(find.text('photo.png')), findsNothing);
 
       data.details

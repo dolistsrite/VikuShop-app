@@ -106,7 +106,11 @@ void main() {
       ..commentsByTask[4] = [...comments];
   }
 
-  Future<void> pumpApp(WidgetTester tester, {Size? size}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size? size,
+    bool commentsBehindRow = false,
+  }) async {
     usePhoneSurface(tester, logicalSize: size ?? const Size(400, 2400));
     await auth.seedAccount(
       fullServer270(),
@@ -121,6 +125,7 @@ void main() {
         userRepositoryProvider.overrideWithValue(users),
         bridges.override,
       ],
+      commentsBehindRow: commentsBehindRow,
     );
   }
 
@@ -1380,5 +1385,22 @@ void main() {
       );
       await tester.pumpAndSettle();
     });
+  });
+
+  testWidgets('in this fork the comments wait behind a row with their '
+      'count, without their field, until it is tapped', (tester) async {
+    await pumpApp(tester, commentsBehindRow: true);
+    await showDetail(tester);
+
+    final row = inSheet(find.byKey(const ValueKey('open-comments'))).first;
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(CommentComposer), findsNothing);
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(inSheet(find.byKey(const ValueKey('open-comments'))), findsNothing);
+    expect(find.byType(CommentComposer), findsOneWidget);
   });
 }

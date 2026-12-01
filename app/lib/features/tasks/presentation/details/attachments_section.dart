@@ -451,7 +451,10 @@ class _TaskAttachmentsSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DetailSectionHeader(title: l10n.taskDetailAttachments),
+          // This fork: the heading only over attachments; without any the
+          // card with Add attachment stands alone.
+          if (rows.isNotEmpty)
+            DetailSectionHeader(title: l10n.taskDetailAttachments),
           SectionCard(
             children: [
               ...rows,

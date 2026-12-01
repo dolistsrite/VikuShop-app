@@ -31,6 +31,7 @@ import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
 import 'package:vikunja_mobile/features/common/presentation/motion.dart';
+import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/share_web_link.dart';
 import 'package:vikunja_mobile/features/description_editor/application/description_target.dart';
 import 'package:vikunja_mobile/features/projects/application/board_moves.dart';
@@ -78,6 +79,10 @@ import 'package:vikunja_mobile/features/tasks/presentation/rich_text/rich_link_a
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 
 final _log = Logger('TaskDetail');
+
+/// Whether a task's comments wait behind a row with their count (this
+/// fork's detail) instead of showing at once with their field below.
+final commentsBehindRowProvider = Provider<bool>((_) => true);
 
 /// Shows what this device knows about [task] and, online, what only the
 /// server has (attachments, reactions, comments, whether the user follows
@@ -310,6 +315,12 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
   Timer? _highlightEnd;
   Timer? _draftWrite;
   CommentComposerDraft? _keptDraft;
+
+  /// This fork: the comments and their field show once asked for, behind
+  /// a row with their count ([commentsBehindRowProvider]); a comment to
+  /// show opens them at once.
+  late bool _commentsOpen =
+      widget.commentId != null || !ref.read(commentsBehindRowProvider);
   bool _draftAsked = false;
   bool _restoringDraft = false;
   ScaffoldMessengerState? _screenMessenger;
@@ -1579,7 +1590,25 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         : () => unawaited(_addRelation(changer, task)),
                   ),
                   if (details != null &&
-                      (commentsOffered || details.commentCount > 0))
+                      (commentsOffered || details.commentCount > 0) &&
+                      !_commentsOpen &&
+                      !composerWaiting)
+                    SectionCard(
+                      children: [
+                        ListTile(
+                          key: const ValueKey('open-comments'),
+                          leading: const Icon(Icons.chat_bubble_outline),
+                          title: Text(
+                            l10n.taskDetailComments(details.commentCount),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => setState(() => _commentsOpen = true),
+                        ),
+                      ],
+                    ),
+                  if (details != null &&
+                      (commentsOffered || details.commentCount > 0) &&
+                      (_commentsOpen || composerWaiting))
                     ...commentsSection(
                       count: details.commentCount,
                       state: _comments.value,
@@ -1614,7 +1643,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                 builder: (context, constraints) => Column(
                   children: [
                     Expanded(child: list),
-                    if (canComment || composerWaiting)
+                    if ((canComment && _commentsOpen) || composerWaiting)
                       CommentComposer(
                         controller: _composer,
                         projectId: task.projectId,

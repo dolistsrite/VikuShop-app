@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
 import 'auth_fakes.dart';
 import 'fakes.dart';
@@ -86,6 +87,7 @@ Future<void> pumpVikunjaApp(
   SyncFakes? sync,
   NotificationFakes? notifications,
   List<Override> overrides = const [],
+  bool commentsBehindRow = false,
   bool settle = true,
 }) async {
   await tester.pumpWidget(
@@ -98,6 +100,9 @@ Future<void> pumpVikunjaApp(
           sync: sync,
           notifications: notifications,
         ),
+        // This fork's comments wait behind a row; the upstream tests are
+        // about the comments themselves.
+        commentsBehindRowProvider.overrideWithValue(commentsBehindRow),
         ...overrides,
       ],
       child: const VikunjaApp(),

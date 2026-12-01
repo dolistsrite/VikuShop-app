@@ -44,7 +44,10 @@ class RelatedTasksSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DetailSectionHeader(title: l10n.taskDetailRelatedTasks),
+          // This fork: the heading only over relations; without any the
+          // card with Add relation stands alone.
+          if (groups.isNotEmpty)
+            DetailSectionHeader(title: l10n.taskDetailRelatedTasks),
           for (final (kind, others) in groups) ...[
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
