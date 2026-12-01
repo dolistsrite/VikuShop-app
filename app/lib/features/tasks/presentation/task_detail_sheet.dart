@@ -1279,6 +1279,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
               final moves = moveChoice != null;
               final links = linkBases != null && task.id > 0;
               final header = TaskDetailHeader(
+                closeAsBack: pane == null,
                 task: task,
                 project: project,
                 projects: projects,
@@ -1648,7 +1649,23 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   if (commentsNote != null)
                     _Inset(child: CommentsNote(text: commentsNote)),
                   const SizedBox(height: 16),
-                  _Inset(child: TaskMetadataLine(task: task)),
+                  // This fork: who made it and when, with the bin beside
+                  // it, as at the foot of MS To Do's page.
+                  _Inset(
+                    child: Row(
+                      children: [
+                        Expanded(child: TaskMetadataLine(task: task)),
+                        if (changer != null && !locked)
+                          IconButton(
+                            key: const ValueKey('detail-footer-delete'),
+                            onPressed: () =>
+                                unawaited(_actions.delete(changer, task)),
+                            tooltip: l10n.taskDelete,
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               );
               // The composer takes no more than the height above the

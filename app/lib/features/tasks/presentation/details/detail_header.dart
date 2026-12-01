@@ -26,8 +26,13 @@ class TaskDetailHeader extends StatelessWidget {
     required this.onClose,
     this.onBack,
     this.backTitle,
+    this.closeAsBack = true,
     super.key,
   });
+
+  /// This fork: on a page of its own, Close is a back arrow at the start;
+  /// in the pane it stays a close button at the end.
+  final bool closeAsBack;
 
   final Task task;
   final Project? project;
@@ -47,7 +52,10 @@ class TaskDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final back = onBack;
+    // This fork: the page's way out is a back arrow at its start, as in MS
+    // To Do, where the pane's back to another task is not there instead.
+    final closes = onBack == null && closeAsBack;
+    final back = onBack ?? (closeAsBack ? onClose : null);
     final project = this.project;
     return Padding(
       padding: EdgeInsetsDirectional.only(start: back == null ? 16 : 4, end: 4),
@@ -58,7 +66,9 @@ class TaskDetailHeader extends StatelessWidget {
             ? null
             : IconButton(
                 onPressed: back,
-                tooltip: l10n.taskDetailPaneBack(backTitle ?? ''),
+                tooltip: closes
+                    ? l10n.taskDetailClose
+                    : l10n.taskDetailPaneBack(backTitle ?? ''),
                 // The tooltip names the task; the icon's own "Back" would
                 // be read before it.
                 icon: const ExcludeSemantics(child: BackButtonIcon()),
@@ -93,11 +103,12 @@ class TaskDetailHeader extends StatelessWidget {
               ),
             ],
             ?menu,
-            IconButton(
-              onPressed: onClose,
-              tooltip: l10n.taskDetailClose,
-              icon: const Icon(Icons.close),
-            ),
+            if (!closeAsBack)
+              IconButton(
+                onPressed: onClose,
+                tooltip: l10n.taskDetailClose,
+                icon: const Icon(Icons.close),
+              ),
           ],
         ),
       ),
