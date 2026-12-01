@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_header_layout.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/project_breadcrumb.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
@@ -27,8 +28,13 @@ class TaskDetailHeader extends StatelessWidget {
     this.onBack,
     this.backTitle,
     this.closeAsBack = true,
+    this.simplePage = false,
     super.key,
   });
+
+  /// This fork's page header ([closeAsBack] without the pane's back): the
+  /// back arrow and the list's name only.
+  final bool simplePage;
 
   /// This fork: on a page of its own, Close is a back arrow at the start;
   /// in the pane it stays a close button at the end.
@@ -51,6 +57,56 @@ class TaskDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (simplePage && closeAsBack && onBack == null) {
+      return _pageHeader(context);
+    }
+    return _paneHeader(context);
+  }
+
+  /// This fork, on a page of its own, as in MS To Do: a back arrow and the
+  /// list's name, which opens the list; nothing more. The star and Edit
+  /// stand beside the title, following is a row of the page, Delete at its
+  /// foot.
+  Widget _pageHeader(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final project = this.project;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: onClose,
+            tooltip: l10n.taskDetailClose,
+            icon: const ExcludeSemantics(child: BackButtonIcon()),
+          ),
+          Expanded(
+            child: project == null
+                ? const SizedBox.shrink()
+                : InkWell(
+                    key: const ValueKey('detail-list-name'),
+                    onTap: () => onOpenProject(project),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        project.displayTitle(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paneHeader(BuildContext context) {
     final l10n = context.l10n;
     // This fork: the page's way out is a back arrow at its start, as in MS
     // To Do, where the pane's back to another task is not there instead.

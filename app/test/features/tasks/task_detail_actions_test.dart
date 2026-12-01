@@ -7,6 +7,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/pop_pages_over_shell.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
@@ -36,9 +37,16 @@ void main() {
     WidgetTester tester,
     String title, {
     ServerConnection? connection,
+    bool simpleDetailPage = false,
   }) async {
     usePhoneSurface(tester, logicalSize: const Size(360, 1800));
-    await pumpSignedInApp(tester, sync: data, now: now, connection: connection);
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      connection: connection,
+      simpleDetailPage: simpleDetailPage,
+    );
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();
   }
@@ -886,5 +894,20 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets("this fork's simple page: the list's name at the top, the "
+      'star and Edit beside the title, following as a row, no menu', (
+    tester,
+  ) async {
+    await openDetail(tester, 'Bare task', simpleDetailPage: true);
+
+    expect(inSheet(find.byKey(const ValueKey('detail-list-name'))), findsOne);
+    expect(inSheet(find.byTooltip(en.moreActions)), findsNothing);
+    expect(inSheet(find.byTooltip(en.taskEdit)), findsOneWidget);
+    expect(inSheet(find.byType(FavouriteButton)), findsOneWidget);
+    final follow = inSheet(find.byKey(const ValueKey('detail-follow-row')));
+    await tester.ensureVisible(follow);
+    expect(follow, findsOneWidget);
   });
 }
