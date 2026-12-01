@@ -349,27 +349,20 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                     _rows(model.rows, key: _openRowsKey),
                   if (doneRows.isNotEmpty) ...[
                     SliverToBoxAdapter(
-                      child: ListSectionHeader(
-                        title: l10n.projectTasksDoneSection,
-                        count: doneCount,
-                        countLabel: l10n.sectionTaskCount(doneCount),
-                        action: onDoneCollapsedChanged == null
-                            ? null
-                            : IconButton(
-                                key: const ValueKey('done-section-toggle'),
-                                tooltip: doneCollapsed
-                                    ? l10n.projectTasksDoneSectionShow
-                                    : l10n.projectTasksDoneSectionHide,
-                                icon: Icon(
-                                  doneCollapsed
-                                      ? Icons.expand_more
-                                      : Icons.expand_less,
-                                ),
-                                onPressed: () => onDoneCollapsedChanged(
-                                  collapsed: !doneCollapsed,
-                                ),
-                              ),
-                      ),
+                      child: switch (onDoneCollapsedChanged) {
+                        // This fork: a pill below the open tasks that
+                        // folds the done ones, as in MS To Do.
+                        final onChanged? => DonePill(
+                          count: doneCount,
+                          collapsed: doneCollapsed,
+                          onPressed: () => onChanged(collapsed: !doneCollapsed),
+                        ),
+                        null => ListSectionHeader(
+                          title: l10n.projectTasksDoneSection,
+                          count: doneCount,
+                          countLabel: l10n.sectionTaskCount(doneCount),
+                        ),
+                      },
                     ),
                     if (!doneCollapsed) _rows(doneRows),
                   ],
@@ -617,5 +610,85 @@ class ViewEmptyState extends StatelessWidget {
         body: l10n.projectTasksEmptyAllBody,
       ),
     };
+  }
+}
+
+/// "› Done 70" in a rounded pill below the open tasks: folds the done
+/// ones away and shows them again.
+class DonePill extends StatelessWidget {
+  const new({
+    required this.count,
+    required this.collapsed,
+    required this.onPressed,
+    super.key,
+  });
+
+  final int count;
+  final bool collapsed;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 6),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          header: true,
+          headingLevel: 2,
+          expanded: !collapsed,
+          child: Tooltip(
+            message: collapsed
+                ? l10n.projectTasksDoneSectionShow
+                : l10n.projectTasksDoneSectionHide,
+            child: Material(
+              color: colors.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(8),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const ValueKey('done-section-toggle'),
+                onTap: onPressed,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: kMinInteractiveDimension,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 14, 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          collapsed ? Icons.chevron_right : Icons.expand_more,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l10n.projectTasksDoneSection,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '$count',
+                          semanticsLabel: l10n.sectionTaskCount(count),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
