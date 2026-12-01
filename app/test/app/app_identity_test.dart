@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 // beside the official app under its own application id and bundle ids.
 const _appId = 'io.vikunja.app';
 const _appGroup = 'group.$_appId';
-const _storeId = 'org.dolistsrite.vikunja';
-const _appName = 'Vikunja DL';
+const _storeId = 'org.dolistsrite.vikushopapp';
+const _appName = 'VikuShop';
 
 void main() {
   group('Android', () {

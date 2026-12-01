@@ -1,7 +1,7 @@
-# Vikunja DL: eigenes Logo (Fork)
+# VikuShop: eigenes Logo (Fork)
 
 Ein Fork, der eigene Builds verteilt, braucht eigenen Namen und eigenes Logo
-(`branding/README.md`, „Name and logo“). Vikunja DL nutzt ein orangenes
+(`branding/README.md`, „Name and logo“). VikuShop nutzt ein orangenes
 Katzengesicht im Emoji-Stil auf Vikunja-Blau `#196AFF`.
 
 - `cat.svg`: einzige Quelle (eigene Zeichnung). Gruppen `#cat` (farbig),

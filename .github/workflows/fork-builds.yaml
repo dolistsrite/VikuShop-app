@@ -53,8 +53,8 @@ jobs:
       - run: tool/ci/fork_build.sh apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vikunja-dl-apk
-          path: build/fork/vikunja-dl-release.apk
+          name: vikushop-apk
+          path: build/fork/vikushop-release.apk
           if-no-files-found: error
 
   # The image of the CI job `ios`, with the Xcode of upstream's releases.
@@ -81,6 +81,6 @@ jobs:
       - run: tool/ci/fork_build.sh ipa
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vikunja-dl-ipa-unsigned
-          path: build/fork/vikunja-dl-unsigned.ipa
+          name: vikushop-ipa-unsigned
+          path: build/fork/vikushop-unsigned.ipa
           if-no-files-found: error
