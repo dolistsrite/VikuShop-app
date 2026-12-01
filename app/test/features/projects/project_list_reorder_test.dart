@@ -287,7 +287,11 @@ void main() {
       await gesture.moveTo(aboveDelta);
       await tester.pump();
       expect(find.byType(DropLine), findsOne);
-      expect(tester.getRect(find.byType(DropLine)).top, deltaTop);
+      // This fork's cards keep 2 between them, where the line goes.
+      expect(
+        tester.getRect(find.byType(DropLine)).top,
+        moreOrLessEquals(deltaTop, epsilon: 2),
+      );
 
       await gesture.moveTo(whereItWas);
       await tester.pump();

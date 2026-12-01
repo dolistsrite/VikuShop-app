@@ -10,6 +10,8 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/main_action.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
+import 'package:vikunja_mobile/app/theme/hex_color.dart';
+import 'package:vikunja_mobile/app/theme/legible_color.dart';
 import 'package:vikunja_mobile/core/auth/failed_without_token.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart';
@@ -503,9 +505,8 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                   automaticallyImplyLeading: !ProjectTreeColumnScope.shownOf(
                     context,
                   ),
-                  title: ScreenTitle(
-                    project?.displayTitle(l10n) ?? l10n.projectUnknownTitle,
-                  ),
+                  // This fork: the title stands large below the app bar,
+                  // in ProjectAppBarBottom.
                   actions: [
                     if (project != null &&
                         _followable &&
@@ -583,6 +584,14 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                     progress: progress,
                     textScaler: MediaQuery.textScalerOf(context),
                     tabs: tabs,
+                    title:
+                        project?.displayTitle(l10n) ?? l10n.projectUnknownTitle,
+                    titleColor: switch (parseHexColor(
+                      project?.hexColor ?? '',
+                    )) {
+                      final color? => legibleIn(context, color),
+                      null => Theme.of(context).colorScheme.primary,
+                    },
                   ),
                 ),
           bottomNavigationBar: selecting
