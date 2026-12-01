@@ -898,4 +898,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(en.taskDeleted), findsNothing);
   });
+
+  testWidgets("this fork's page ends with who made the task and a bin, and "
+      'leaves by a back arrow at its start', (tester) async {
+    await openDetail(tester, 'Bare task');
+
+    final bin = inSheet(find.byKey(const ValueKey('detail-footer-delete')));
+    await tester.ensureVisible(bin);
+    await tester.pumpAndSettle();
+    expect(bin, findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byTooltip(en.taskDetailClose),
+        matching: find.byType(BackButtonIcon),
+      ),
+      findsOneWidget,
+    );
+  });
 }
