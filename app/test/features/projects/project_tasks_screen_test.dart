@@ -201,29 +201,22 @@ void main() {
     expect(data.tasks.projectListRefreshes, isEmpty);
   });
 
-  testWidgets("under the title the project's own tasks show its progress", (
-    tester,
-  ) async {
+  testWidgets("under the title the project's own tasks say how many are "
+      'open', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpProject(tester);
 
     // Tasks 1 to 9 without 4, which is in another project; 3 of them done.
-    expect(find.text(en.projectProgressDone(3, 8)), findsOneWidget);
+    // This fork says how many are open, without a bar.
+    expect(find.text(en.projectOpenCount(5)), findsOneWidget);
     expect(
-      tester
-          .widget<LinearProgressIndicator>(
-            find.descendant(
-              of: find.byType(AppBar),
-              matching: find.byType(LinearProgressIndicator),
-            ),
-          )
-          .value,
-      3 / 8,
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsNothing,
     );
-    expect(
-      find.bySemanticsLabel(en.projectProgressSemantics(3, 8)),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(en.projectOpenCount(5)), findsOneWidget);
     expect(
       find.widgetWithText(FloatingActionButton, en.newTask),
       findsOneWidget,
@@ -234,7 +227,7 @@ void main() {
         if (task.id == 8) task.copyWith(done: true) else task,
     ];
     await tester.pumpAndSettle();
-    expect(find.text(en.projectProgressDone(4, 8)), findsOneWidget);
+    expect(find.text(en.projectOpenCount(4)), findsOneWidget);
     semantics.dispose();
   });
 

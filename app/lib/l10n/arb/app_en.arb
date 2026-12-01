@@ -6000,6 +6000,15 @@
   "@taskDetailStatusOpen": {
     "description": "The status of a task that is not done, under its title in the detail sheet."
   },
+  "projectOpenCount": "{count, plural, =0{Nothing open} one{{count} open} other{{count} open}}",
+  "@projectOpenCount": {
+    "description": "Line under a project's title: how many of its own tasks are open.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "projectShowDoneChip": "Show done",
   "@projectShowDoneChip": {
     "description": "Filter chip under a project's view tabs that adds the done tasks to a list view."

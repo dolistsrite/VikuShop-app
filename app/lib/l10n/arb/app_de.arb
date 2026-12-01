@@ -10398,5 +10398,6 @@
         "example": "Pick date…"
       }
     }
-  }
+  },
+  "projectOpenCount": "{count, plural, =0{Nichts offen} one{{count} offen} other{{count} offen}}"
 }
