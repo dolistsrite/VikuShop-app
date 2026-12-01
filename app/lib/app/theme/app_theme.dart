@@ -125,6 +125,8 @@ abstract final class AppTheme {
       ),
       // The adaptive switches are CupertinoSwitches on Apple platforms,
       // which have no thumb icon.
+      // This fork: round checks everywhere, as in MS To Do.
+      checkboxTheme: const CheckboxThemeData(shape: CircleBorder()),
       switchTheme: SwitchThemeData(
         thumbIcon: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
