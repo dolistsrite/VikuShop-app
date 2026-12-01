@@ -426,7 +426,7 @@ void main() {
 
       expect(
         find.text(
-          'This deletes no tasks and 2 subprojects, for everyone.\n\n'
+          'This deletes no tasks and 2 sublists, for everyone.\n\n'
           '${en.projectDeleteCannotBeUndone}',
         ),
         findsOneWidget,

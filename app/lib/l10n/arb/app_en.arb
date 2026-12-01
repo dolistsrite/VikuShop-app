@@ -560,7 +560,7 @@
   },
   "reauthAction": "Sign in again",
   "tabOverview": "Overview",
-  "tabProjects": "Projects",
+  "tabProjects": "Lists",
   "tabAccount": "Account",
   "accountsHeading": "Accounts",
   "accountSwitcherButton": "Accounts, signed in as {name} on {host}",
@@ -674,9 +674,9 @@
   "sectionNextSevenDays": "Next 7 days",
   "sectionLater": "Later",
   "sectionNoDueDate": "No due date",
-  "projectsLoading": "Loading your projects…",
-  "projectsEmptyTitle": "No projects yet",
-  "projectsEmptyBody": "Create your first project to start adding tasks.",
+  "projectsLoading": "Loading your lists…",
+  "projectsEmptyTitle": "No lists yet",
+  "projectsEmptyBody": "Create your first list to start adding tasks.",
   "@projectsEmptyBody": {
     "description": "Body of the Projects tab's empty state when the account has no projects."
   },
@@ -685,12 +685,12 @@
   "@projectsFavouriteTasks": {
     "description": "The row of the Favorites list in the Favorites section of the Projects tab; the list's own title is projectFavouritesTitle."
   },
-  "projectsAllHeading": "All projects",
-  "projectsNoneOpenTitle": "No project open",
+  "projectsAllHeading": "All lists",
+  "projectsNoneOpenTitle": "No list open",
   "@projectsNoneOpenTitle": {
     "description": "Title beside the Projects tab's list on wide windows while no project, saved filter or Favorites list is open."
   },
-  "projectsNoneOpenBody": "Open a project from the list to see its tasks here.",
+  "projectsNoneOpenBody": "Open a list from the list to see its tasks here.",
   "@projectsNoneOpenBody": {
     "description": "Body below projectsNoneOpenTitle."
   },
@@ -698,12 +698,12 @@
   "@projectsShowSavedFilters": {
     "description": "Checked item in the Projects tab's menu: whether the Saved filters section and favorite saved filters show."
   },
-  "projectsShowArchived": "Show archived projects",
+  "projectsShowArchived": "Show archived lists",
   "projectArchived": "Archived",
   "@projectArchived": {
     "description": "Semantic label of the icon on an archived project in the project tree."
   },
-  "projectArchivedNote": "This project is read-only because it is archived: no new tasks, no changes.",
+  "projectArchivedNote": "This list is read-only because it is archived: no new tasks, no changes.",
   "savedFiltersHeading": "Saved filters",
   "savedFilterUnknownTitle": "Saved filter",
   "@savedFilterUnknownTitle": {
@@ -794,7 +794,7 @@
   "@appearanceSystemColorsSubtitle": {
     "description": "Under the switch for Android's dynamic colors; the switch applies to the whole device."
   },
-  "projectChildCount": "{count, plural, one{{count} subproject} other{{count} subprojects}}",
+  "projectChildCount": "{count, plural, one{{count} sublist} other{{count} sublists}}",
   "@projectChildCount": {
     "description": "On a project in the project tree: how many subprojects it has; count is the number, for example 3.",
     "placeholders": {
@@ -804,7 +804,7 @@
       }
     }
   },
-  "projectExpand": "Show subprojects of {title}",
+  "projectExpand": "Show sublists of {title}",
   "@projectExpand": {
     "description": "Semantic label of the expand control in the project tree.",
     "placeholders": {
@@ -814,7 +814,7 @@
       }
     }
   },
-  "projectCollapse": "Hide subprojects of {title}",
+  "projectCollapse": "Hide sublists of {title}",
   "@projectCollapse": {
     "description": "Tooltip of the collapse control of an expanded project in the project tree; title is the project's title, for example Work.",
     "placeholders": {
@@ -878,8 +878,8 @@
   "@projectMovedToTopLevel": {
     "description": "Announced to screen readers once a subproject was dragged to the top level of the project tree."
   },
-  "projectMoveNeedsConnection": "Moving a project needs a connection to the server.",
-  "projectMoveWait": "A project is still being moved",
+  "projectMoveNeedsConnection": "Moving a list needs a connection to the server.",
+  "projectMoveWait": "A list is still being moved",
   "@projectMoveWait": {
     "description": "Announced to screen readers when a project is to be moved while the server has not yet confirmed the previous move; nothing moves."
   },
@@ -887,18 +887,18 @@
   "@projectMoveUnconfirmed": {
     "description": "The server did not answer in time and may have moved the project anyway."
   },
-  "projectMoveAdminOnly": "Only project admins can move a project under another one.",
-  "projectMoveForbidden": "You don't have permission to move this project.",
-  "projectMoveArchived": "Archived projects can't be moved, and nothing can be moved into them.",
-  "projectMoveNotPossible": "The project can't be moved there.",
+  "projectMoveAdminOnly": "Only list admins can move a list under another one.",
+  "projectMoveForbidden": "You don't have permission to move this list.",
+  "projectMoveArchived": "Archived lists can't be moved, and nothing can be moved into them.",
+  "projectMoveNotPossible": "The list can't be moved there.",
   "@projectMoveNotPossible": {
     "description": "The server refused the new parent: the project itself, one of its subprojects or a saved filter."
   },
-  "projectMoveNoRoomAtTop": "There's no room left above the first project here. Moving that project down makes room.",
+  "projectMoveNoRoomAtTop": "There's no room left above the first list here. Moving that list down makes room.",
   "@projectMoveNoRoomAtTop": {
     "description": "After many moves to the top of a level of the project tree, no position is left above its first project; the move is refused until the user moves that first project down."
   },
-  "projectMoveGone": "The project or its new parent no longer exists.",
+  "projectMoveGone": "The list or its new parent no longer exists.",
   "projectMoveRefused": "The server refused the move: {message}",
   "@projectMoveRefused": {
     "description": "The server's own reason, untranslated, when the app has no words for it.",
@@ -909,8 +909,8 @@
       }
     }
   },
-  "projectMoveFailed": "The project couldn't be moved.",
-  "projectUnknownTitle": "Project",
+  "projectMoveFailed": "The list couldn't be moved.",
+  "projectUnknownTitle": "List",
   "@projectUnknownTitle": {
     "description": "App bar title while the project of a task list is not in the local project list."
   },
@@ -920,12 +920,12 @@
   },
   "projectTasksLoading": "Loading tasks…",
   "projectTasksEmptyTitle": "No open tasks",
-  "projectTasksEmptyBody": "Everything in this project is done. Turn on “Show done” to see the done tasks.",
+  "projectTasksEmptyBody": "Everything in this list is done. Turn on “Show done” to see the done tasks.",
   "@projectTasksEmptyBody": {
     "description": "Body of a project's empty state when all its tasks are done and done tasks are hidden. Show done is the name of the chip that shows them."
   },
   "projectTasksEmptyAllTitle": "No tasks",
-  "projectTasksEmptyAllBody": "This project has no tasks yet.",
+  "projectTasksEmptyAllBody": "This list has no tasks yet.",
   "moreActions": "More",
   "@moreActions": {
     "description": "Tooltip of the overflow menu button."
@@ -1377,10 +1377,10 @@
   },
   "firstSyncCancel": "Cancel and sign out",
   "syncPhaseAccount": "Checking your account…",
-  "syncPhaseProjects": "Loading projects…",
+  "syncPhaseProjects": "Loading lists…",
   "syncPhaseLabels": "Loading labels…",
   "syncPhaseTasks": "Loading tasks…",
-  "syncPhaseArchivedTasks": "Loading archived projects…",
+  "syncPhaseArchivedTasks": "Loading archived lists…",
   "syncPhaseDelta": "Loading changes…",
   "syncPhaseReconcile": "Checking for deleted tasks…",
   "syncPhaseFinishing": "Finishing up…",
@@ -1775,9 +1775,9 @@
   "accountSyncProblems": "Sync problems",
   "syncProblemUpdateFailed": "The change could not be saved.",
   "syncProblemDeleteFailed": "The task could not be deleted.",
-  "syncProblemForbidden": "You no longer have access to its project.",
-  "syncProblemProjectMissing": "Its project no longer exists on the server.",
-  "syncProblemProjectInTrash": "Its project is in the trash on the server.",
+  "syncProblemForbidden": "You no longer have access to its list.",
+  "syncProblemProjectMissing": "Its list no longer exists on the server.",
+  "syncProblemProjectInTrash": "Its list is in the trash on the server.",
   "@syncProblemProjectInTrash": {
     "description": "Entry in the Sync problems section of the Account tab: the task's project is in the server's trash."
   },
@@ -1788,7 +1788,7 @@
   },
   "syncProblemLabelMissing": "One of its labels no longer exists on the server.",
   "syncProblemUserMissing": "One of its assignees no longer exists on the server.",
-  "syncProblemProjectArchived": "Its project is archived.",
+  "syncProblemProjectArchived": "Its list is archived.",
   "syncProblemRelatedTaskMissing": "A task it is related to no longer exists on the server.",
   "syncProblemRelationCycle": "The relation would make the tasks depend on each other in a loop.",
   "syncProblemRelationToItself": "A task cannot be related to itself.",
@@ -1802,7 +1802,7 @@
   },
   "syncProblemRejected": "The server rejected the change.",
   "syncProblemUnexpected": "The server answered in an unexpected way.",
-  "syncProblemCreateUnconfirmed": "The task may already be on the server. Your draft and its changes are still on this device. Check the project before discarding this draft or creating the task again.",
+  "syncProblemCreateUnconfirmed": "The task may already be on the server. Your draft and its changes are still on this device. Check the list before discarding this draft or creating the task again.",
   "syncProblemUploadUnconfirmed": "The server may already have “{name}”. You can save the local copy to your device. Retry checks the attachment again without uploading another copy.",
   "@syncProblemUploadUnconfirmed": {
     "placeholders": {
@@ -1860,9 +1860,9 @@
   "taskEditGoneBody": "This task is no longer on this device.",
   "taskEditTitleLabel": "Title",
   "taskEditTitleRequired": "Enter a title.",
-  "taskEditProject": "Project",
-  "taskEditProjectPickerTitle": "Choose a project",
-  "taskEditProjectSemantics": "Project: {project}",
+  "taskEditProject": "List",
+  "taskEditProjectPickerTitle": "Choose a list",
+  "taskEditProjectSemantics": "List: {project}",
   "@taskEditProjectSemantics": {
     "description": "Screen reader: the project field of the new-task sheet and of the task edit page, and the project chip of the Quick Add preview and the share sheet; project is the project's title, for example Inbox.",
     "placeholders": {
@@ -2011,7 +2011,7 @@
     "description": "Text of the question newTaskDiscardTitle: the title and the description typed in the new-task sheet, not added yet."
   },
   "newTaskPickDate": "Pick date…",
-  "newTaskNoProject": "No project",
+  "newTaskNoProject": "No list",
   "newTaskCreated": "Added “{title}”",
   "@newTaskCreated": {
     "description": "Snackbar after adding a task, or the note under the new-task sheet's title field while the sheet stays open for the next task (newTaskKeepOpen); title is the task's title, for example Buy milk.",
@@ -2062,11 +2062,11 @@
       }
     }
   },
-  "newTaskNoProjectError": "There's no project to add tasks to yet. Create one on the Projects tab first.",
+  "newTaskNoProjectError": "There's no list to add tasks to yet. Create one on the Lists tab first.",
   "@newTaskNoProjectError": {
     "description": "Error on the new-task sheet, and the text of a home-screen widget, when the account has no project tasks can be added to."
   },
-  "newTaskNoProjectGuest": "You can't add tasks through this shared link: it is read-only, or the project is archived.",
+  "newTaskNoProjectGuest": "You can't add tasks through this shared link: it is read-only, or the list is archived.",
   "@newTaskNoProjectGuest": {
     "description": "Error on the new-task sheet, and the text of the New task home-screen widget, for a link-share guest whose shared project takes no new tasks: the link is read-only, or the project is archived. A guest cannot create projects, so unlike newTaskNoProjectError it does not point to the Projects tab. Read-only is hyphenated after “is”; “Read only” is the permission's name."
   },
@@ -2163,7 +2163,7 @@
       }
     }
   },
-  "quickAddProjectAmbiguous": "Several projects are called “{project}”. Remove it and choose the project below.",
+  "quickAddProjectAmbiguous": "Several lists are called “{project}”. Remove it and choose the list below.",
   "@quickAddProjectAmbiguous": {
     "description": "Warning chip for a +project whose title several projects share and that nothing else tells apart; the first is used.",
     "placeholders": {
@@ -2173,7 +2173,7 @@
       }
     }
   },
-  "quickAddProjectNotFound": "Project “{project}” not found",
+  "quickAddProjectNotFound": "List “{project}” not found",
   "@quickAddProjectNotFound": {
     "description": "Warning chip for a +project that matches no project; the text stays in the title.",
     "placeholders": {
@@ -2183,7 +2183,7 @@
       }
     }
   },
-  "quickAddProjectReadOnly": "Project “{project}” is read-only",
+  "quickAddProjectReadOnly": "List “{project}” is read-only",
   "@quickAddProjectReadOnly": {
     "description": "Warning chip for a +project that names only projects the user may read but not add tasks to; the text stays in the title. Read-only is hyphenated after “is”, as in “This project is read-only”; “Read only” is the permission's name.",
     "placeholders": {
@@ -2278,8 +2278,8 @@
       }
     }
   },
-  "quickAddHelpProjectTitle": "Project",
-  "quickAddHelpProjectBody": "{prefix} and a project's title or identifier. Without one, the task goes to the project shown below the field.",
+  "quickAddHelpProjectTitle": "List",
+  "quickAddHelpProjectBody": "{prefix} and a list's title or identifier. Without one, the task goes to the list shown below the field.",
   "@quickAddHelpProjectBody": {
     "description": "Text of the Project section of the Quick Add help sheet, starting with the project prefix; prefix is that prefix, for example +, kept as it is.",
     "placeholders": {
@@ -2497,7 +2497,7 @@
     "description": "Screen reader label of the dot on an unread notification."
   },
   "inboxTaskNotLocal": "This task is not on this device",
-  "inboxProjectNotLocal": "This project is not on this device",
+  "inboxProjectNotLocal": "This list is not on this device",
   "inboxSomeone": "Someone",
   "@inboxSomeone": {
     "description": "Stands in for the person who did something when the server did not say who."
@@ -2866,7 +2866,7 @@
       }
     }
   },
-  "activityNotificationProjectCreated": "{name} created the project {project}",
+  "activityNotificationProjectCreated": "{name} created the list {project}",
   "@activityNotificationProjectCreated": {
     "description": "Body of an OS notification; the title is the project's title.",
     "placeholders": {
@@ -3127,8 +3127,8 @@
   "@unfollowTask": {
     "description": "Tooltip of the task sheet's follow bell while the user follows the task; screen readers hear the bell as the switch followTask instead."
   },
-  "followProject": "Follow project",
-  "unfollowProject": "Unfollow project",
+  "followProject": "Follow list",
+  "unfollowProject": "Unfollow list",
   "followNeedsConnection": "Following needs a connection to the server.",
   "@followNeedsConnection": {
     "description": "Error when following or unfollowing a task or project failed because there is no connection to the server. Following gets the user notified about its activity and, on Vikunja 2.8.0 and later, about its reminders, on this device too."
@@ -3143,7 +3143,7 @@
   "@followChecking": {
     "description": "Label of the follow bell and of the project menu item while the follow state is being read from the server."
   },
-  "followingViaProject": "Following the project {project}",
+  "followingViaProject": "Following the list {project}",
   "@followingViaProject": {
     "description": "Under the task title when the user follows the task through its project.",
     "placeholders": {
@@ -3153,12 +3153,12 @@
       }
     }
   },
-  "followingViaSomeProject": "Following through a project",
+  "followingViaSomeProject": "Following through a list",
   "@followingViaSomeProject": {
     "description": "Under the task title when the user follows the task through a project whose title the app does not know. On a server older than Vikunja 2.6.0 also the tooltip of the follow bell, and the label of a project's follow item, for a follow through the project or a parent project, which only unfollowing that project stops there."
   },
   "followInheritedTaskTitle": "Stop following this task?",
-  "followInheritedTaskBody": "You follow the project “{project}”, which includes this task. You will stop getting notifications about this task only and keep following the project.",
+  "followInheritedTaskBody": "You follow the list “{project}”, which includes this task. You will stop getting notifications about this task only and keep following the list.",
   "@followInheritedTaskBody": {
     "description": "Body of the confirmation for unfollowing a task the user follows through its project; project is the project's title, for example Work.",
     "placeholders": {
@@ -3168,8 +3168,8 @@
       }
     }
   },
-  "followInheritedProjectTitle": "Stop following this project?",
-  "followInheritedProjectBody": "You follow the parent project “{project}”. You will stop getting notifications about this project only and keep following “{project}”.",
+  "followInheritedProjectTitle": "Stop following this list?",
+  "followInheritedProjectBody": "You follow the parent list “{project}”. You will stop getting notifications about this list only and keep following “{project}”.",
   "@followInheritedProjectBody": {
     "description": "Body of the confirmation for unfollowing a project the user follows through its parent project; project is the parent's title, for example Work.",
     "placeholders": {
@@ -3180,7 +3180,7 @@
     }
   },
   "followInheritedConfirm": "Stop following",
-  "followInheritedFixed": "You follow the project “{project}”, which includes this. This server doesn't support unfollowing just this one; unfollow “{project}” instead.",
+  "followInheritedFixed": "You follow the list “{project}”, which includes this. This server doesn't support unfollowing just this one; unfollow “{project}” instead.",
   "@followInheritedFixed": {
     "description": "Shown on a tap of the follow bell of a task, or of a project's follow item, that the user follows through its project or a parent project, on a server older than Vikunja 2.6.0, which cannot stop following just one task or subproject; project is that project's title, for example Work.",
     "placeholders": {
@@ -3190,8 +3190,8 @@
       }
     }
   },
-  "projectFollowed": "You follow this project now",
-  "projectUnfollowed": "You no longer follow this project",
+  "projectFollowed": "You follow this list now",
+  "projectUnfollowed": "You no longer follow this list",
   "newTaskTreeCount": "{count, plural, one{{count} task} other{{count} tasks}}, {subtasks, plural, one{{subtasks} as a subtask} other{{subtasks} as subtasks}} · the first one:",
   "@newTaskTreeCount": {
     "description": "Above the preview of the first line once indented lines are pasted: indented lines become subtasks of the line above.",
@@ -3738,7 +3738,7 @@
   "@boardColumnDeleteLast": {
     "description": "Under the disabled \"Delete\" item of the only column of a kanban board."
   },
-  "boardColumnDeleteMoveTasksFirst": "Move its tasks to another column first: deleting it now would leave them in no column, and only project admins can choose another default column.",
+  "boardColumnDeleteMoveTasksFirst": "Move its tasks to another column first: deleting it now would leave them in no column, and only list admins can choose another default column.",
   "@boardColumnDeleteMoveTasksFirst": {
     "description": "Under the disabled \"Delete\" item of a kanban column, for someone with write but not admin permission on the project (a link-share guest by its share's permission), and as the error when the server refused that new default: the leftmost column, which gets new tasks while no other column is the chosen default, holds tasks; deleting it would leave them in no column unless another column became the default first, which only project admins may choose. Once its tasks are in other columns, it can be deleted."
   },
@@ -3833,7 +3833,7 @@
   "@boardColumnUnconfirmed": {
     "description": "A change to a kanban column timed out; the server may have made it."
   },
-  "boardColumnAdminOnly": "Only project admins can choose the done or default column.",
+  "boardColumnAdminOnly": "Only list admins can choose the done or default column.",
   "@boardColumnAdminOnly": {
     "description": "Error when choosing a kanban board's done column (tasks moved there are marked done) or default column (new tasks go there) failed because the user is not an admin of the project."
   },
@@ -3878,7 +3878,7 @@
   "boardColumnForbidden": "You don't have permission to change this board's columns.",
   "boardColumnLastOne": "A board needs at least one column.",
   "boardColumnsAtMaximum": "This board already has as many columns as the server allows.",
-  "boardColumnArchived": "This project is archived, so its columns can't be changed.",
+  "boardColumnArchived": "This list is archived, so its columns can't be changed.",
   "boardColumnInvalid": "The server didn't accept this title or limit.",
   "boardColumnChangeRefused": "The server refused the change: {message}",
   "@boardColumnChangeRefused": {
@@ -4152,7 +4152,7 @@
   "attachmentNeedsConnection": "This needs a connection to the server.",
   "attachmentUnconfirmed": "Couldn't confirm the change. Check your connection and try again.",
   "attachmentForbidden": "You don't have permission to change this task's attachments.",
-  "attachmentArchived": "This project is archived, so its attachments can't be changed.",
+  "attachmentArchived": "This list is archived, so its attachments can't be changed.",
   "attachmentGone": "The attachment no longer exists.",
   "attachmentsDisabled": "Attachments are turned off on this server.",
   "attachmentFileTooLarge": "The file is too large for the server.",
@@ -4263,7 +4263,7 @@
     }
   },
   "shareFailed": "What was shared couldn't be added.",
-  "shareReadOnlyAccount": "This account can only read its projects, so what was shared can't be added to it.",
+  "shareReadOnlyAccount": "This account can only read its lists, so what was shared can't be added to it.",
   "@shareReadOnlyAccount": {
     "description": "Note in the sheet for what another app shared, in place of its fields, when the account it goes to may only read each of its projects, such as a guest of a read-only shared link: no task can be created or added to."
   },
@@ -4427,7 +4427,7 @@
       }
     }
   },
-  "taskDetailOpenProjectHint": "Opens the project",
+  "taskDetailOpenProjectHint": "Opens the list",
   "@taskDetailOpenProjectHint": {
     "description": "Screen reader hint on a project in the task's project path."
   },
@@ -4436,7 +4436,7 @@
   "@taskOpenInTrash": {
     "description": "Snackbar when a task opened from a link, a notification or the inbox's deleted entry is in the server's trash."
   },
-  "taskOpenProjectInTrash": "This task's project is in the trash",
+  "taskOpenProjectInTrash": "This task's list is in the trash",
   "@taskOpenProjectInTrash": {
     "description": "Snackbar when the project of a task opened from a link or notification is in the server's trash."
   },
@@ -4469,7 +4469,7 @@
   },
   "deepLinkSwitchAccountTitle": "Switch accounts?",
   "deepLinkSwitchAccountBody": "This task is in another of your accounts. Choose it to switch and open the task.",
-  "projectNew": "New project",
+  "projectNew": "New list",
   "@projectNew": {
     "description": "Add button in the Projects tab's app bar and empty state, and the title of the sheet that creates a project."
   },
@@ -4481,7 +4481,7 @@
   "@projectCreating": {
     "description": "The disabled confirm button while the server creates the project."
   },
-  "projectCreated": "Project created",
+  "projectCreated": "List created",
   "projectTitleLabel": "Title",
   "@projectTitleLabel": {
     "description": "Title field of the project and view forms."
@@ -4491,11 +4491,11 @@
   "@projectTitleRequired": {
     "description": "Error of an empty title field: in the project forms, the view form and the saved filter form."
   },
-  "projectParentLabel": "Parent project",
+  "projectParentLabel": "Parent list",
   "@projectParentLabel": {
     "description": "Row of the project forms that picks the parent, and the title of the picker."
   },
-  "projectParentAdminOnly": "Only project admins can change the parent project.",
+  "projectParentAdminOnly": "Only list admins can change the parent list.",
   "@projectParentAdminOnly": {
     "description": "Under the locked Parent project row of the project edit page, when the user is not an admin of the project: the server lets only admins move a project under another one or out to the top level."
   },
@@ -4507,53 +4507,53 @@
   "@projectEdit": {
     "description": "Project menu item that opens the edit page; also a view's option."
   },
-  "projectEditTitle": "Edit project",
+  "projectEditTitle": "Edit list",
   "projectSave": "Save",
   "projectSaving": "Saving…",
   "@projectSaving": {
     "description": "While a project or view change is on its way to the server."
   },
-  "projectEditSaved": "Project saved",
-  "projectEditDiscardBody": "Your edits to this project will be lost.",
-  "projectIdentifierLabel": "Project identifier",
+  "projectEditSaved": "List saved",
+  "projectEditDiscardBody": "Your edits to this list will be lost.",
+  "projectIdentifierLabel": "List identifier",
   "projectIdentifierHelp": "Up to 10 characters, unique on the server. Used in task links such as PROJ-12. Leave it empty for none.",
   "@projectIdentifierHelp": {
     "description": "Helper text under the identifier field of the project edit page. The web's task links name a task by the project's identifier followed by the task's number; the app does not show them."
   },
   "projectIdentifierTaken": "This identifier is already in use. Identifiers are unique on the whole server.",
-  "projectIdentifierTakenTrash": "This identifier is already in use. Identifiers are unique on the whole server, and a project in the trash keeps its identifier for 30 days.",
+  "projectIdentifierTakenTrash": "This identifier is already in use. Identifiers are unique on the whole server, and a list in the trash keeps its identifier for 30 days.",
   "@projectIdentifierTakenTrash": {
     "description": "Error of the identifier field of the project edit page on servers that support the trash; also announced."
   },
-  "projectGoneTitle": "This project no longer exists",
+  "projectGoneTitle": "This list no longer exists",
   "projectGoneBody": "It may have been deleted, here or on the web.",
   "projectViews": "Views",
   "@projectViews": {
     "description": "Project menu item and title of the page that manages the project's views."
   },
   "projectDuplicate": "Duplicate",
-  "projectDuplicateTitle": "Duplicate project",
-  "projectDuplicateBody": "The copy gets this project's tasks, views and columns, but not its subprojects. Choose the project it goes into:",
+  "projectDuplicateTitle": "Duplicate list",
+  "projectDuplicateBody": "The copy gets this list's tasks, views and columns, but not its sublists. Choose the list it goes into:",
   "projectDuplicateShares": "Also copy its shares",
   "projectDuplicateSharesHint": "People, teams and link shares. Each link share becomes a new public link to the copy.",
   "projectDuplicating": "Duplicating…",
   "@projectDuplicating": {
     "description": "The disabled confirm button while the server copies the project and the app syncs the copy."
   },
-  "projectDuplicated": "Project duplicated",
+  "projectDuplicated": "List duplicated",
   "projectArchive": "Archive",
   "projectUnarchive": "Unarchive",
-  "projectArchiveTitle": "Archive this project?",
-  "projectUnarchiveTitle": "Unarchive this project?",
-  "projectArchiveBody": "It becomes read-only: no edits and no new tasks while it is archived. Its subprojects are archived too.",
-  "projectUnarchiveBody": "You can edit it and add tasks to it again. Its subprojects are unarchived too.",
+  "projectArchiveTitle": "Archive this list?",
+  "projectUnarchiveTitle": "Unarchive this list?",
+  "projectArchiveBody": "It becomes read-only: no edits and no new tasks while it is archived. Its sublists are archived too.",
+  "projectUnarchiveBody": "You can edit it and add tasks to it again. Its sublists are unarchived too.",
   "@projectUnarchiveBody": {
     "description": "Body of the confirmation for unarchiving a project."
   },
-  "projectArchivedDone": "Project archived",
-  "projectUnarchivedDone": "Project unarchived",
-  "projectArchiveDefaultHint": "Your default project can't be archived.",
-  "projectNewSubproject": "New subproject",
+  "projectArchivedDone": "List archived",
+  "projectUnarchivedDone": "List unarchived",
+  "projectArchiveDefaultHint": "Your default list can't be archived.",
+  "projectNewSubproject": "New sublist",
   "projectAddToFavourites": "Add to favorites",
   "projectRemoveFromFavourites": "Remove from favorites",
   "projectFavourited": "Added to favorites",
@@ -4579,7 +4579,7 @@
       }
     }
   },
-  "projectDeleteTasksAndSubprojects": "This deletes {tasks, plural, =0{no tasks} one{{tasks} task} other{{tasks} tasks}} and {subprojects, plural, one{{subprojects} subproject} other{{subprojects} subprojects}}, for everyone.",
+  "projectDeleteTasksAndSubprojects": "This deletes {tasks, plural, =0{no tasks} one{{tasks} task} other{{tasks} tasks}} and {subprojects, plural, one{{subprojects} sublist} other{{subprojects} sublists}}, for everyone.",
   "@projectDeleteTasksAndSubprojects": {
     "description": "What deleting a project removes: the tasks of the project and of all its subprojects, and the subprojects at every level.",
     "placeholders": {
@@ -4597,7 +4597,7 @@
   "@projectDeleteCannotBeUndone": {
     "description": "Last paragraph of the confirmation for deleting a project."
   },
-  "projectIncludesDefault": "This includes your default project “{project}”.",
+  "projectIncludesDefault": "This includes your default list “{project}”.",
   "@projectIncludesDefault": {
     "description": "Added to the delete and archive confirmations when the user's default project is in the project's subtree.",
     "placeholders": {
@@ -4617,7 +4617,7 @@
       }
     }
   },
-  "projectTrashTasksAndSubprojects": "It moves to the trash with {subprojects, plural, one{{subprojects} subproject} other{{subprojects} subprojects}} and {tasks, plural, =0{no tasks} one{{tasks} task} other{{tasks} tasks}}, for everyone.",
+  "projectTrashTasksAndSubprojects": "It moves to the trash with {subprojects, plural, one{{subprojects} sublist} other{{subprojects} sublists}} and {tasks, plural, =0{no tasks} one{{tasks} task} other{{tasks} tasks}}, for everyone.",
   "@projectTrashTasksAndSubprojects": {
     "description": "Confirmation for deleting a project on servers that support the trash: the subprojects at every level and the tasks of the project and all its subprojects move to the trash with it.",
     "placeholders": {
@@ -4631,11 +4631,11 @@
       }
     }
   },
-  "projectTrashEverything": "It moves to the trash with its tasks and subprojects, for everyone.",
+  "projectTrashEverything": "It moves to the trash with its tasks and sublists, for everyone.",
   "@projectTrashEverything": {
     "description": "Confirmation for deleting a project on servers that support the trash, when its tasks could not be counted."
   },
-  "projectTrashIncludesDefault": "This includes your default project “{project}”. It stops being your default project, even if it is restored.",
+  "projectTrashIncludesDefault": "This includes your default list “{project}”. It stops being your default list, even if it is restored.",
   "@projectTrashIncludesDefault": {
     "description": "Added to the delete confirmation on servers that support the trash when the user's default project is in the project's subtree. The server unsets the default project, and a restore does not set it again.",
     "placeholders": {
@@ -4645,20 +4645,20 @@
       }
     }
   },
-  "projectTrashRestorable": "The project can be restored from the trash on the Account tab for 30 days.",
+  "projectTrashRestorable": "The list can be restored from the trash on the Account tab for 30 days.",
   "@projectTrashRestorable": {
     "description": "Last paragraph of the confirmation for deleting a project on servers that support the trash."
   },
-  "projectDeleted": "Project deleted",
-  "projectMovedToTrash": "Project moved to the trash",
+  "projectDeleted": "List deleted",
+  "projectMovedToTrash": "List moved to the trash",
   "@projectMovedToTrash": {
     "description": "Snackbar after a project was deleted on a server that supports the trash, with an Undo action."
   },
-  "projectRestored": "Project restored",
+  "projectRestored": "List restored",
   "@projectRestored": {
     "description": "Snackbar after Undo brought a deleted project back; also announced on the trash page after Restore."
   },
-  "projectChangeNeedsConnection": "Managing projects needs a connection to the server.",
+  "projectChangeNeedsConnection": "Managing lists needs a connection to the server.",
   "projectChangeUnconfirmed": "Couldn't confirm the change. Check your connection and pull down to refresh.",
   "@projectChangeUnconfirmed": {
     "description": "The request timed out; the server may have made the change."
@@ -4667,22 +4667,22 @@
   "@projectFormUnconfirmed": {
     "description": "A form's request (new project, duplicate, edit, view) timed out; the server may have made the change, and trying again could make it twice."
   },
-  "projectChangeForbidden": "You don't have permission to change this project.",
-  "projectCreateForbidden": "You don't have permission to add a project there.",
-  "projectDeleteAdminOnly": "Only project admins can delete a project.",
-  "projectViewsAdminOnly": "Only project admins can change views.",
-  "projectDeleteDefault": "This is a user's default project. Only its owner can delete it.",
-  "projectArchiveDefault": "This is a user's default project, so it can't be archived.",
-  "projectUnarchiveParentFirst": "Its parent project is archived. Unarchive that one first.",
-  "projectChangeArchived": "This project is archived. Unarchive it to change it.",
-  "projectParentArchived": "The parent project is archived, so nothing can be added to it.",
-  "projectGone": "The project no longer exists.",
+  "projectChangeForbidden": "You don't have permission to change this list.",
+  "projectCreateForbidden": "You don't have permission to add a list there.",
+  "projectDeleteAdminOnly": "Only list admins can delete a list.",
+  "projectViewsAdminOnly": "Only list admins can change views.",
+  "projectDeleteDefault": "This is a user's default list. Only its owner can delete it.",
+  "projectArchiveDefault": "This is a user's default list, so it can't be archived.",
+  "projectUnarchiveParentFirst": "Its parent list is archived. Unarchive that one first.",
+  "projectChangeArchived": "This list is archived. Unarchive it to change it.",
+  "projectParentArchived": "The parent list is archived, so nothing can be added to it.",
+  "projectGone": "The list no longer exists.",
   "projectChangeInvalid": "The server didn't accept this title or identifier.",
   "projectTitleTooLong": "A title can be up to 250 characters long, and an emoji can count as several. Shorten this one to save.",
   "@projectTitleTooLong": {
     "description": "Error of the project edit page's title field when the title is longer than the server accepts, as a duplicate's title can be."
   },
-  "projectTitleTooLongToChange": "This project's title is longer than the server accepts. Shorten it under Edit first.",
+  "projectTitleTooLongToChange": "This list's title is longer than the server accepts. Shorten it under Edit first.",
   "@projectTitleTooLongToChange": {
     "description": "A change from the project menu was refused because the stored title is too long: the server checks it on every change."
   },
@@ -4720,11 +4720,11 @@
       }
     }
   },
-  "projectViewDeleteBody": "Nobody can use it to look at this project's tasks anymore. No task is deleted. This can't be undone.",
+  "projectViewDeleteBody": "Nobody can use it to look at this list's tasks anymore. No task is deleted. This can't be undone.",
   "@projectViewDeleteBody": {
     "description": "Body of the confirmation for deleting a view of a project."
   },
-  "projectViewLastOne": "A project needs at least one view.",
+  "projectViewLastOne": "A list needs at least one view.",
   "projectViewCreated": "View created",
   "projectViewSaved": "View saved",
   "projectViewDeleted": "View deleted",
@@ -4750,7 +4750,7 @@
   "projectViewFilterColumnsOnWeb": "The filters of these columns are set up on the web.",
   "projectViewGone": "The view no longer exists.",
   "projectViewInvalid": "The server didn't accept this view.",
-  "projectDeleteEverything": "This deletes its tasks and subprojects, for everyone.",
+  "projectDeleteEverything": "This deletes its tasks and sublists, for everyone.",
   "@projectDeleteEverything": {
     "description": "What deleting a project removes, when its tasks could not be counted."
   },
@@ -4759,7 +4759,7 @@
   "@filterHint": {
     "description": "Example in the web's filter syntax; keep the syntax untranslated."
   },
-  "filterHelp": "In the web's filter syntax, with label and project titles. Suggestions follow what you type.",
+  "filterHelp": "In the web's filter syntax, with label and list titles. Suggestions follow what you type.",
   "filterMatchCount": "{count, plural, =0{No task matches on this device} one{{count} task matches on this device} other{{count} tasks match on this device}}",
   "@filterMatchCount": {
     "description": "Live count under the filter field, from the tasks stored on the device.",
@@ -4794,7 +4794,7 @@
       }
     }
   },
-  "filterErrorProjectValue": "No project is called “{value}”.",
+  "filterErrorProjectValue": "No list is called “{value}”.",
   "@filterErrorProjectValue": {
     "description": "Error under a filter that names a project that doesn't exist; value is the name as written, for example Inbx.",
     "placeholders": {
@@ -4819,7 +4819,7 @@
     }
   },
   "filterErrorOperator": "This filter uses an operator that doesn't exist.",
-  "filterErrorValue": "A value doesn't fit its field, or no label or project has that title.",
+  "filterErrorValue": "A value doesn't fit its field, or no label or list has that title.",
   "filterErrorSyntax": "This filter is incomplete. Join conditions with && or ||, close every bracket, and don't put & | ( ) in a value.",
   "filterErrorTooComplex": "This filter is too long or nested too deeply.",
   "filterErrorInvalid": "This filter isn't valid.",
@@ -4878,7 +4878,7 @@
   "savedFilterIncludeNulls": "Include tasks without a value",
   "savedFilterIncludeNullsHint": "Also lists tasks that have no value where the filter compares one, such as tasks without a due date.",
   "savedFilterFavourite": "Favorite",
-  "savedFilterFavouriteHint": "Shows it among the favorites on the Projects tab.",
+  "savedFilterFavouriteHint": "Shows it among the favorites on the Lists tab.",
   "@savedFilterFavouriteHint": {
     "description": "Subtitle of the Favorite switch on the saved filter form."
   },
@@ -4918,15 +4918,15 @@
   "@searchPreparing": {
     "description": "Screen-reader label of the progress bar while the search reads this device's data for the first time."
   },
-  "searchHint": "Tasks, projects, saved filters, labels",
+  "searchHint": "Tasks, lists, saved filters, labels",
   "@searchHint": {
     "description": "Placeholder of the search field on the Search page: what a search finds on this device."
   },
   "searchTasks": "Tasks",
-  "searchProjects": "Projects",
+  "searchProjects": "Lists",
   "searchLabels": "Labels",
   "searchStartTitle": "Search this device",
-  "searchStartBody": "Tasks by title or description; projects, saved filters and labels by name. Works offline.",
+  "searchStartBody": "Tasks by title or description; lists, saved filters and labels by name. Works offline.",
   "searchNoResultsTitle": "Nothing found",
   "searchNoResultsBody": "Nothing on this device matches “{query}”.",
   "@searchNoResultsBody": {
@@ -5217,10 +5217,10 @@
   },
   "accountSettingsWebNotOpened": "The browser could not be opened.",
   "accountSettingsDefaults": "Defaults",
-  "accountSettingsDefaultProject": "Default project",
+  "accountSettingsDefaultProject": "Default list",
   "accountSettingsDefaultProjectNone": "None",
-  "accountSettingsDefaultProjectUnknown": "A project not on this device",
-  "accountSettingsDefaultProjectInvalid": "Choose a project you can add tasks to that is not archived.",
+  "accountSettingsDefaultProjectUnknown": "A list not on this device",
+  "accountSettingsDefaultProjectInvalid": "Choose a list you can add tasks to that is not archived.",
   "@accountSettingsDefaultProjectInvalid": {
     "description": "Error when the server refused the chosen default project because it is archived or the user cannot add tasks to it."
   },
@@ -5312,9 +5312,9 @@
   "accountSettingsOverdueTimeInvalid": "The server refused this time.",
   "accountSettingsPrivacy": "Privacy",
   "accountSettingsDiscoverableByName": "Findable by name",
-  "accountSettingsDiscoverableByNameSubtitle": "Others can add you to teams and projects by searching for your name",
+  "accountSettingsDiscoverableByNameSubtitle": "Others can add you to teams and lists by searching for your name",
   "accountSettingsDiscoverableByEmail": "Findable by email",
-  "accountSettingsDiscoverableByEmailSubtitle": "Others can add you to teams and projects by searching for your full email address",
+  "accountSettingsDiscoverableByEmailSubtitle": "Others can add you to teams and lists by searching for your full email address",
   "accountSettingsNothingFound": "Nothing found",
   "accountSettingsNeedsConnection": "Changing account settings needs a connection to the server.",
   "accountSettingsUnconfirmed": "The change could not be confirmed. Check it again once the connection is back.",
@@ -5434,7 +5434,7 @@
     }
   },
   "accountSettingsExportNone": "No export yet",
-  "accountSettingsExportHint": "A copy of your projects and tasks",
+  "accountSettingsExportHint": "A copy of your lists and tasks",
   "accountSettingsDeleteAccount": "Delete account",
   "accountSettingsWebAsksPassword": "The web asks for your password.",
   "@accountSettingsWebAsksPassword": {
@@ -5486,7 +5486,7 @@
     }
   },
   "accountDeletionDialogTitle": "Delete your account?",
-  "accountDeletionDialogPermanent": "Deleting your account is permanent. All projects and tasks you own are deleted with it; what you shared with others passes to them.",
+  "accountDeletionDialogPermanent": "Deleting your account is permanent. All lists and tasks you own are deleted with it; what you shared with others passes to them.",
   "accountDeletionDialogEmail": "The server emails you a link to confirm. Once you confirm, your account is deleted after three days; until then you can change your mind.",
   "accountDeletionDialogNoEmail": "If your server does not send emails, ask whoever runs it to delete your account.",
   "@accountDeletionDialogNoEmail": {
@@ -5748,7 +5748,7 @@
   "apiTokenFormPresets": "Quick presets",
   "apiTokenPresetReadOnly": "Read only",
   "apiTokenPresetTasks": "Task management",
-  "apiTokenPresetProjects": "Project management",
+  "apiTokenPresetProjects": "List management",
   "apiTokenPresetFullAccess": "Full access",
   "apiTokenFormGroupSelected": "{selected} of {total}",
   "@apiTokenFormGroupSelected": {
@@ -5879,7 +5879,7 @@
   "caldavDelete": "Delete",
   "caldavTokenDeleted": "CalDAV token deleted",
   "dataExportTitle": "Export your data",
-  "dataExportIntro": "The export holds your projects, tasks, comments, attachments and saved filters. You can import it into any Vikunja server.",
+  "dataExportIntro": "The export holds your lists, tasks, comments, attachments and saved filters. You can import it into any Vikunja server.",
   "dataExportLoading": "Looking for an export…",
   "dataExportReadyTitle": "Ready to download",
   "dataExportReadyBody": "{size}, available until {date}",
@@ -6016,7 +6016,7 @@
       }
     }
   },
-  "projectProgressSemantics": "Project progress: {done} of {total} tasks done",
+  "projectProgressSemantics": "List progress: {done} of {total} tasks done",
   "@projectProgressSemantics": {
     "description": "What screen readers say for the progress line under a project's title.",
     "placeholders": {
@@ -6122,7 +6122,7 @@
   },
   "commentEditorTitle": "Edit comment",
   "commentEmptyRefused": "A comment can't be empty",
-  "commentsArchivedNote": "This project is archived, so its comments can't be changed.",
+  "commentsArchivedNote": "This list is archived, so its comments can't be changed.",
   "commentsReadOnlyNote": "You can only read this task.",
   "commentFailedNotAuthor": "Only the author can change a comment.",
   "commentFailedGone": "The comment no longer exists.",
@@ -6206,7 +6206,7 @@
   "sharePeopleEmpty": "Not shared with anyone yet",
   "shareTeamsEmpty": "Not shared with any team yet",
   "shareLinksEmpty": "No links yet",
-  "shareLinksIntro": "Anyone with a link can open this project without an account, with the link's permission.",
+  "shareLinksIntro": "Anyone with a link can open this list without an account, with the link's permission.",
   "shareUserIsYou": "{name} (you)",
   "@shareUserIsYou": {
     "description": "The signed-in user's own row in a share list.",
@@ -6245,7 +6245,7 @@
       }
     }
   },
-  "shareReadOnlyNote": "Only project admins can change who has access",
+  "shareReadOnlyNote": "Only list admins can change who has access",
   "shareAccessFor": "Access for {name}",
   "@shareAccessFor": {
     "description": "Title of the sheet that changes or removes a share.",
@@ -6277,7 +6277,7 @@
       }
     }
   },
-  "shareRemovePersonBody": "{name} loses access to this project and the projects under it at once.",
+  "shareRemovePersonBody": "{name} loses access to this list and the lists under it at once.",
   "@shareRemovePersonBody": {
     "description": "Body of the confirmation for removing a person's access to a project; name is the person's name, for example Kim.",
     "placeholders": {
@@ -6287,8 +6287,8 @@
       }
     }
   },
-  "shareRemoveSelfBody": "You lose access to this project and the projects under it at once, unless you have it in another way.",
-  "shareRemoveTeamBody": "The members of {name} lose access to this project and the projects under it at once, unless they have it in another way.",
+  "shareRemoveSelfBody": "You lose access to this list and the lists under it at once, unless you have it in another way.",
+  "shareRemoveTeamBody": "The members of {name} lose access to this list and the lists under it at once, unless they have it in another way.",
   "@shareRemoveTeamBody": {
     "description": "Body of the confirmation for removing a team's access to a project; name is the team's name, for example Design.",
     "placeholders": {
@@ -6298,13 +6298,13 @@
       }
     }
   },
-  "shareCleanupOthersIntro": "In the projects they can no longer reach, the server also deletes:",
+  "shareCleanupOthersIntro": "In the lists they can no longer reach, the server also deletes:",
   "shareCleanupOthersAssignments": "their task assignments",
-  "shareCleanupOthersSubscriptions": "their subscriptions to tasks and projects",
+  "shareCleanupOthersSubscriptions": "their subscriptions to tasks and lists",
   "shareCleanupOthersWebhooks": "webhooks they created",
-  "shareCleanupSelfIntro": "In the projects you can no longer reach, the server also deletes:",
+  "shareCleanupSelfIntro": "In the lists you can no longer reach, the server also deletes:",
   "shareCleanupSelfAssignments": "your task assignments",
-  "shareCleanupSelfSubscriptions": "your subscriptions to tasks and projects",
+  "shareCleanupSelfSubscriptions": "your subscriptions to tasks and lists",
   "shareCleanupSelfWebhooks": "webhooks you created",
   "shareAdded": "{name} has access now",
   "@shareAdded": {
@@ -6413,14 +6413,14 @@
   "linkShareFormHidePassword": "Hide password",
   "linkShareFormSubmit": "Create",
   "linkShareCreated": "Link created",
-  "linkShareCreatedBody": "Share it with the people who should open this project.",
+  "linkShareCreatedBody": "Share it with the people who should open this list.",
   "linkShareQrSemantics": "QR code for the link",
   "linkShareQrTooLong": "This link is too long for a QR code",
-  "linkShareQrHint": "Scan it with a phone's camera to open the project.",
+  "linkShareQrHint": "Scan it with a phone's camera to open the list.",
   "shareFailureOffline": "This needs a connection.",
   "shareFailureUnconfirmed": "The server did not answer in time. Check the list before trying again.",
-  "shareFailureForbidden": "Only project admins can change who has access.",
-  "shareFailureAlreadyShared": "This person already has access or owns the project.",
+  "shareFailureForbidden": "Only list admins can change who has access.",
+  "shareFailureAlreadyShared": "This person already has access or owns the list.",
   "shareFailureUnknownUser": "There is no user with this username.",
   "shareFailureGone": "This access was already removed.",
   "shareFailureTeamAlreadyShared": "This team already has access.",
@@ -6428,7 +6428,7 @@
   "shareFailureLinkSharingOff": "Link sharing is turned off on this server.",
   "shareFailureInvalid": "The server did not accept this.",
   "shareFailureGeneric": "That did not work. Try again.",
-  "shareReadOnlyProjectNote": "Read only: you can see this project but not change it.",
+  "shareReadOnlyProjectNote": "Read only: you can see this list but not change it.",
   "shareTaskReadOnly": "Read only",
   "@shareTaskReadOnly": {
     "description": "Spoken for a task's done checkbox in a project the user may only read."
@@ -6501,7 +6501,7 @@
   },
   "labelsNew": "New label",
   "labelsEmptyTitle": "No labels yet",
-  "labelsEmptyBody": "Labels mark tasks across all projects. Create one here or while editing a task.",
+  "labelsEmptyBody": "Labels mark tasks across all lists. Create one here or while editing a task.",
   "@labelsEmptyBody": {
     "description": "Body of the empty state of the labels page."
   },
@@ -6604,7 +6604,7 @@
   },
   "teamsLoading": "Loading teams…",
   "teamsEmptyTitle": "No teams yet",
-  "teamsEmptyBody": "With a team you share projects with several people at once.",
+  "teamsEmptyBody": "With a team you share lists with several people at once.",
   "teamsNew": "New team",
   "teamsNewOffline": "Creating a team needs a connection to the server.",
   "@teamsNewOffline": {
@@ -6649,7 +6649,7 @@
     "description": "Error of a team's name field when it is empty, on the new-team sheet and when editing a team."
   },
   "teamPublicLabel": "Public team",
-  "teamPublicHelp": "Everyone on this server can find it and share projects with it.",
+  "teamPublicHelp": "Everyone on this server can find it and share lists with it.",
   "teamCreate": "Create",
   "@teamCreate": {
     "description": "Action button of the new-team sheet that creates the team. A verb."
@@ -6762,7 +6762,7 @@
       }
     }
   },
-  "teamRemoveBody": "{name} loses access to every project shared with this team.",
+  "teamRemoveBody": "{name} loses access to every list shared with this team.",
   "@teamRemoveBody": {
     "description": "Body of the confirmation for removing a person from a team; name is the person's name, for example Kim.",
     "placeholders": {
@@ -6784,7 +6784,7 @@
       }
     }
   },
-  "teamLeaveBody": "You lose access to every project shared with this team. A team admin would have to add you again.",
+  "teamLeaveBody": "You lose access to every list shared with this team. A team admin would have to add you again.",
   "teamLeaveConfirm": "Leave",
   "teamLeft": "You left the team",
   "teamOnlyAdminTitle": "Make someone else admin first",
@@ -6802,7 +6802,7 @@
       }
     }
   },
-  "teamDeleteBody": "All members lose access to every project shared with this team. This can't be undone.",
+  "teamDeleteBody": "All members lose access to every list shared with this team. This can't be undone.",
   "teamDeleted": "Team deleted",
   "teamAddMemberOffline": "Adding members needs a connection to the server.",
   "@teamAddMemberOffline": {
@@ -6844,11 +6844,11 @@
   "@trashTasksTab": {
     "description": "Tab of the trash page with the tasks in the trash."
   },
-  "trashProjectsTab": "Projects",
+  "trashProjectsTab": "Lists",
   "@trashProjectsTab": {
     "description": "Tab of the trash page with the projects in the trash."
   },
-  "trashTabsLabel": "Tasks or projects in the trash",
+  "trashTabsLabel": "Tasks or lists in the trash",
   "@trashTabsLabel": {
     "description": "Screen reader: the tab bar of the trash page."
   },
@@ -6868,11 +6868,11 @@
   "@trashTasksEmptyBody": {
     "description": "Body of the empty Tasks tab of the trash page."
   },
-  "trashProjectsEmptyTitle": "No projects in the trash",
+  "trashProjectsEmptyTitle": "No lists in the trash",
   "@trashProjectsEmptyTitle": {
     "description": "Title of the empty Projects tab of the trash page."
   },
-  "trashProjectsEmptyBody": "Deleted projects stay here for 30 days, for their admins only. Then the server deletes them forever.",
+  "trashProjectsEmptyBody": "Deleted lists stay here for 30 days, for their admins only. Then the server deletes them forever.",
   "@trashProjectsEmptyBody": {
     "description": "Body of the empty Projects tab of the trash page. The server lists a project in the trash only to its admins."
   },
@@ -6930,7 +6930,7 @@
       }
     }
   },
-  "trashSubprojects": "{count, plural, one{With {count} subproject: {titles}} other{With {count} subprojects: {titles}}}",
+  "trashSubprojects": "{count, plural, one{With {count} sublist: {titles}} other{With {count} sublists: {titles}}}",
   "@trashSubprojects": {
     "description": "Line of a project on the trash page: the subprojects in the trash with it. The titles are the subprojects' titles joined with a comma and a space.",
     "placeholders": {
@@ -6978,7 +6978,7 @@
   "@trashDeleteTaskForeverBody": {
     "description": "Body of the confirmation for deleting a task in the trash forever."
   },
-  "trashDeleteProjectForeverBody": "It is deleted forever, with its subprojects, tasks, views and shares. This can't be undone.",
+  "trashDeleteProjectForeverBody": "It is deleted forever, with its sublists, tasks, views and shares. This can't be undone.",
   "@trashDeleteProjectForeverBody": {
     "description": "Body of the confirmation for deleting a project in the trash forever."
   },
@@ -6990,7 +6990,7 @@
   "@trashTaskDeletedForever": {
     "description": "Screen reader: announced after a task in the trash was deleted forever."
   },
-  "trashProjectDeletedForever": "Project deleted forever",
+  "trashProjectDeletedForever": "List deleted forever",
   "@trashProjectDeletedForever": {
     "description": "Screen reader: announced after a project in the trash was deleted forever."
   },
@@ -7002,7 +7002,7 @@
   "@trashEmptyTasksTitle": {
     "description": "Title of the confirmation for emptying the Tasks tab of the trash page."
   },
-  "trashEmptyProjectsTitle": "Delete the projects in the trash forever?",
+  "trashEmptyProjectsTitle": "Delete the lists in the trash forever?",
   "@trashEmptyProjectsTitle": {
     "description": "Title of the confirmation for emptying the Projects tab of the trash page."
   },
@@ -7016,7 +7016,7 @@
       }
     }
   },
-  "trashEmptyProjects": "{count, plural, one{{count} project is deleted forever, with everything in it.} other{{count} projects are deleted forever, with everything in them.}}",
+  "trashEmptyProjects": "{count, plural, one{{count} list is deleted forever, with everything in it.} other{{count} lists are deleted forever, with everything in them.}}",
   "@trashEmptyProjects": {
     "description": "Confirmation for emptying the Projects tab of the trash page: how many projects the server deletes, with their subprojects and tasks.",
     "placeholders": {
@@ -7036,11 +7036,11 @@
       }
     }
   },
-  "trashEmptyKeepsOthers": "Tasks in projects where you aren't an admin stay in the trash.",
+  "trashEmptyKeepsOthers": "Tasks in lists where you aren't an admin stay in the trash.",
   "@trashEmptyKeepsOthers": {
     "description": "Confirmation for emptying the Tasks tab of the trash page: the server deletes only tasks in projects the user is an admin of."
   },
-  "trashEmptyNothing": "Only project admins can delete these forever, so there is nothing here you can delete.",
+  "trashEmptyNothing": "Only list admins can delete these forever, so there is nothing here you can delete.",
   "@trashEmptyNothing": {
     "description": "Shown on the trash page's Tasks tab instead of the confirmation for emptying it, when the server would delete nothing and a listed task is in a project the user is not an admin of: the server deletes only what is in projects the user is an admin of."
   },
@@ -7068,39 +7068,39 @@
   "@trashTaskGone": {
     "description": "Error when a task to restore or delete forever is no longer in the trash, for example because someone restored it."
   },
-  "trashProjectGone": "This project is no longer in the trash.",
+  "trashProjectGone": "This list is no longer in the trash.",
   "@trashProjectGone": {
     "description": "Error when a project to restore or delete forever is no longer in the trash, for example because someone restored it."
   },
-  "trashRestoreArchived": "Its project is archived. Unarchive the project to restore the task.",
+  "trashRestoreArchived": "Its list is archived. Unarchive the list to restore the task.",
   "@trashRestoreArchived": {
     "description": "Error when a task cannot be restored because its project is archived."
   },
-  "trashDeleteArchived": "Its project is archived. Unarchive the project to delete the task forever.",
+  "trashDeleteArchived": "Its list is archived. Unarchive the list to delete the task forever.",
   "@trashDeleteArchived": {
     "description": "Error when a task in the trash cannot be deleted forever because its project is archived."
   },
-  "trashTaskProjectInTrash": "Its project is in the trash. Restore the project first.",
+  "trashTaskProjectInTrash": "Its list is in the trash. Restore the list first.",
   "@trashTaskProjectInTrash": {
     "description": "Error when a task cannot be restored or deleted forever because its project is in the trash too."
   },
-  "trashRestoreParentInTrash": "Its parent project is in the trash. Restore that one first.",
+  "trashRestoreParentInTrash": "Its parent list is in the trash. Restore that one first.",
   "@trashRestoreParentInTrash": {
     "description": "Error when a project cannot be restored because its parent project is in the trash."
   },
-  "trashRestoreTaskForbidden": "You don't have permission to restore tasks in this project.",
+  "trashRestoreTaskForbidden": "You don't have permission to restore tasks in this list.",
   "@trashRestoreTaskForbidden": {
     "description": "Error when restoring a task is refused: it needs write permission on its project."
   },
-  "trashRestoreProjectAdminOnly": "Only project admins can restore a project.",
+  "trashRestoreProjectAdminOnly": "Only list admins can restore a list.",
   "@trashRestoreProjectAdminOnly": {
     "description": "Error when restoring a project is refused because the user is not its admin."
   },
-  "trashDeleteTaskAdminOnly": "Only project admins can delete tasks forever.",
+  "trashDeleteTaskAdminOnly": "Only list admins can delete tasks forever.",
   "@trashDeleteTaskAdminOnly": {
     "description": "Error when deleting a task forever or emptying the trash is refused because the user is not an admin of the project."
   },
-  "trashDeleteProjectAdminOnly": "Only project admins can delete a project forever.",
+  "trashDeleteProjectAdminOnly": "Only list admins can delete a list forever.",
   "@trashDeleteProjectAdminOnly": {
     "description": "Error when deleting a project forever is refused because the user is not its admin."
   },
@@ -7130,11 +7130,11 @@
   "@shareLowerOwnAccessTitle": {
     "description": "Confirmation title when admins choose a lower permission on their own share row."
   },
-  "shareLowerOwnAccessAdminBody": "You may no longer be able to change who has access to this project, nor undo this yourself.",
+  "shareLowerOwnAccessAdminBody": "You may no longer be able to change who has access to this list, nor undo this yourself.",
   "@shareLowerOwnAccessAdminBody": {
     "description": "Body of the confirmation when users lower their own share from admin."
   },
-  "shareLowerOwnAccessWriteBody": "You may no longer be able to change this project or its tasks.",
+  "shareLowerOwnAccessWriteBody": "You may no longer be able to change this list or its tasks.",
   "@shareLowerOwnAccessWriteBody": {
     "description": "Body of the confirmation when users lower their own share from read & write to read only."
   },
@@ -7146,7 +7146,7 @@
   "@shareRemovedSelf": {
     "description": "Snackbar after users removed their own share of a project."
   },
-  "shareNoAccessTitle": "You no longer have access to this project",
+  "shareNoAccessTitle": "You no longer have access to this list",
   "@shareNoAccessTitle": {
     "description": "Share page title text once the project is gone from the device after users removed their own share."
   },
@@ -7436,7 +7436,7 @@
   "@guestReauthTitle": {
     "description": "Title of the Account tab's banner when the server no longer accepts a link-share guest."
   },
-  "guestReauthBody": "{host} ended this guest access. Open the shared link again to keep the project in sync: a link with a password asks for it, and a deleted link needs a new one from whoever shared it. Nothing on this device is lost.",
+  "guestReauthBody": "{host} ended this guest access. Open the shared link again to keep the list in sync: a link with a password asks for it, and a deleted link needs a new one from whoever shared it. Nothing on this device is lost.",
   "@guestReauthBody": {
     "description": "Body of the Account tab's banner when the server no longer accepts a link-share guest; host is the server's address, for example vikunja.example.com.",
     "placeholders": {
@@ -7450,7 +7450,7 @@
   "@guestReauthTitleOnDevice": {
     "description": "Title of the Account tab's banner when a link-share guest's access ended on this device, not on the server: its secure storage held the shared link no more or could not read it for a day."
   },
-  "guestReauthBodyOnDevice": "The guest access to {host} on this device ended. Open the shared link again to keep the project in sync. Nothing on this device is lost.",
+  "guestReauthBodyOnDevice": "The guest access to {host} on this device ended. Open the shared link again to keep the list in sync. Nothing on this device is lost.",
   "@guestReauthBodyOnDevice": {
     "description": "Body of the banner with guestReauthTitleOnDevice; host is the server's address, for example vikunja.example.com.",
     "placeholders": {
@@ -7484,8 +7484,8 @@
       }
     }
   },
-  "guestNoteCanView": "You can view this project's tasks, comments and attachments.",
-  "guestNoteCanChange": "You can view and change this project's tasks, comment and add attachments.",
+  "guestNoteCanView": "You can view this list's tasks, comments and attachments.",
+  "guestNoteCanChange": "You can view and change this list's tasks, comment and add attachments.",
   "guestNoteNeedsAccount": "Account settings, labels, teams, favorites, reactions and activity need an account of your own.",
   "@guestNoteNeedsAccount": {
     "description": "The guest note on the Account tab of a link share, after guestNoteCanView or guestNoteCanChange: what a guest of a shared link cannot use. Activity is the page the Overview's bell opens (activityTitle)."
@@ -7542,7 +7542,7 @@
   "@guestOpenSharedLink": {
     "description": "Connect screen: text button and sheet title to open a project someone shared as a link, as a guest"
   },
-  "guestLinkExplanation": "Got a link to a project someone shared? Open it here as a guest, without an account of your own.",
+  "guestLinkExplanation": "Got a link to a list someone shared? Open it here as a guest, without an account of your own.",
   "@guestLinkExplanation": {
     "description": "Open a shared link sheet: what the sheet is for"
   },
@@ -7562,7 +7562,7 @@
   "@guestLinkOpen": {
     "description": "Open a shared link sheet and password sheet: opens the shared project"
   },
-  "guestLinkInvalid": "This isn't a link to a shared project. Such a link ends in /share/…/auth.",
+  "guestLinkInvalid": "This isn't a link to a shared list. Such a link ends in /share/…/auth.",
   "@guestLinkInvalid": {
     "description": "Open a shared link sheet: the text is neither a shared link nor an invitation"
   },
@@ -7584,7 +7584,7 @@
   "@guestPasswordTitle": {
     "description": "Password sheet title for a shared project protected by a password"
   },
-  "guestPasswordBody": "This shared project is protected by a password. Enter the one you got with the link.",
+  "guestPasswordBody": "This shared list is protected by a password. Enter the one you got with the link.",
   "@guestPasswordBody": {
     "description": "Password sheet: what to enter"
   },
@@ -7618,11 +7618,11 @@
       }
     }
   },
-  "guestShareTitle": "Open the shared project?",
+  "guestShareTitle": "Open the shared list?",
   "@guestShareTitle": {
     "description": "Sheet when another app shares a link to a shared project into this app"
   },
-  "guestShareBody": "This is a link to a project on {host}. Open it as a guest, without an account of your own.",
+  "guestShareBody": "This is a link to a list on {host}. Open it as a guest, without an account of your own.",
   "@guestShareBody": {
     "description": "Shared link sheet: what opening the link does",
     "placeholders": {
@@ -7672,7 +7672,7 @@
       }
     }
   },
-  "guestLinkGoneSuggestion": "Ask whoever shared the project for a new link.",
+  "guestLinkGoneSuggestion": "Ask whoever shared the list for a new link.",
   "@guestLinkGoneSuggestion": {
     "description": "Connect screen error: what to do about a shared link that doesn't work"
   },
@@ -7742,11 +7742,11 @@
   "@inviteInvalidSuggestion": {
     "description": "Connect screen error: what to do about an invitation that was refused"
   },
-  "guestLabelPickerNote": "Through a shared link you can only add labels this project already uses, not new ones.",
+  "guestLabelPickerNote": "Through a shared link you can only add labels this list already uses, not new ones.",
   "@guestLabelPickerNote": {
     "description": "Under the label picker's search field for a link-share guest."
   },
-  "guestSharingOffExplanation": "{host} doesn't allow opening projects through shared links.",
+  "guestSharingOffExplanation": "{host} doesn't allow opening lists through shared links.",
   "@guestSharingOffExplanation": {
     "description": "Connect screen error: the server has link sharing turned off",
     "placeholders": {
@@ -7756,7 +7756,7 @@
       }
     }
   },
-  "guestSharingOffSuggestion": "Ask whoever shared the project to share it with an account of yours instead.",
+  "guestSharingOffSuggestion": "Ask whoever shared the list to share it with an account of yours instead.",
   "@guestSharingOffSuggestion": {
     "description": "Connect screen error: what to do when the server has link sharing off"
   },
@@ -7792,7 +7792,7 @@
       }
     }
   },
-  "guestAlreadyAdded": "This shared project was already on this device. Switched to it.",
+  "guestAlreadyAdded": "This shared list was already on this device. Switched to it.",
   "@guestAlreadyAdded": {
     "description": "Snackbar after opening a shared link whose guest access was already on the device"
   },
@@ -7806,7 +7806,7 @@
       }
     }
   },
-  "guestAccessEndedNotificationBody": "{host} ended this guest access. The app can't sync the project until you open the shared link again.",
+  "guestAccessEndedNotificationBody": "{host} ended this guest access. The app can't sync the list until you open the shared link again.",
   "@guestAccessEndedNotificationBody": {
     "description": "Body of the OS notification when the server ended a link-share guest's access; host is the server's address, for example tasks.example.com.",
     "placeholders": {
@@ -7816,7 +7816,7 @@
       }
     }
   },
-  "guestAccessEndedOnDeviceNotificationBody": "The guest access to {host} on this device ended. The app can't sync the project until you open the shared link again.",
+  "guestAccessEndedOnDeviceNotificationBody": "The guest access to {host} on this device ended. The app can't sync the list until you open the shared link again.",
   "@guestAccessEndedOnDeviceNotificationBody": {
     "description": "Body of the OS notification (title guestAccessEndedNotificationTitle) when a link-share guest's access ended on this device, not on the server: its secure storage held the shared link no more or could not read it for a day; host is the server's address, for example tasks.example.com.",
     "placeholders": {
@@ -7941,7 +7941,7 @@
   "@widgetsEntrySubtitle": {
     "description": "Subtitle of the Account tab entry to the widgets page."
   },
-  "widgetsIntro": "A widget shows one list of an account: today's tasks, the coming days, the overdue ones, your favorites, a project, a label or a saved filter. Check a task off right there, or tap it to open it here.",
+  "widgetsIntro": "A widget shows one list of an account: today's tasks, the coming days, the overdue ones, your favorites, a list, a label or a saved filter. Check a task off right there, or tap it to open it here.",
   "@widgetsIntro": {
     "description": "The widgets page's introduction."
   },
@@ -8013,7 +8013,7 @@
   "@widgetKindFavoritesHint": {
     "description": "What the Favorites widget shows."
   },
-  "widgetKindProject": "Project",
+  "widgetKindProject": "List",
   "@widgetKindProject": {
     "description": "Widget kind: a project's open tasks."
   },
@@ -8062,7 +8062,7 @@
   "@widgetConfigureChoose": {
     "description": "Trailing text of a project, label or saved filter choice not picked yet."
   },
-  "widgetConfigureNoProjects": "This account has no projects to show.",
+  "widgetConfigureNoProjects": "This account has no lists to show.",
   "@widgetConfigureNoProjects": {
     "description": "Project picker without projects."
   },
@@ -9498,11 +9498,11 @@
   "@attachmentDownloadForbidden": {
     "description": "Snackbar after downloading an attachment failed because the user no longer has access to its task."
   },
-  "taskDuplicateForbidden": "You don't have permission to add tasks to this project.",
+  "taskDuplicateForbidden": "You don't have permission to add tasks to this list.",
   "@taskDuplicateForbidden": {
     "description": "Snackbar after duplicating a task failed because the user may not add tasks to the task's project (their access changed since the last sync)."
   },
-  "taskDuplicateArchived": "This project is archived, so its tasks can't be duplicated.",
+  "taskDuplicateArchived": "This list is archived, so its tasks can't be duplicated.",
   "@taskDuplicateArchived": {
     "description": "Snackbar after duplicating a task failed because its project was archived meanwhile."
   },
@@ -9510,11 +9510,11 @@
   "@taskDuplicateFileMissing": {
     "description": "Snackbar after duplicating a task failed because the file of one of its attachments is gone from the server's storage."
   },
-  "projectDuplicateFileMissing": "Couldn't duplicate the project: a file in it is missing from the server.",
+  "projectDuplicateFileMissing": "Couldn't duplicate the list: a file in it is missing from the server.",
   "@projectDuplicateFileMissing": {
     "description": "Error after duplicating a project failed because an attachment or background file in it is gone from the server's storage."
   },
-  "assigneePickerNoAccess": "No access to this project",
+  "assigneePickerNoAccess": "No access to this list",
   "@assigneePickerNoAccess": {
     "description": "Fragment without a period, inserted as the reason into assigneePickerFallback when the people of the task's project can't be searched (no access, or the project is gone)."
   },

@@ -409,7 +409,7 @@ void main() {
           projectTitle: 'Balcony',
         ): (
           'Balcony',
-          'Anna created the project Balcony',
+          'Anna created the list Balcony',
           'Anna hat die Liste Balcony erstellt',
         ),
         sampleNotification(
@@ -568,7 +568,7 @@ void main() {
             created: DateTime.utc(2026, 10, 13),
           ),
         ),
-        (title: 'Vikunja', body: 'Anna created the project unnamed'),
+        (title: 'Vikunja', body: 'Anna created the list unnamed'),
       );
     });
 

@@ -22,7 +22,7 @@ void main() {
 
   test('the restore paragraph of a project delete names the project, since '
       'it can follow the default-project paragraph', () {
-    expect(en.projectTrashRestorable, startsWith('The project '));
+    expect(en.projectTrashRestorable, startsWith('The list '));
     // This fork calls a project a list in German.
     expect(de.projectTrashRestorable, contains(' die Liste '));
   });
