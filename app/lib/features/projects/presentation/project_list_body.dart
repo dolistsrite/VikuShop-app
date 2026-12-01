@@ -401,42 +401,46 @@ class _ProjectListBodyState extends State<ProjectListBody> {
           lineBelow: lineAt == groups.length && index == groups.length - 1
               ? 16
               : null,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Also around a row that does not move, so that a task
-              // turning into the copy of one just marked done keeps its row.
-              LongPressDraggable<_RowDrag>(
-                data: _RowDrag(task),
-                maxSimultaneousDrags: movable ? 1 : 0,
-                dragAnchorStrategy: liftedAboveFinger,
-                feedback: LiftedRows(
-                  width: width,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final (i, row) in group.rows.indexed)
-                        _row(context, row, key: keys[i]),
-                    ],
+          // This fork: each task with its subtasks is a card of its own,
+          // as in MS To Do, instead of rows between dividers.
+          child: _TaskCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Also around a row that does not move, so that a task
+                // turning into the copy of one just marked done keeps its row.
+                LongPressDraggable<_RowDrag>(
+                  data: _RowDrag(task),
+                  maxSimultaneousDrags: movable ? 1 : 0,
+                  dragAnchorStrategy: liftedAboveFinger,
+                  feedback: LiftedRows(
+                    // As wide as the card it lifts from.
+                    width: width - 2 * _TaskCard.margin,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final (i, row) in group.rows.indexed)
+                          _row(context, row, key: keys[i]),
+                      ],
+                    ),
                   ),
+                  onDragStarted: () => _startDrag(task),
+                  onDragUpdate: _heldMoved,
+                  onDragEnd: (details) => _released(task, details),
+                  // Unlike onDragEnd, also called once the draggable is
+                  // unmounted.
+                  onDraggableCanceled: (_, _) {
+                    if (mounted) _endDrag();
+                  },
+                  child: LiftableRow(liftable: movable, child: top),
                 ),
-                onDragStarted: () => _startDrag(task),
-                onDragUpdate: _heldMoved,
-                onDragEnd: (details) => _released(task, details),
-                // Unlike onDragEnd, also called once the draggable is
-                // unmounted.
-                onDraggableCanceled: (_, _) {
-                  if (mounted) _endDrag();
-                },
-                child: LiftableRow(liftable: movable, child: top),
-              ),
-              for (final (i, row) in group.rows.indexed.skip(1)) ...[
-                _divider,
-                _row(context, row, key: keys[i]),
+                for (final (i, row) in group.rows.indexed.skip(1)) ...[
+                  _divider,
+                  _row(context, row, key: keys[i]),
+                ],
               ],
-              if (index < groups.length - 1) _divider,
-            ],
+            ),
           ),
         );
       },
@@ -466,13 +470,9 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       itemCount: rows.length,
       // The last row is wrapped too: a row that stops being the last
       // keeps its key, its place and so its state.
-      itemBuilder: (context, index) => Column(
+      itemBuilder: (context, index) => _TaskCard(
         key: ValueKey(('divided', keys[index])),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _row(context, rows[index], key: keys[index]),
-          if (index < rows.length - 1) _divider,
-        ],
+        child: _row(context, rows[index], key: keys[index]),
       ),
     );
   }
@@ -594,4 +594,26 @@ class ViewEmptyState extends StatelessWidget {
       ),
     };
   }
+}
+
+/// A task's card in this fork's list: a rounded surface a little apart
+/// from the next, as in MS To Do.
+class _TaskCard extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  /// On each side, between the list's edge and the card.
+  static const margin = 8.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: margin, vertical: 2),
+    child: Material(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
 }

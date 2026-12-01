@@ -1025,7 +1025,11 @@ void main() {
       final rows = find.byType(TaskRow).evaluate().toList();
       expect(rows, isNotEmpty);
       for (final row in rows) {
-        expectFillsBand(tester.getRect(_only(row)), band);
+        // This fork's list rows are cards, 8 in from the band.
+        expectFillsBand(tester.getRect(_only(row)), (
+          left: band.left + 8,
+          right: band.right - 8,
+        ));
       }
     });
 

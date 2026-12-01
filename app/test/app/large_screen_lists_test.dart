@@ -409,7 +409,8 @@ void main() {
         type: ProjectTasksScreen,
         open: (tester) => go(tester, AppRoutes.project(1)),
         rows: find.byType(TaskRow),
-        margin: 0,
+        // This fork's list rows are cards, 8 in from the band.
+        margin: 8,
         root: false,
         projectsTab: true,
       ),
@@ -571,7 +572,8 @@ void main() {
           final band = await openWork(tester);
 
           final row = tester.getRect(rowOf('Task 1'));
-          expectFillsBand(row, band);
+          // This fork's list rows are cards, 8 in from the band.
+          expectFillsBand(row, (left: band.left + 8, right: band.right - 8));
           final gesture = await tester.startGesture(row.center);
           await tester.pump(const Duration(milliseconds: 600));
           await gesture.moveBy(const Offset(0, 40));
@@ -660,7 +662,11 @@ void main() {
         ) async {
           final band = await openWork(tester);
           final listRow = tester.getRect(rowOf('Task 1'));
-          expectFillsBand(listRow, band);
+          // This fork's list rows are cards, 8 in from the band.
+          expectFillsBand(listRow, (
+            left: band.left + 8,
+            right: band.right - 8,
+          ));
 
           await tester.tap(find.text('Table'));
           await tester.pumpAndSettle();
@@ -671,7 +677,7 @@ void main() {
               find.byElementPredicate((e) => e == row),
             );
             expectFillsBand(rect, band);
-            expect(rect.width, moreOrLessEquals(listRow.width));
+            expect(rect.width, moreOrLessEquals(listRow.width + 16));
           }
         });
       },

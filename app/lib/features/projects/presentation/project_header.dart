@@ -19,8 +19,24 @@ class ProjectAppBarBottom extends StatelessWidget
     required this.progress,
     required this.textScaler,
     this.tabs,
+    this.title,
+    this.titleColor,
     super.key,
   });
+
+  /// This fork: the list's title, large in its colour above the rest, as
+  /// in MS To Do; the app bar itself then shows none.
+  final String? title;
+  final Color? titleColor;
+
+  static const _titleSize = 28.0;
+  static const _titleLineHeight = 1.25;
+  static const _titleBottom = 8.0;
+
+  double get _titleHeight => title == null
+      ? 0
+      : (textScaler.scale(_titleSize) * _titleLineHeight).ceilToDouble() +
+            _titleBottom;
 
   /// Null or without tasks: no progress line, as in a window too short
   /// to spare it ([showsProgressIn]).
@@ -38,7 +54,8 @@ class ProjectAppBarBottom extends StatelessWidget
 
   @override
   Size get preferredSize => Size.fromHeight(
-    (_showsProgress ? ProjectProgressLine.heightFor(textScaler) : 0) +
+    _titleHeight +
+        (_showsProgress ? ProjectProgressLine.heightFor(textScaler) : 0) +
         (tabs == null ? 0 : _tabsHeight) +
         SyncProgressBar.height,
   );
@@ -68,6 +85,34 @@ class ProjectAppBarBottom extends StatelessWidget
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (title case final title?)
+                  SizedBox(
+                    height: _titleHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        0,
+                        16,
+                        _titleBottom,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        headingLevel: 1,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                fontSize: _titleSize,
+                                height: _titleLineHeight,
+                                fontWeight: FontWeight.w600,
+                                color: titleColor,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (progress != null && _showsProgress)
                   SizedBox(
                     height: ProjectProgressLine.heightFor(textScaler),
