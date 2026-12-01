@@ -560,7 +560,7 @@
   },
   "reauthAction": "Erneut anmelden",
   "tabOverview": "Überblick",
-  "tabProjects": "Projekte",
+  "tabProjects": "Listen",
   "tabAccount": "Account",
   "accountsHeading": "Accounts",
   "accountSwitcherButton": "Accounts, angemeldet als {name} auf {host}",
@@ -674,9 +674,9 @@
   "sectionNextSevenDays": "Nächste 7 Tage",
   "sectionLater": "Später",
   "sectionNoDueDate": "Ohne Fälligkeit",
-  "projectsLoading": "Deine Projekte werden geladen …",
-  "projectsEmptyTitle": "Noch keine Projekte",
-  "projectsEmptyBody": "Erstelle dein erstes Projekt, um Aufgaben hinzuzufügen.",
+  "projectsLoading": "Deine Listen werden geladen …",
+  "projectsEmptyTitle": "Noch keine Listen",
+  "projectsEmptyBody": "Erstelle deine erste Liste, um Aufgaben hinzuzufügen.",
   "@projectsEmptyBody": {
     "description": "Body of the Projects tab's empty state when the account has no projects."
   },
@@ -685,12 +685,12 @@
   "@projectsFavouriteTasks": {
     "description": "The row of the Favorites list in the Favorites section of the Projects tab; the list's own title is projectFavouritesTitle."
   },
-  "projectsAllHeading": "Alle Projekte",
-  "projectsNoneOpenTitle": "Kein Projekt geöffnet",
+  "projectsAllHeading": "Alle Listen",
+  "projectsNoneOpenTitle": "Keine Liste geöffnet",
   "@projectsNoneOpenTitle": {
     "description": "Title beside the Projects tab's list on wide windows while no project, saved filter or Favorites list is open."
   },
-  "projectsNoneOpenBody": "Öffne ein Projekt aus der Liste, um seine Aufgaben hier zu sehen.",
+  "projectsNoneOpenBody": "Öffne eine Liste aus der Übersicht, um ihre Aufgaben hier zu sehen.",
   "@projectsNoneOpenBody": {
     "description": "Body below projectsNoneOpenTitle."
   },
@@ -698,12 +698,12 @@
   "@projectsShowSavedFilters": {
     "description": "Checked item in the Projects tab's menu: whether the Saved filters section and favorite saved filters show."
   },
-  "projectsShowArchived": "Archivierte Projekte anzeigen",
+  "projectsShowArchived": "Archivierte Listen anzeigen",
   "projectArchived": "Archiviert",
   "@projectArchived": {
     "description": "Semantic label of the icon on an archived project in the project tree."
   },
-  "projectArchivedNote": "Dieses Projekt ist schreibgeschützt, weil es archiviert ist: keine neuen Aufgaben, keine Änderungen.",
+  "projectArchivedNote": "Diese Liste ist schreibgeschützt, weil sie archiviert ist: keine neuen Aufgaben, keine Änderungen.",
   "savedFiltersHeading": "Gespeicherte Filter",
   "savedFilterUnknownTitle": "Gespeicherter Filter",
   "@savedFilterUnknownTitle": {
@@ -878,8 +878,8 @@
   "@projectMovedToTopLevel": {
     "description": "Announced to screen readers once a subproject was dragged to the top level of the project tree."
   },
-  "projectMoveNeedsConnection": "Zum Verschieben eines Projekts brauchst du eine Verbindung zum Server.",
-  "projectMoveWait": "Ein Projekt wird noch verschoben",
+  "projectMoveNeedsConnection": "Zum Verschieben einer Liste brauchst du eine Verbindung zum Server.",
+  "projectMoveWait": "Eine Liste wird noch verschoben",
   "@projectMoveWait": {
     "description": "Announced to screen readers when a project is to be moved while the server has not yet confirmed the previous move; nothing moves."
   },
@@ -887,18 +887,18 @@
   "@projectMoveUnconfirmed": {
     "description": "The server did not answer in time and may have moved the project anyway."
   },
-  "projectMoveAdminOnly": "Nur Projekt-Admins können ein Projekt unter ein anderes verschieben.",
-  "projectMoveForbidden": "Du darfst dieses Projekt nicht verschieben.",
-  "projectMoveArchived": "Archivierte Projekte lassen sich nicht verschieben und nehmen keine Projekte auf.",
-  "projectMoveNotPossible": "Dorthin lässt sich das Projekt nicht verschieben.",
+  "projectMoveAdminOnly": "Nur Listen-Admins können eine Liste unter eine andere verschieben.",
+  "projectMoveForbidden": "Du darfst diese Liste nicht verschieben.",
+  "projectMoveArchived": "Archivierte Listen lassen sich nicht verschieben und nehmen keine Listen auf.",
+  "projectMoveNotPossible": "Dorthin lässt sich die Liste nicht verschieben.",
   "@projectMoveNotPossible": {
     "description": "The server refused the new parent: the project itself, one of its subprojects or a saved filter."
   },
-  "projectMoveNoRoomAtTop": "Über dem ersten Projekt hier ist kein Platz mehr. Verschiebe zuerst das erste Projekt nach unten, dann entsteht Platz.",
+  "projectMoveNoRoomAtTop": "Über der ersten Liste hier ist kein Platz mehr. Verschiebe zuerst die erste Liste nach unten, dann entsteht Platz.",
   "@projectMoveNoRoomAtTop": {
     "description": "After many moves to the top of a level of the project tree, no position is left above its first project; the move is refused until the user moves that first project down."
   },
-  "projectMoveGone": "Das Projekt oder sein neues übergeordnetes Projekt gibt es nicht mehr.",
+  "projectMoveGone": "Die Liste oder ihre neue übergeordnete Liste gibt es nicht mehr.",
   "projectMoveRefused": "Der Server hat das Verschieben abgelehnt: {message}",
   "@projectMoveRefused": {
     "description": "The server's own reason, untranslated, when the app has no words for it.",
@@ -909,8 +909,8 @@
       }
     }
   },
-  "projectMoveFailed": "Das Projekt konnte nicht verschoben werden.",
-  "projectUnknownTitle": "Projekt",
+  "projectMoveFailed": "Die Liste konnte nicht verschoben werden.",
+  "projectUnknownTitle": "Liste",
   "@projectUnknownTitle": {
     "description": "App bar title while the project of a task list is not in the local project list."
   },
@@ -920,12 +920,12 @@
   },
   "projectTasksLoading": "Aufgaben werden geladen …",
   "projectTasksEmptyTitle": "Keine offenen Aufgaben",
-  "projectTasksEmptyBody": "In diesem Projekt ist alles erledigt. Schalte „Erledigte anzeigen“ ein, um die erledigten Aufgaben zu sehen.",
+  "projectTasksEmptyBody": "In dieser Liste ist alles erledigt. Schalte „Erledigte anzeigen“ ein, um die erledigten Aufgaben zu sehen.",
   "@projectTasksEmptyBody": {
     "description": "Body of a project's empty state when all its tasks are done and done tasks are hidden. Show done is the name of the chip that shows them."
   },
   "projectTasksEmptyAllTitle": "Keine Aufgaben",
-  "projectTasksEmptyAllBody": "Dieses Projekt hat noch keine Aufgaben.",
+  "projectTasksEmptyAllBody": "Diese Liste hat noch keine Aufgaben.",
   "moreActions": "Mehr",
   "@moreActions": {
     "description": "Tooltip of the overflow menu button."
@@ -1377,10 +1377,10 @@
   },
   "firstSyncCancel": "Abbrechen und abmelden",
   "syncPhaseAccount": "Account wird geprüft …",
-  "syncPhaseProjects": "Projekte werden geladen …",
+  "syncPhaseProjects": "Listen werden geladen …",
   "syncPhaseLabels": "Labels werden geladen …",
   "syncPhaseTasks": "Aufgaben werden geladen …",
-  "syncPhaseArchivedTasks": "Archivierte Projekte werden geladen …",
+  "syncPhaseArchivedTasks": "Archivierte Listen werden geladen …",
   "syncPhaseDelta": "Änderungen werden geladen …",
   "syncPhaseReconcile": "Gelöschte Aufgaben werden gesucht …",
   "syncPhaseFinishing": "Fast fertig …",
@@ -1775,9 +1775,9 @@
   "accountSyncProblems": "Synchronisierungsprobleme",
   "syncProblemUpdateFailed": "Die Änderung konnte nicht gespeichert werden.",
   "syncProblemDeleteFailed": "Die Aufgabe konnte nicht gelöscht werden.",
-  "syncProblemForbidden": "Du hast keinen Zugriff mehr auf das Projekt der Aufgabe.",
-  "syncProblemProjectMissing": "Das Projekt der Aufgabe gibt es auf dem Server nicht mehr.",
-  "syncProblemProjectInTrash": "Das Projekt der Aufgabe ist auf dem Server im Papierkorb.",
+  "syncProblemForbidden": "Du hast keinen Zugriff mehr auf die Liste der Aufgabe.",
+  "syncProblemProjectMissing": "Die Liste der Aufgabe gibt es auf dem Server nicht mehr.",
+  "syncProblemProjectInTrash": "Die Liste der Aufgabe ist auf dem Server im Papierkorb.",
   "@syncProblemProjectInTrash": {
     "description": "Entry in the Sync problems section of the Account tab: the task's project is in the server's trash."
   },
@@ -1788,7 +1788,7 @@
   },
   "syncProblemLabelMissing": "Eines ihrer Labels gibt es auf dem Server nicht mehr.",
   "syncProblemUserMissing": "Eine der zugewiesenen Personen gibt es auf dem Server nicht mehr.",
-  "syncProblemProjectArchived": "Das Projekt der Aufgabe ist archiviert.",
+  "syncProblemProjectArchived": "Die Liste der Aufgabe ist archiviert.",
   "syncProblemRelatedTaskMissing": "Eine verknüpfte Aufgabe gibt es auf dem Server nicht mehr.",
   "syncProblemRelationCycle": "Die Verknüpfung würde einen Kreis aus Aufgaben ergeben.",
   "syncProblemRelationToItself": "Eine Aufgabe kann nicht mit sich selbst verknüpft werden.",
@@ -1802,7 +1802,7 @@
   },
   "syncProblemRejected": "Der Server hat die Änderung abgelehnt.",
   "syncProblemUnexpected": "Der Server hat unerwartet geantwortet.",
-  "syncProblemCreateUnconfirmed": "Die Aufgabe ist möglicherweise bereits auf dem Server. Dein Entwurf und seine Änderungen bleiben auf diesem Gerät. Prüfe das Projekt, bevor du den Entwurf verwirfst oder die Aufgabe erneut erstellst.",
+  "syncProblemCreateUnconfirmed": "Die Aufgabe ist möglicherweise bereits auf dem Server. Dein Entwurf und seine Änderungen bleiben auf diesem Gerät. Prüfe die Liste, bevor du den Entwurf verwirfst oder die Aufgabe erneut erstellst.",
   "syncProblemUploadUnconfirmed": "„{name}“ ist möglicherweise bereits auf dem Server. Du kannst die lokale Kopie auf deinem Gerät speichern. Bei einem erneuten Versuch wird der Anhang geprüft, ohne eine weitere Kopie hochzuladen.",
   "@syncProblemUploadUnconfirmed": {
     "placeholders": {
@@ -1860,9 +1860,9 @@
   "taskEditGoneBody": "Diese Aufgabe gibt es auf diesem Gerät nicht mehr.",
   "taskEditTitleLabel": "Titel",
   "taskEditTitleRequired": "Gib einen Titel ein.",
-  "taskEditProject": "Projekt",
-  "taskEditProjectPickerTitle": "Projekt wählen",
-  "taskEditProjectSemantics": "Projekt: {project}",
+  "taskEditProject": "Liste",
+  "taskEditProjectPickerTitle": "Liste wählen",
+  "taskEditProjectSemantics": "Liste: {project}",
   "@taskEditProjectSemantics": {
     "description": "Screen reader: the project field of the new-task sheet and of the task edit page, and the project chip of the Quick Add preview and the share sheet; project is the project's title, for example Inbox.",
     "placeholders": {
@@ -2011,7 +2011,7 @@
     "description": "Text of the question newTaskDiscardTitle: the title and the description typed in the new-task sheet, not added yet."
   },
   "newTaskPickDate": "Datum wählen …",
-  "newTaskNoProject": "Kein Projekt",
+  "newTaskNoProject": "Keine Liste",
   "newTaskCreated": "„{title}“ hinzugefügt",
   "@newTaskCreated": {
     "description": "Snackbar after adding a task, or the note under the new-task sheet's title field while the sheet stays open for the next task (newTaskKeepOpen); title is the task's title, for example Buy milk.",
@@ -2062,11 +2062,11 @@
       }
     }
   },
-  "newTaskNoProjectError": "Es gibt noch kein Projekt für neue Aufgaben. Erstelle zuerst eins im Tab „Projekte“.",
+  "newTaskNoProjectError": "Es gibt noch keine Liste für neue Aufgaben. Erstelle zuerst eine im Tab „Listen“.",
   "@newTaskNoProjectError": {
     "description": "Error on the new-task sheet, and the text of a home-screen widget, when the account has no project tasks can be added to."
   },
-  "newTaskNoProjectGuest": "Über diesen geteilten Link kannst du keine Aufgaben hinzufügen: Er ist schreibgeschützt, oder das Projekt ist archiviert.",
+  "newTaskNoProjectGuest": "Über diesen geteilten Link kannst du keine Aufgaben hinzufügen: Er ist schreibgeschützt, oder die Liste ist archiviert.",
   "@newTaskNoProjectGuest": {
     "description": "Error on the new-task sheet, and the text of the New task home-screen widget, for a link-share guest whose shared project takes no new tasks: the link is read-only, or the project is archived. A guest cannot create projects, so unlike newTaskNoProjectError it does not point to the Projects tab. Read-only is hyphenated after “is”; “Read only” is the permission's name."
   },
@@ -2163,7 +2163,7 @@
       }
     }
   },
-  "quickAddProjectAmbiguous": "Mehrere Projekte heißen „{project}“. Entferne es und wähle das Projekt unten.",
+  "quickAddProjectAmbiguous": "Mehrere Listen heißen „{project}“. Entferne den Namen und wähle die Liste unten.",
   "@quickAddProjectAmbiguous": {
     "description": "Warning chip for a +project whose title several projects share and that nothing else tells apart; the first is used.",
     "placeholders": {
@@ -2173,7 +2173,7 @@
       }
     }
   },
-  "quickAddProjectNotFound": "Projekt „{project}“ nicht gefunden",
+  "quickAddProjectNotFound": "Liste „{project}“ nicht gefunden",
   "@quickAddProjectNotFound": {
     "description": "Warning chip for a +project that matches no project; the text stays in the title.",
     "placeholders": {
@@ -2183,7 +2183,7 @@
       }
     }
   },
-  "quickAddProjectReadOnly": "Projekt „{project}“ ist schreibgeschützt",
+  "quickAddProjectReadOnly": "Liste „{project}“ ist schreibgeschützt",
   "@quickAddProjectReadOnly": {
     "description": "Warning chip for a +project that names only projects the user may read but not add tasks to; the text stays in the title. Read-only is hyphenated after “is”, as in “This project is read-only”; “Read only” is the permission's name.",
     "placeholders": {
@@ -2278,8 +2278,8 @@
       }
     }
   },
-  "quickAddHelpProjectTitle": "Projekt",
-  "quickAddHelpProjectBody": "{prefix} und Titel oder Bezeichner eines Projekts. Ohne Angabe landet die Aufgabe im Projekt, das unter dem Feld steht.",
+  "quickAddHelpProjectTitle": "Liste",
+  "quickAddHelpProjectBody": "{prefix} und Titel oder Bezeichner einer Liste. Ohne Angabe landet die Aufgabe in der Liste, die unter dem Feld steht.",
   "@quickAddHelpProjectBody": {
     "description": "Text of the Project section of the Quick Add help sheet, starting with the project prefix; prefix is that prefix, for example +, kept as it is.",
     "placeholders": {
@@ -2497,7 +2497,7 @@
     "description": "Screen reader label of the dot on an unread notification."
   },
   "inboxTaskNotLocal": "Diese Aufgabe ist nicht auf diesem Gerät",
-  "inboxProjectNotLocal": "Dieses Projekt ist nicht auf diesem Gerät",
+  "inboxProjectNotLocal": "Diese Liste ist nicht auf diesem Gerät",
   "inboxSomeone": "Jemand",
   "@inboxSomeone": {
     "description": "Stands in for the person who did something when the server did not say who."
@@ -2866,7 +2866,7 @@
       }
     }
   },
-  "activityNotificationProjectCreated": "{name} hat das Projekt {project} erstellt",
+  "activityNotificationProjectCreated": "{name} hat die Liste {project} erstellt",
   "@activityNotificationProjectCreated": {
     "description": "Body of an OS notification; the title is the project's title.",
     "placeholders": {
@@ -3127,8 +3127,8 @@
   "@unfollowTask": {
     "description": "Tooltip of the task sheet's follow bell while the user follows the task; screen readers hear the bell as the switch followTask instead."
   },
-  "followProject": "Projekt folgen",
-  "unfollowProject": "Projekt nicht mehr folgen",
+  "followProject": "Liste folgen",
+  "unfollowProject": "Liste nicht mehr folgen",
   "followNeedsConnection": "Zum Folgen brauchst du eine Verbindung zum Server.",
   "@followNeedsConnection": {
     "description": "Error when following or unfollowing a task or project failed because there is no connection to the server. Following gets the user notified about its activity and, on Vikunja 2.8.0 and later, about its reminders, on this device too."
@@ -3143,7 +3143,7 @@
   "@followChecking": {
     "description": "Label of the follow bell and of the project menu item while the follow state is being read from the server."
   },
-  "followingViaProject": "Du folgst dem Projekt {project}",
+  "followingViaProject": "Du folgst der Liste {project}",
   "@followingViaProject": {
     "description": "Under the task title when the user follows the task through its project.",
     "placeholders": {
@@ -3153,12 +3153,12 @@
       }
     }
   },
-  "followingViaSomeProject": "Du folgst über ein Projekt",
+  "followingViaSomeProject": "Du folgst über eine Liste",
   "@followingViaSomeProject": {
     "description": "Under the task title when the user follows the task through a project whose title the app does not know. On a server older than Vikunja 2.6.0 also the tooltip of the follow bell, and the label of a project's follow item, for a follow through the project or a parent project, which only unfollowing that project stops there."
   },
   "followInheritedTaskTitle": "Dieser Aufgabe nicht mehr folgen?",
-  "followInheritedTaskBody": "Du folgst dem Projekt „{project}“, zu dem diese Aufgabe gehört. Du bekommst dann zu dieser Aufgabe keine Benachrichtigungen mehr, folgst dem Projekt aber weiter.",
+  "followInheritedTaskBody": "Du folgst der Liste „{project}“, zu der diese Aufgabe gehört. Du bekommst dann zu dieser Aufgabe keine Benachrichtigungen mehr, folgst der Liste aber weiter.",
   "@followInheritedTaskBody": {
     "description": "Body of the confirmation for unfollowing a task the user follows through its project; project is the project's title, for example Work.",
     "placeholders": {
@@ -3168,8 +3168,8 @@
       }
     }
   },
-  "followInheritedProjectTitle": "Diesem Projekt nicht mehr folgen?",
-  "followInheritedProjectBody": "Du folgst dem übergeordneten Projekt „{project}“. Du bekommst dann zu diesem Projekt keine Benachrichtigungen mehr, folgst „{project}“ aber weiter.",
+  "followInheritedProjectTitle": "Dieser Liste nicht mehr folgen?",
+  "followInheritedProjectBody": "Du folgst der übergeordneten Liste „{project}“. Du bekommst dann zu dieser Liste keine Benachrichtigungen mehr, folgst „{project}“ aber weiter.",
   "@followInheritedProjectBody": {
     "description": "Body of the confirmation for unfollowing a project the user follows through its parent project; project is the parent's title, for example Work.",
     "placeholders": {
@@ -3180,7 +3180,7 @@
     }
   },
   "followInheritedConfirm": "Nicht mehr folgen",
-  "followInheritedFixed": "Du folgst dem Projekt „{project}“, zu dem das gehört. Dieser Server kann das Folgen nur für das ganze Projekt beenden; folge stattdessen „{project}“ nicht mehr.",
+  "followInheritedFixed": "Du folgst der Liste „{project}“, zu der das gehört. Dieser Server kann das Folgen nur für die ganze Liste beenden; folge stattdessen „{project}“ nicht mehr.",
   "@followInheritedFixed": {
     "description": "Shown on a tap of the follow bell of a task, or of a project's follow item, that the user follows through its project or a parent project, on a server older than Vikunja 2.6.0, which cannot stop following just one task or subproject; project is that project's title, for example Work.",
     "placeholders": {
@@ -3190,8 +3190,8 @@
       }
     }
   },
-  "projectFollowed": "Du folgst jetzt diesem Projekt",
-  "projectUnfollowed": "Du folgst diesem Projekt nicht mehr",
+  "projectFollowed": "Du folgst jetzt dieser Liste",
+  "projectUnfollowed": "Du folgst dieser Liste nicht mehr",
   "newTaskTreeCount": "{count, plural, one{{count} Aufgabe} other{{count} Aufgaben}}, {subtasks, plural, one{{subtasks} davon als Unteraufgabe} other{{subtasks} davon als Unteraufgaben}} · die erste:",
   "@newTaskTreeCount": {
     "description": "Above the preview of the first line once indented lines are pasted: indented lines become subtasks of the line above.",
@@ -3738,7 +3738,7 @@
   "@boardColumnDeleteLast": {
     "description": "Under the disabled \"Delete\" item of the only column of a kanban board."
   },
-  "boardColumnDeleteMoveTasksFirst": "Verschiebe ihre Aufgaben zuerst in eine andere Spalte: Löschst du die Spalte jetzt, landen sie in keiner Spalte, und nur Projekt-Admins können eine andere Standardspalte festlegen.",
+  "boardColumnDeleteMoveTasksFirst": "Verschiebe ihre Aufgaben zuerst in eine andere Spalte: Löschst du die Spalte jetzt, landen sie in keiner Spalte, und nur Listen-Admins können eine andere Standardspalte festlegen.",
   "@boardColumnDeleteMoveTasksFirst": {
     "description": "Under the disabled \"Delete\" item of a kanban column, for someone with write but not admin permission on the project (a link-share guest by its share's permission), and as the error when the server refused that new default: the leftmost column, which gets new tasks while no other column is the chosen default, holds tasks; deleting it would leave them in no column unless another column became the default first, which only project admins may choose. Once its tasks are in other columns, it can be deleted."
   },
@@ -3833,7 +3833,7 @@
   "@boardColumnUnconfirmed": {
     "description": "A change to a kanban column timed out; the server may have made it."
   },
-  "boardColumnAdminOnly": "Nur Projekt-Admins können die Erledigt- oder Standardspalte festlegen.",
+  "boardColumnAdminOnly": "Nur Listen-Admins können die Erledigt- oder Standardspalte festlegen.",
   "@boardColumnAdminOnly": {
     "description": "Error when choosing a kanban board's done column (tasks moved there are marked done) or default column (new tasks go there) failed because the user is not an admin of the project."
   },
@@ -3878,7 +3878,7 @@
   "boardColumnForbidden": "Du darfst die Spalten dieses Boards nicht ändern.",
   "boardColumnLastOne": "Ein Board braucht mindestens eine Spalte.",
   "boardColumnsAtMaximum": "Dieses Board hat schon so viele Spalten, wie der Server erlaubt.",
-  "boardColumnArchived": "Dieses Projekt ist archiviert, deshalb lassen sich seine Spalten nicht ändern.",
+  "boardColumnArchived": "Diese Liste ist archiviert, deshalb lassen sich ihre Spalten nicht ändern.",
   "boardColumnInvalid": "Der Server hat diesen Titel oder dieses Limit nicht angenommen.",
   "boardColumnChangeRefused": "Der Server hat die Änderung abgelehnt: {message}",
   "@boardColumnChangeRefused": {
@@ -4152,7 +4152,7 @@
   "attachmentNeedsConnection": "Dafür ist eine Verbindung zum Server nötig.",
   "attachmentUnconfirmed": "Die Änderung konnte nicht bestätigt werden. Prüfe die Verbindung und versuche es erneut.",
   "attachmentForbidden": "Du darfst die Anhänge dieser Aufgabe nicht ändern.",
-  "attachmentArchived": "Dieses Projekt ist archiviert, deshalb können seine Anhänge nicht geändert werden.",
+  "attachmentArchived": "Diese Liste ist archiviert, deshalb können ihre Anhänge nicht geändert werden.",
   "attachmentGone": "Den Anhang gibt es nicht mehr.",
   "attachmentsDisabled": "Anhänge sind auf diesem Server deaktiviert.",
   "attachmentFileTooLarge": "Die Datei ist zu groß für den Server.",
@@ -4263,7 +4263,7 @@
     }
   },
   "shareFailed": "Das Geteilte konnte nicht hinzugefügt werden.",
-  "shareReadOnlyAccount": "Dieser Account kann seine Projekte nur lesen, daher kann das Geteilte nicht hinzugefügt werden.",
+  "shareReadOnlyAccount": "Dieser Account kann seine Listen nur lesen, daher kann das Geteilte nicht hinzugefügt werden.",
   "@shareReadOnlyAccount": {
     "description": "Note in the sheet for what another app shared, in place of its fields, when the account it goes to may only read each of its projects, such as a guest of a read-only shared link: no task can be created or added to."
   },
@@ -4427,7 +4427,7 @@
       }
     }
   },
-  "taskDetailOpenProjectHint": "Öffnet das Projekt",
+  "taskDetailOpenProjectHint": "Öffnet die Liste",
   "@taskDetailOpenProjectHint": {
     "description": "Screen reader hint on a project in the task's project path."
   },
@@ -4436,7 +4436,7 @@
   "@taskOpenInTrash": {
     "description": "Snackbar when a task opened from a link, a notification or the inbox's deleted entry is in the server's trash."
   },
-  "taskOpenProjectInTrash": "Das Projekt dieser Aufgabe ist im Papierkorb",
+  "taskOpenProjectInTrash": "Die Liste dieser Aufgabe ist im Papierkorb",
   "@taskOpenProjectInTrash": {
     "description": "Snackbar when the project of a task opened from a link or notification is in the server's trash."
   },
@@ -4469,7 +4469,7 @@
   },
   "deepLinkSwitchAccountTitle": "Account wechseln?",
   "deepLinkSwitchAccountBody": "Diese Aufgabe ist in einem anderen deiner Accounts. Wähl ihn aus, um zu wechseln und die Aufgabe zu öffnen.",
-  "projectNew": "Neues Projekt",
+  "projectNew": "Neue Liste",
   "@projectNew": {
     "description": "Add button in the Projects tab's app bar and empty state, and the title of the sheet that creates a project."
   },
@@ -4481,7 +4481,7 @@
   "@projectCreating": {
     "description": "The disabled confirm button while the server creates the project."
   },
-  "projectCreated": "Projekt erstellt",
+  "projectCreated": "Liste erstellt",
   "projectTitleLabel": "Titel",
   "@projectTitleLabel": {
     "description": "Title field of the project and view forms."
@@ -4491,11 +4491,11 @@
   "@projectTitleRequired": {
     "description": "Error of an empty title field: in the project forms, the view form and the saved filter form."
   },
-  "projectParentLabel": "Übergeordnetes Projekt",
+  "projectParentLabel": "Übergeordnete Liste",
   "@projectParentLabel": {
     "description": "Row of the project forms that picks the parent, and the title of the picker."
   },
-  "projectParentAdminOnly": "Nur Projekt-Admins können das übergeordnete Projekt ändern.",
+  "projectParentAdminOnly": "Nur Listen-Admins können die übergeordnete Liste ändern.",
   "@projectParentAdminOnly": {
     "description": "Under the locked Parent project row of the project edit page, when the user is not an admin of the project: the server lets only admins move a project under another one or out to the top level."
   },
@@ -4507,50 +4507,50 @@
   "@projectEdit": {
     "description": "Project menu item that opens the edit page; also a view's option."
   },
-  "projectEditTitle": "Projekt bearbeiten",
+  "projectEditTitle": "Liste bearbeiten",
   "projectSave": "Speichern",
   "projectSaving": "Wird gespeichert …",
   "@projectSaving": {
     "description": "While a project or view change is on its way to the server."
   },
-  "projectEditSaved": "Projekt gespeichert",
-  "projectEditDiscardBody": "Deine Änderungen an diesem Projekt gehen verloren.",
-  "projectIdentifierLabel": "Projektbezeichner",
-  "projectIdentifierHelp": "Bis zu 10 Zeichen, eindeutig auf dem Server. Wird in Aufgabenlinks wie PROJ-12 verwendet. Lass das Feld leer, wenn das Projekt keinen haben soll.",
+  "projectEditSaved": "Liste gespeichert",
+  "projectEditDiscardBody": "Deine Änderungen an dieser Liste gehen verloren.",
+  "projectIdentifierLabel": "Listenbezeichner",
+  "projectIdentifierHelp": "Bis zu 10 Zeichen, eindeutig auf dem Server. Wird in Aufgabenlinks wie PROJ-12 verwendet. Lass das Feld leer, wenn die Liste keinen haben soll.",
   "@projectIdentifierHelp": {
     "description": "Helper text under the identifier field of the project edit page. The web's task links name a task by the project's identifier followed by the task's number; the app does not show them."
   },
   "projectIdentifierTaken": "Dieser Bezeichner wird schon verwendet. Bezeichner sind auf dem ganzen Server eindeutig.",
-  "projectIdentifierTakenTrash": "Dieser Bezeichner wird schon verwendet. Bezeichner sind auf dem ganzen Server eindeutig, und ein Projekt im Papierkorb behält seinen Bezeichner 30 Tage lang.",
+  "projectIdentifierTakenTrash": "Dieser Bezeichner wird schon verwendet. Bezeichner sind auf dem ganzen Server eindeutig, und eine Liste im Papierkorb behält ihren Bezeichner 30 Tage lang.",
   "@projectIdentifierTakenTrash": {
     "description": "Error of the identifier field of the project edit page on servers that support the trash; also announced."
   },
-  "projectGoneTitle": "Dieses Projekt gibt es nicht mehr",
+  "projectGoneTitle": "Diese Liste gibt es nicht mehr",
   "projectGoneBody": "Vielleicht wurde es gelöscht, hier oder im Web.",
   "projectViews": "Ansichten",
   "@projectViews": {
     "description": "Project menu item and title of the page that manages the project's views."
   },
   "projectDuplicate": "Duplizieren",
-  "projectDuplicateTitle": "Projekt duplizieren",
-  "projectDuplicateBody": "Die Kopie bekommt die Aufgaben, Ansichten und Spalten dieses Projekts, aber nicht seine Unterprojekte. Wähl das Projekt, in das sie kommt:",
+  "projectDuplicateTitle": "Liste duplizieren",
+  "projectDuplicateBody": "Die Kopie bekommt die Aufgaben, Ansichten und Spalten dieser Liste, aber nicht ihre Unterlisten. Wähl die Liste, in die sie kommt:",
   "projectDuplicateShares": "Auch die Freigaben kopieren",
   "projectDuplicateSharesHint": "Personen, Teams und Linkfreigaben. Jede Linkfreigabe wird zu einem neuen öffentlichen Link auf die Kopie.",
   "projectDuplicating": "Wird dupliziert …",
   "@projectDuplicating": {
     "description": "The disabled confirm button while the server copies the project and the app syncs the copy."
   },
-  "projectDuplicated": "Projekt dupliziert",
+  "projectDuplicated": "Liste dupliziert",
   "projectArchive": "Archivieren",
   "projectUnarchive": "Archivierung aufheben",
-  "projectArchiveTitle": "Dieses Projekt archivieren?",
-  "projectUnarchiveTitle": "Archivierung dieses Projekts aufheben?",
+  "projectArchiveTitle": "Diese Liste archivieren?",
+  "projectUnarchiveTitle": "Archivierung dieser Liste aufheben?",
   "projectArchiveBody": "Es ist dann schreibgeschützt: keine Änderungen und keine neuen Aufgaben, solange es archiviert ist. Seine Unterprojekte werden ebenfalls archiviert.",
   "projectUnarchiveBody": "Du kannst es wieder bearbeiten und Aufgaben darin erstellen. Auch bei seinen Unterprojekten wird die Archivierung aufgehoben.",
   "@projectUnarchiveBody": {
     "description": "Body of the confirmation for unarchiving a project."
   },
-  "projectArchivedDone": "Projekt archiviert",
+  "projectArchivedDone": "Liste archiviert",
   "projectUnarchivedDone": "Archivierung aufgehoben",
   "projectArchiveDefaultHint": "Dein Standardprojekt lässt sich nicht archivieren.",
   "projectNewSubproject": "Neues Unterprojekt",
@@ -4645,20 +4645,20 @@
       }
     }
   },
-  "projectTrashRestorable": "Im Tab „Account“ lässt sich das Projekt 30 Tage lang aus dem Papierkorb wiederherstellen.",
+  "projectTrashRestorable": "Im Tab „Account“ lässt sich die Liste 30 Tage lang aus dem Papierkorb wiederherstellen.",
   "@projectTrashRestorable": {
     "description": "Last paragraph of the confirmation for deleting a project on servers that support the trash."
   },
-  "projectDeleted": "Projekt gelöscht",
-  "projectMovedToTrash": "Projekt in den Papierkorb verschoben",
+  "projectDeleted": "Liste gelöscht",
+  "projectMovedToTrash": "Liste in den Papierkorb verschoben",
   "@projectMovedToTrash": {
     "description": "Snackbar after a project was deleted on a server that supports the trash, with an Undo action."
   },
-  "projectRestored": "Projekt wiederhergestellt",
+  "projectRestored": "Liste wiederhergestellt",
   "@projectRestored": {
     "description": "Snackbar after Undo brought a deleted project back; also announced on the trash page after Restore."
   },
-  "projectChangeNeedsConnection": "Zum Verwalten von Projekten brauchst du eine Verbindung zum Server.",
+  "projectChangeNeedsConnection": "Zum Verwalten von Listen brauchst du eine Verbindung zum Server.",
   "projectChangeUnconfirmed": "Die Änderung ließ sich nicht bestätigen. Prüf deine Verbindung und zieh nach unten, um neu zu laden.",
   "@projectChangeUnconfirmed": {
     "description": "The request timed out; the server may have made the change."
@@ -4667,22 +4667,22 @@
   "@projectFormUnconfirmed": {
     "description": "A form's request (new project, duplicate, edit, view) timed out; the server may have made the change, and trying again could make it twice."
   },
-  "projectChangeForbidden": "Du darfst dieses Projekt nicht ändern.",
-  "projectCreateForbidden": "Du darfst dort kein Projekt hinzufügen.",
-  "projectDeleteAdminOnly": "Nur Projekt-Admins können ein Projekt löschen.",
-  "projectViewsAdminOnly": "Nur Projekt-Admins können Ansichten ändern.",
+  "projectChangeForbidden": "Du darfst diese Liste nicht ändern.",
+  "projectCreateForbidden": "Du darfst dort keine Liste hinzufügen.",
+  "projectDeleteAdminOnly": "Nur Listen-Admins können eine Liste löschen.",
+  "projectViewsAdminOnly": "Nur Listen-Admins können Ansichten ändern.",
   "projectDeleteDefault": "Das ist das Standardprojekt einer Person. Nur sie selbst kann es löschen.",
   "projectArchiveDefault": "Das ist das Standardprojekt einer Person, deshalb lässt es sich nicht archivieren.",
-  "projectUnarchiveParentFirst": "Sein übergeordnetes Projekt ist archiviert. Heb zuerst dort die Archivierung auf.",
-  "projectChangeArchived": "Dieses Projekt ist archiviert. Heb die Archivierung auf, um es zu ändern.",
-  "projectParentArchived": "Das übergeordnete Projekt ist archiviert, deshalb lässt sich darin nichts hinzufügen.",
-  "projectGone": "Das Projekt gibt es nicht mehr.",
+  "projectUnarchiveParentFirst": "Ihre übergeordnete Liste ist archiviert. Heb zuerst dort die Archivierung auf.",
+  "projectChangeArchived": "Diese Liste ist archiviert. Heb die Archivierung auf, um sie zu ändern.",
+  "projectParentArchived": "Die übergeordnete Liste ist archiviert, deshalb lässt sich darin nichts hinzufügen.",
+  "projectGone": "Die Liste gibt es nicht mehr.",
   "projectChangeInvalid": "Der Server hat diesen Titel oder Bezeichner nicht angenommen.",
   "projectTitleTooLong": "Ein Titel darf höchstens 250 Zeichen lang sein, und ein Emoji kann als mehrere zählen. Kürz diesen, um zu speichern.",
   "@projectTitleTooLong": {
     "description": "Error of the project edit page's title field when the title is longer than the server accepts, as a duplicate's title can be."
   },
-  "projectTitleTooLongToChange": "Der Titel dieses Projekts ist länger, als der Server annimmt. Kürz ihn zuerst unter „Bearbeiten“.",
+  "projectTitleTooLongToChange": "Der Titel dieser Liste ist länger, als der Server annimmt. Kürz ihn zuerst unter „Bearbeiten“.",
   "@projectTitleTooLongToChange": {
     "description": "A change from the project menu was refused because the stored title is too long: the server checks it on every change."
   },
@@ -4720,11 +4720,11 @@
       }
     }
   },
-  "projectViewDeleteBody": "Niemand kann sie dann noch verwenden, um die Aufgaben dieses Projekts anzusehen. Es werden keine Aufgaben gelöscht. Das lässt sich nicht rückgängig machen.",
+  "projectViewDeleteBody": "Niemand kann sie dann noch verwenden, um die Aufgaben dieser Liste anzusehen. Es werden keine Aufgaben gelöscht. Das lässt sich nicht rückgängig machen.",
   "@projectViewDeleteBody": {
     "description": "Body of the confirmation for deleting a view of a project."
   },
-  "projectViewLastOne": "Ein Projekt braucht mindestens eine Ansicht.",
+  "projectViewLastOne": "Eine Liste braucht mindestens eine Ansicht.",
   "projectViewCreated": "Ansicht erstellt",
   "projectViewSaved": "Ansicht gespeichert",
   "projectViewDeleted": "Ansicht gelöscht",
@@ -4759,7 +4759,7 @@
   "@filterHint": {
     "description": "Example in the web's filter syntax; keep the syntax untranslated."
   },
-  "filterHelp": "In der Filtersyntax des Webs, mit Titeln von Labels und Projekten. Vorschläge folgen dem, was du tippst.",
+  "filterHelp": "In der Filtersyntax des Webs, mit Titeln von Labels und Listen. Vorschläge folgen dem, was du tippst.",
   "filterMatchCount": "{count, plural, =0{Keine Aufgabe auf diesem Gerät passt} one{{count} Aufgabe auf diesem Gerät passt} other{{count} Aufgaben auf diesem Gerät passen}}",
   "@filterMatchCount": {
     "description": "Live count under the filter field, from the tasks stored on the device.",
@@ -4794,7 +4794,7 @@
       }
     }
   },
-  "filterErrorProjectValue": "Kein Projekt heißt „{value}“.",
+  "filterErrorProjectValue": "Keine Liste heißt „{value}“.",
   "@filterErrorProjectValue": {
     "description": "Error under a filter that names a project that doesn't exist; value is the name as written, for example Inbx.",
     "placeholders": {
@@ -4819,7 +4819,7 @@
     }
   },
   "filterErrorOperator": "Dieser Filter verwendet einen Operator, den es nicht gibt.",
-  "filterErrorValue": "Ein Wert passt nicht zu seinem Feld, oder kein Label und kein Projekt hat diesen Titel.",
+  "filterErrorValue": "Ein Wert passt nicht zu seinem Feld, oder kein Label und keine Liste hat diesen Titel.",
   "filterErrorSyntax": "Dieser Filter ist unvollständig. Verbinde Bedingungen mit && oder ||, schließe jede Klammer und verwende & | ( ) nicht in Werten.",
   "filterErrorTooComplex": "Dieser Filter ist zu lang oder zu tief verschachtelt.",
   "filterErrorInvalid": "Dieser Filter ist ungültig.",
@@ -4878,7 +4878,7 @@
   "savedFilterIncludeNulls": "Aufgaben ohne Wert einschließen",
   "savedFilterIncludeNullsHint": "Listet auch Aufgaben, die dort keinen Wert haben, wo der Filter einen vergleicht, etwa Aufgaben ohne Fälligkeitsdatum.",
   "savedFilterFavourite": "Favorit",
-  "savedFilterFavouriteHint": "Zeigt ihn bei den Favoriten im Tab „Projekte“.",
+  "savedFilterFavouriteHint": "Zeigt ihn bei den Favoriten im Tab „Listen“.",
   "@savedFilterFavouriteHint": {
     "description": "Subtitle of the Favorite switch on the saved filter form."
   },
@@ -4918,15 +4918,15 @@
   "@searchPreparing": {
     "description": "Screen-reader label of the progress bar while the search reads this device's data for the first time."
   },
-  "searchHint": "Aufgaben, Projekte, gespeicherte Filter, Labels",
+  "searchHint": "Aufgaben, Listen, gespeicherte Filter, Labels",
   "@searchHint": {
     "description": "Placeholder of the search field on the Search page: what a search finds on this device."
   },
   "searchTasks": "Aufgaben",
-  "searchProjects": "Projekte",
+  "searchProjects": "Listen",
   "searchLabels": "Labels",
   "searchStartTitle": "Auf diesem Gerät suchen",
-  "searchStartBody": "Aufgaben nach Titel oder Beschreibung; Projekte, gespeicherte Filter und Labels nach Namen. Funktioniert offline.",
+  "searchStartBody": "Aufgaben nach Titel oder Beschreibung; Listen, gespeicherte Filter und Labels nach Namen. Funktioniert offline.",
   "searchNoResultsTitle": "Nichts gefunden",
   "searchNoResultsBody": "Nichts auf diesem Gerät passt zu „{query}“.",
   "@searchNoResultsBody": {
@@ -5219,8 +5219,8 @@
   "accountSettingsDefaults": "Voreinstellungen",
   "accountSettingsDefaultProject": "Standardprojekt",
   "accountSettingsDefaultProjectNone": "Keines",
-  "accountSettingsDefaultProjectUnknown": "Ein Projekt, das nicht auf diesem Gerät ist",
-  "accountSettingsDefaultProjectInvalid": "Wähle ein Projekt, in dem du Aufgaben erstellen darfst und das nicht archiviert ist.",
+  "accountSettingsDefaultProjectUnknown": "Eine Liste, die nicht auf diesem Gerät ist",
+  "accountSettingsDefaultProjectInvalid": "Wähle eine Liste, in der du Aufgaben erstellen darfst und die nicht archiviert ist.",
   "@accountSettingsDefaultProjectInvalid": {
     "description": "Error when the server refused the chosen default project because it is archived or the user cannot add tasks to it."
   },
@@ -5312,9 +5312,9 @@
   "accountSettingsOverdueTimeInvalid": "Der Server hat diese Uhrzeit abgelehnt.",
   "accountSettingsPrivacy": "Privatsphäre",
   "accountSettingsDiscoverableByName": "Über den Namen auffindbar",
-  "accountSettingsDiscoverableByNameSubtitle": "Andere können dich über die Suche nach deinem Namen zu Teams und Projekten hinzufügen",
+  "accountSettingsDiscoverableByNameSubtitle": "Andere können dich über die Suche nach deinem Namen zu Teams und Listen hinzufügen",
   "accountSettingsDiscoverableByEmail": "Über die E-Mail-Adresse auffindbar",
-  "accountSettingsDiscoverableByEmailSubtitle": "Andere können dich über die Suche nach deiner vollständigen E-Mail-Adresse zu Teams und Projekten hinzufügen",
+  "accountSettingsDiscoverableByEmailSubtitle": "Andere können dich über die Suche nach deiner vollständigen E-Mail-Adresse zu Teams und Listen hinzufügen",
   "accountSettingsNothingFound": "Nichts gefunden",
   "accountSettingsNeedsConnection": "Account-Einstellungen lassen sich nur mit Verbindung zum Server ändern.",
   "accountSettingsUnconfirmed": "Die Änderung konnte nicht bestätigt werden. Prüfe sie erneut, sobald die Verbindung zurück ist.",
@@ -5434,7 +5434,7 @@
     }
   },
   "accountSettingsExportNone": "Noch kein Export",
-  "accountSettingsExportHint": "Eine Kopie deiner Projekte und Aufgaben",
+  "accountSettingsExportHint": "Eine Kopie deiner Listen und Aufgaben",
   "accountSettingsDeleteAccount": "Account löschen",
   "accountSettingsWebAsksPassword": "Das Web fragt nach deinem Passwort.",
   "@accountSettingsWebAsksPassword": {
@@ -5486,7 +5486,7 @@
     }
   },
   "accountDeletionDialogTitle": "Deinen Account löschen?",
-  "accountDeletionDialogPermanent": "Das Löschen deines Accounts ist endgültig. Alle Projekte und Aufgaben, die dir gehören, werden mit gelöscht; was du mit anderen geteilt hast, geht an sie über.",
+  "accountDeletionDialogPermanent": "Das Löschen deines Accounts ist endgültig. Alle Listen und Aufgaben, die dir gehören, werden mit gelöscht; was du mit anderen geteilt hast, geht an sie über.",
   "accountDeletionDialogEmail": "Der Server schickt dir einen Link zur Bestätigung per E-Mail. Nach der Bestätigung wird dein Account nach drei Tagen gelöscht; bis dahin kannst du es dir anders überlegen.",
   "accountDeletionDialogNoEmail": "Verschickt dein Server keine E-Mails, bitte die Person, die ihn betreut, deinen Account zu löschen.",
   "@accountDeletionDialogNoEmail": {
@@ -5748,7 +5748,7 @@
   "apiTokenFormPresets": "Vorlagen",
   "apiTokenPresetReadOnly": "Nur lesen",
   "apiTokenPresetTasks": "Aufgabenverwaltung",
-  "apiTokenPresetProjects": "Projektverwaltung",
+  "apiTokenPresetProjects": "Listenverwaltung",
   "apiTokenPresetFullAccess": "Voller Zugriff",
   "apiTokenFormGroupSelected": "{selected} von {total}",
   "@apiTokenFormGroupSelected": {
@@ -5879,7 +5879,7 @@
   "caldavDelete": "Löschen",
   "caldavTokenDeleted": "CalDAV-Token gelöscht",
   "dataExportTitle": "Deine Daten exportieren",
-  "dataExportIntro": "Der Export enthält deine Projekte, Aufgaben, Kommentare, Anhänge und gespeicherten Filter. Du kannst ihn in jeden Vikunja-Server importieren.",
+  "dataExportIntro": "Der Export enthält deine Listen, Aufgaben, Kommentare, Anhänge und gespeicherten Filter. Du kannst ihn in jeden Vikunja-Server importieren.",
   "dataExportLoading": "Export wird gesucht …",
   "dataExportReadyTitle": "Bereit zum Herunterladen",
   "dataExportReadyBody": "{size}, verfügbar bis {date}",
@@ -6016,7 +6016,7 @@
       }
     }
   },
-  "projectProgressSemantics": "Projektfortschritt: {done} von {total} Aufgaben erledigt",
+  "projectProgressSemantics": "Listenfortschritt: {done} von {total} Aufgaben erledigt",
   "@projectProgressSemantics": {
     "description": "What screen readers say for the progress line under a project's title.",
     "placeholders": {
@@ -6122,7 +6122,7 @@
   },
   "commentEditorTitle": "Kommentar bearbeiten",
   "commentEmptyRefused": "Ein Kommentar kann nicht leer sein",
-  "commentsArchivedNote": "Dieses Projekt ist archiviert, deshalb können seine Kommentare nicht geändert werden.",
+  "commentsArchivedNote": "Diese Liste ist archiviert, deshalb können ihre Kommentare nicht geändert werden.",
   "commentsReadOnlyNote": "Du kannst diese Aufgabe nur lesen.",
   "commentFailedNotAuthor": "Nur wer einen Kommentar geschrieben hat, kann ihn ändern.",
   "commentFailedGone": "Den Kommentar gibt es nicht mehr.",
@@ -6206,7 +6206,7 @@
   "sharePeopleEmpty": "Noch mit niemandem geteilt",
   "shareTeamsEmpty": "Noch mit keinem Team geteilt",
   "shareLinksEmpty": "Noch keine Links",
-  "shareLinksIntro": "Wer einen Link hat, kann dieses Projekt ohne Account öffnen, mit der Berechtigung des Links.",
+  "shareLinksIntro": "Wer einen Link hat, kann diese Liste ohne Account öffnen, mit der Berechtigung des Links.",
   "shareUserIsYou": "{name} (du)",
   "@shareUserIsYou": {
     "description": "The signed-in user's own row in a share list.",
@@ -6245,7 +6245,7 @@
       }
     }
   },
-  "shareReadOnlyNote": "Nur Projekt-Admins können ändern, wer Zugriff hat",
+  "shareReadOnlyNote": "Nur Listen-Admins können ändern, wer Zugriff hat",
   "shareAccessFor": "Zugriff für {name}",
   "@shareAccessFor": {
     "description": "Title of the sheet that changes or removes a share.",
@@ -6277,7 +6277,7 @@
       }
     }
   },
-  "shareRemovePersonBody": "{name} verliert sofort den Zugriff auf dieses Projekt und die Projekte darunter.",
+  "shareRemovePersonBody": "{name} verliert sofort den Zugriff auf diese Liste und die Listen darunter.",
   "@shareRemovePersonBody": {
     "description": "Body of the confirmation for removing a person's access to a project; name is the person's name, for example Kim.",
     "placeholders": {
@@ -6287,8 +6287,8 @@
       }
     }
   },
-  "shareRemoveSelfBody": "Du verlierst sofort den Zugriff auf dieses Projekt und die Projekte darunter, wenn du ihn nicht auf anderem Weg hast.",
-  "shareRemoveTeamBody": "Die Mitglieder von {name} verlieren sofort den Zugriff auf dieses Projekt und die Projekte darunter, wenn sie ihn nicht auf anderem Weg haben.",
+  "shareRemoveSelfBody": "Du verlierst sofort den Zugriff auf diese Liste und die Listen darunter, wenn du ihn nicht auf anderem Weg hast.",
+  "shareRemoveTeamBody": "Die Mitglieder von {name} verlieren sofort den Zugriff auf diese Liste und die Listen darunter, wenn sie ihn nicht auf anderem Weg haben.",
   "@shareRemoveTeamBody": {
     "description": "Body of the confirmation for removing a team's access to a project; name is the team's name, for example Design.",
     "placeholders": {
@@ -6298,13 +6298,13 @@
       }
     }
   },
-  "shareCleanupOthersIntro": "In den Projekten, die sie nicht mehr erreichen, löscht der Server außerdem:",
+  "shareCleanupOthersIntro": "In den Listen, die sie nicht mehr erreichen, löscht der Server außerdem:",
   "shareCleanupOthersAssignments": "ihre Aufgabenzuweisungen",
-  "shareCleanupOthersSubscriptions": "ihre Abonnements von Aufgaben und Projekten",
+  "shareCleanupOthersSubscriptions": "ihre Abonnements von Aufgaben und Listen",
   "shareCleanupOthersWebhooks": "Webhooks, die sie erstellt haben",
-  "shareCleanupSelfIntro": "In den Projekten, die du nicht mehr erreichst, löscht der Server außerdem:",
+  "shareCleanupSelfIntro": "In den Listen, die du nicht mehr erreichst, löscht der Server außerdem:",
   "shareCleanupSelfAssignments": "deine Aufgabenzuweisungen",
-  "shareCleanupSelfSubscriptions": "deine Abonnements von Aufgaben und Projekten",
+  "shareCleanupSelfSubscriptions": "deine Abonnements von Aufgaben und Listen",
   "shareCleanupSelfWebhooks": "Webhooks, die du erstellt hast",
   "shareAdded": "{name} hat jetzt Zugriff",
   "@shareAdded": {
@@ -6413,14 +6413,14 @@
   "linkShareFormHidePassword": "Passwort verbergen",
   "linkShareFormSubmit": "Erstellen",
   "linkShareCreated": "Link erstellt",
-  "linkShareCreatedBody": "Teile ihn mit den Personen, die dieses Projekt öffnen sollen.",
+  "linkShareCreatedBody": "Teile ihn mit den Personen, die diese Liste öffnen sollen.",
   "linkShareQrSemantics": "QR-Code für den Link",
   "linkShareQrTooLong": "Dieser Link ist zu lang für einen QR-Code",
-  "linkShareQrHint": "Scanne ihn mit der Kamera eines Smartphones, um das Projekt zu öffnen.",
+  "linkShareQrHint": "Scanne ihn mit der Kamera eines Smartphones, um die Liste zu öffnen.",
   "shareFailureOffline": "Dafür braucht es eine Verbindung.",
   "shareFailureUnconfirmed": "Der Server hat nicht rechtzeitig geantwortet. Prüf die Liste, bevor du es noch einmal versuchst.",
-  "shareFailureForbidden": "Nur Projekt-Admins können ändern, wer Zugriff hat.",
-  "shareFailureAlreadyShared": "Diese Person hat schon Zugriff oder ihr gehört das Projekt.",
+  "shareFailureForbidden": "Nur Listen-Admins können ändern, wer Zugriff hat.",
+  "shareFailureAlreadyShared": "Diese Person hat schon Zugriff oder ihr gehört die Liste.",
   "shareFailureUnknownUser": "Es gibt niemanden mit diesem Anmeldenamen.",
   "shareFailureGone": "Dieser Zugriff wurde schon entfernt.",
   "shareFailureTeamAlreadyShared": "Dieses Team hat schon Zugriff.",
@@ -6428,7 +6428,7 @@
   "shareFailureLinkSharingOff": "Linkfreigaben sind auf diesem Server deaktiviert.",
   "shareFailureInvalid": "Der Server hat das nicht angenommen.",
   "shareFailureGeneric": "Das hat nicht geklappt. Versuch es noch einmal.",
-  "shareReadOnlyProjectNote": "Nur lesen: Du kannst dieses Projekt sehen, aber nicht ändern.",
+  "shareReadOnlyProjectNote": "Nur lesen: Du kannst diese Liste sehen, aber nicht ändern.",
   "shareTaskReadOnly": "Nur lesen",
   "@shareTaskReadOnly": {
     "description": "Spoken for a task's done checkbox in a project the user may only read."
@@ -6501,7 +6501,7 @@
   },
   "labelsNew": "Neues Label",
   "labelsEmptyTitle": "Noch keine Labels",
-  "labelsEmptyBody": "Labels markieren Aufgaben über alle Projekte hinweg. Erstelle hier eins oder beim Bearbeiten einer Aufgabe.",
+  "labelsEmptyBody": "Labels markieren Aufgaben über alle Listen hinweg. Erstelle hier eins oder beim Bearbeiten einer Aufgabe.",
   "@labelsEmptyBody": {
     "description": "Body of the empty state of the labels page."
   },
@@ -6604,7 +6604,7 @@
   },
   "teamsLoading": "Teams werden geladen …",
   "teamsEmptyTitle": "Noch keine Teams",
-  "teamsEmptyBody": "Mit einem Team teilst du Projekte mit mehreren Personen auf einmal.",
+  "teamsEmptyBody": "Mit einem Team teilst du Listen mit mehreren Personen auf einmal.",
   "teamsNew": "Neues Team",
   "teamsNewOffline": "Zum Erstellen eines Teams brauchst du eine Verbindung zum Server.",
   "@teamsNewOffline": {
@@ -6649,7 +6649,7 @@
     "description": "Error of a team's name field when it is empty, on the new-team sheet and when editing a team."
   },
   "teamPublicLabel": "Öffentliches Team",
-  "teamPublicHelp": "Alle auf diesem Server können es finden und Projekte mit ihm teilen.",
+  "teamPublicHelp": "Alle auf diesem Server können es finden und Listen mit ihm teilen.",
   "teamCreate": "Erstellen",
   "@teamCreate": {
     "description": "Action button of the new-team sheet that creates the team. A verb."
@@ -6762,7 +6762,7 @@
       }
     }
   },
-  "teamRemoveBody": "{name} verliert den Zugriff auf alle Projekte, die mit diesem Team geteilt sind.",
+  "teamRemoveBody": "{name} verliert den Zugriff auf alle Listen, die mit diesem Team geteilt sind.",
   "@teamRemoveBody": {
     "description": "Body of the confirmation for removing a person from a team; name is the person's name, for example Kim.",
     "placeholders": {
@@ -6784,7 +6784,7 @@
       }
     }
   },
-  "teamLeaveBody": "Du verlierst den Zugriff auf alle Projekte, die mit diesem Team geteilt sind. Ein Team-Admin müsste dich wieder hinzufügen.",
+  "teamLeaveBody": "Du verlierst den Zugriff auf alle Listen, die mit diesem Team geteilt sind. Ein Team-Admin müsste dich wieder hinzufügen.",
   "teamLeaveConfirm": "Verlassen",
   "teamLeft": "Du hast das Team verlassen",
   "teamOnlyAdminTitle": "Mach zuerst jemand anderen zum Admin",
@@ -6802,7 +6802,7 @@
       }
     }
   },
-  "teamDeleteBody": "Alle Mitglieder verlieren den Zugriff auf alle Projekte, die mit diesem Team geteilt sind. Das lässt sich nicht rückgängig machen.",
+  "teamDeleteBody": "Alle Mitglieder verlieren den Zugriff auf alle Listen, die mit diesem Team geteilt sind. Das lässt sich nicht rückgängig machen.",
   "teamDeleted": "Team gelöscht",
   "teamAddMemberOffline": "Zum Hinzufügen von Mitgliedern brauchst du eine Verbindung zum Server.",
   "@teamAddMemberOffline": {
@@ -6844,11 +6844,11 @@
   "@trashTasksTab": {
     "description": "Tab of the trash page with the tasks in the trash."
   },
-  "trashProjectsTab": "Projekte",
+  "trashProjectsTab": "Listen",
   "@trashProjectsTab": {
     "description": "Tab of the trash page with the projects in the trash."
   },
-  "trashTabsLabel": "Aufgaben oder Projekte im Papierkorb",
+  "trashTabsLabel": "Aufgaben oder Listen im Papierkorb",
   "@trashTabsLabel": {
     "description": "Screen reader: the tab bar of the trash page."
   },
@@ -6868,11 +6868,11 @@
   "@trashTasksEmptyBody": {
     "description": "Body of the empty Tasks tab of the trash page."
   },
-  "trashProjectsEmptyTitle": "Keine Projekte im Papierkorb",
+  "trashProjectsEmptyTitle": "Keine Listen im Papierkorb",
   "@trashProjectsEmptyTitle": {
     "description": "Title of the empty Projects tab of the trash page."
   },
-  "trashProjectsEmptyBody": "Gelöschte Projekte bleiben 30 Tage lang hier, nur für ihre Admins. Danach löscht der Server sie endgültig.",
+  "trashProjectsEmptyBody": "Gelöschte Listen bleiben 30 Tage lang hier, nur für ihre Admins. Danach löscht der Server sie endgültig.",
   "@trashProjectsEmptyBody": {
     "description": "Body of the empty Projects tab of the trash page. The server lists a project in the trash only to its admins."
   },
@@ -6990,7 +6990,7 @@
   "@trashTaskDeletedForever": {
     "description": "Screen reader: announced after a task in the trash was deleted forever."
   },
-  "trashProjectDeletedForever": "Projekt endgültig gelöscht",
+  "trashProjectDeletedForever": "Liste endgültig gelöscht",
   "@trashProjectDeletedForever": {
     "description": "Screen reader: announced after a project in the trash was deleted forever."
   },
@@ -7002,7 +7002,7 @@
   "@trashEmptyTasksTitle": {
     "description": "Title of the confirmation for emptying the Tasks tab of the trash page."
   },
-  "trashEmptyProjectsTitle": "Projekte im Papierkorb endgültig löschen?",
+  "trashEmptyProjectsTitle": "Listen im Papierkorb endgültig löschen?",
   "@trashEmptyProjectsTitle": {
     "description": "Title of the confirmation for emptying the Projects tab of the trash page."
   },
@@ -7016,7 +7016,7 @@
       }
     }
   },
-  "trashEmptyProjects": "{count, plural, one{{count} Projekt wird endgültig gelöscht, mit allem darin.} other{{count} Projekte werden endgültig gelöscht, mit allem darin.}}",
+  "trashEmptyProjects": "{count, plural, one{{count} Liste wird endgültig gelöscht, mit allem darin.} other{{count} Listen werden endgültig gelöscht, mit allem darin.}}",
   "@trashEmptyProjects": {
     "description": "Confirmation for emptying the Projects tab of the trash page: how many projects the server deletes, with their subprojects and tasks.",
     "placeholders": {
@@ -7036,11 +7036,11 @@
       }
     }
   },
-  "trashEmptyKeepsOthers": "Aufgaben in Projekten, in denen du kein Admin bist, bleiben im Papierkorb.",
+  "trashEmptyKeepsOthers": "Aufgaben in Listen, in denen du kein Admin bist, bleiben im Papierkorb.",
   "@trashEmptyKeepsOthers": {
     "description": "Confirmation for emptying the Tasks tab of the trash page: the server deletes only tasks in projects the user is an admin of."
   },
-  "trashEmptyNothing": "Nur Projekt-Admins können sie endgültig löschen, hier gibt es also nichts, was du löschen kannst.",
+  "trashEmptyNothing": "Nur Listen-Admins können sie endgültig löschen, hier gibt es also nichts, was du löschen kannst.",
   "@trashEmptyNothing": {
     "description": "Shown on the trash page's Tasks tab instead of the confirmation for emptying it, when the server would delete nothing and a listed task is in a project the user is not an admin of: the server deletes only what is in projects the user is an admin of."
   },
@@ -7068,39 +7068,39 @@
   "@trashTaskGone": {
     "description": "Error when a task to restore or delete forever is no longer in the trash, for example because someone restored it."
   },
-  "trashProjectGone": "Dieses Projekt ist nicht mehr im Papierkorb.",
+  "trashProjectGone": "Diese Liste ist nicht mehr im Papierkorb.",
   "@trashProjectGone": {
     "description": "Error when a project to restore or delete forever is no longer in the trash, for example because someone restored it."
   },
-  "trashRestoreArchived": "Das Projekt der Aufgabe ist archiviert. Hebe die Archivierung des Projekts auf, um die Aufgabe wiederherzustellen.",
+  "trashRestoreArchived": "Die Liste der Aufgabe ist archiviert. Hebe die Archivierung der Liste auf, um die Aufgabe wiederherzustellen.",
   "@trashRestoreArchived": {
     "description": "Error when a task cannot be restored because its project is archived."
   },
-  "trashDeleteArchived": "Das Projekt der Aufgabe ist archiviert. Hebe die Archivierung des Projekts auf, um die Aufgabe endgültig zu löschen.",
+  "trashDeleteArchived": "Die Liste der Aufgabe ist archiviert. Hebe die Archivierung der Liste auf, um die Aufgabe endgültig zu löschen.",
   "@trashDeleteArchived": {
     "description": "Error when a task in the trash cannot be deleted forever because its project is archived."
   },
-  "trashTaskProjectInTrash": "Das Projekt der Aufgabe ist im Papierkorb. Stelle zuerst das Projekt wieder her.",
+  "trashTaskProjectInTrash": "Die Liste der Aufgabe ist im Papierkorb. Stelle zuerst die Liste wieder her.",
   "@trashTaskProjectInTrash": {
     "description": "Error when a task cannot be restored or deleted forever because its project is in the trash too."
   },
-  "trashRestoreParentInTrash": "Sein übergeordnetes Projekt ist im Papierkorb. Stelle zuerst dieses wieder her.",
+  "trashRestoreParentInTrash": "Ihre übergeordnete Liste ist im Papierkorb. Stelle zuerst diese wieder her.",
   "@trashRestoreParentInTrash": {
     "description": "Error when a project cannot be restored because its parent project is in the trash."
   },
-  "trashRestoreTaskForbidden": "Du hast keine Berechtigung, in diesem Projekt Aufgaben wiederherzustellen.",
+  "trashRestoreTaskForbidden": "Du hast keine Berechtigung, in dieser Liste Aufgaben wiederherzustellen.",
   "@trashRestoreTaskForbidden": {
     "description": "Error when restoring a task is refused: it needs write permission on its project."
   },
-  "trashRestoreProjectAdminOnly": "Nur Projekt-Admins können ein Projekt wiederherstellen.",
+  "trashRestoreProjectAdminOnly": "Nur Listen-Admins können eine Liste wiederherstellen.",
   "@trashRestoreProjectAdminOnly": {
     "description": "Error when restoring a project is refused because the user is not its admin."
   },
-  "trashDeleteTaskAdminOnly": "Nur Projekt-Admins können Aufgaben endgültig löschen.",
+  "trashDeleteTaskAdminOnly": "Nur Listen-Admins können Aufgaben endgültig löschen.",
   "@trashDeleteTaskAdminOnly": {
     "description": "Error when deleting a task forever or emptying the trash is refused because the user is not an admin of the project."
   },
-  "trashDeleteProjectAdminOnly": "Nur Projekt-Admins können ein Projekt endgültig löschen.",
+  "trashDeleteProjectAdminOnly": "Nur Listen-Admins können eine Liste endgültig löschen.",
   "@trashDeleteProjectAdminOnly": {
     "description": "Error when deleting a project forever is refused because the user is not its admin."
   },
@@ -7130,11 +7130,11 @@
   "@shareLowerOwnAccessTitle": {
     "description": "Confirmation title when admins choose a lower permission on their own share row."
   },
-  "shareLowerOwnAccessAdminBody": "Danach kannst du womöglich nicht mehr ändern, wer Zugriff auf dieses Projekt hat, und es auch nicht selbst rückgängig machen.",
+  "shareLowerOwnAccessAdminBody": "Danach kannst du womöglich nicht mehr ändern, wer Zugriff auf diese Liste hat, und es auch nicht selbst rückgängig machen.",
   "@shareLowerOwnAccessAdminBody": {
     "description": "Body of the confirmation when users lower their own share from admin."
   },
-  "shareLowerOwnAccessWriteBody": "Danach kannst du dieses Projekt und seine Aufgaben womöglich nicht mehr ändern.",
+  "shareLowerOwnAccessWriteBody": "Danach kannst du diese Liste und ihre Aufgaben womöglich nicht mehr ändern.",
   "@shareLowerOwnAccessWriteBody": {
     "description": "Body of the confirmation when users lower their own share from read & write to read only."
   },
@@ -7146,7 +7146,7 @@
   "@shareRemovedSelf": {
     "description": "Snackbar after users removed their own share of a project."
   },
-  "shareNoAccessTitle": "Du hast keinen Zugriff mehr auf dieses Projekt",
+  "shareNoAccessTitle": "Du hast keinen Zugriff mehr auf diese Liste",
   "@shareNoAccessTitle": {
     "description": "Share page title text once the project is gone from the device after users removed their own share."
   },
@@ -7436,7 +7436,7 @@
   "@guestReauthTitle": {
     "description": "Title of the Account tab's banner when the server no longer accepts a link-share guest."
   },
-  "guestReauthBody": "{host} hat diesen Gastzugang beendet. Öffne den geteilten Link erneut, damit das Projekt synchron bleibt: Ein Link mit Passwort fragt danach, und für einen gelöschten Link brauchst du einen neuen von der Person, die ihn geteilt hat. Auf diesem Gerät geht nichts verloren.",
+  "guestReauthBody": "{host} hat diesen Gastzugang beendet. Öffne den geteilten Link erneut, damit die Liste synchron bleibt: Ein Link mit Passwort fragt danach, und für einen gelöschten Link brauchst du einen neuen von der Person, die ihn geteilt hat. Auf diesem Gerät geht nichts verloren.",
   "@guestReauthBody": {
     "description": "Body of the Account tab's banner when the server no longer accepts a link-share guest; host is the server's address, for example vikunja.example.com.",
     "placeholders": {
@@ -7450,7 +7450,7 @@
   "@guestReauthTitleOnDevice": {
     "description": "Title of the Account tab's banner when a link-share guest's access ended on this device, not on the server: its secure storage held the shared link no more or could not read it for a day."
   },
-  "guestReauthBodyOnDevice": "Der Gastzugang zu {host} ist auf diesem Gerät beendet. Öffne den geteilten Link erneut, damit das Projekt synchron bleibt. Auf diesem Gerät geht nichts verloren.",
+  "guestReauthBodyOnDevice": "Der Gastzugang zu {host} ist auf diesem Gerät beendet. Öffne den geteilten Link erneut, damit die Liste synchron bleibt. Auf diesem Gerät geht nichts verloren.",
   "@guestReauthBodyOnDevice": {
     "description": "Body of the banner with guestReauthTitleOnDevice; host is the server's address, for example vikunja.example.com.",
     "placeholders": {
@@ -7484,8 +7484,8 @@
       }
     }
   },
-  "guestNoteCanView": "Du kannst die Aufgaben, Kommentare und Anhänge dieses Projekts ansehen.",
-  "guestNoteCanChange": "Du kannst die Aufgaben dieses Projekts ansehen und ändern, kommentieren und Anhänge hinzufügen.",
+  "guestNoteCanView": "Du kannst die Aufgaben, Kommentare und Anhänge dieser Liste ansehen.",
+  "guestNoteCanChange": "Du kannst die Aufgaben dieser Liste ansehen und ändern, kommentieren und Anhänge hinzufügen.",
   "guestNoteNeedsAccount": "Account-Einstellungen, Labels, Teams, Favoriten, Reaktionen und Aktivitäten brauchen einen eigenen Account.",
   "@guestNoteNeedsAccount": {
     "description": "The guest note on the Account tab of a link share, after guestNoteCanView or guestNoteCanChange: what a guest of a shared link cannot use. Activity is the page the Overview's bell opens (activityTitle)."
@@ -7542,7 +7542,7 @@
   "@guestOpenSharedLink": {
     "description": "Connect screen: text button and sheet title to open a project someone shared as a link, as a guest"
   },
-  "guestLinkExplanation": "Du hast einen Link zu einem geteilten Projekt bekommen? Öffne ihn hier als Gast, ohne eigenen Account.",
+  "guestLinkExplanation": "Du hast einen Link zu einer geteilten Liste bekommen? Öffne ihn hier als Gast, ohne eigenen Account.",
   "@guestLinkExplanation": {
     "description": "Open a shared link sheet: what the sheet is for"
   },
@@ -7562,7 +7562,7 @@
   "@guestLinkOpen": {
     "description": "Open a shared link sheet and password sheet: opens the shared project"
   },
-  "guestLinkInvalid": "Das ist kein Link zu einem geteilten Projekt. So ein Link endet auf /share/…/auth.",
+  "guestLinkInvalid": "Das ist kein Link zu einer geteilten Liste. So ein Link endet auf /share/…/auth.",
   "@guestLinkInvalid": {
     "description": "Open a shared link sheet: the text is neither a shared link nor an invitation"
   },
@@ -7584,7 +7584,7 @@
   "@guestPasswordTitle": {
     "description": "Password sheet title for a shared project protected by a password"
   },
-  "guestPasswordBody": "Dieses geteilte Projekt ist mit einem Passwort geschützt. Gib das Passwort ein, das du mit dem Link bekommen hast.",
+  "guestPasswordBody": "Diese geteilte Liste ist mit einem Passwort geschützt. Gib das Passwort ein, das du mit dem Link bekommen hast.",
   "@guestPasswordBody": {
     "description": "Password sheet: what to enter"
   },
@@ -7618,11 +7618,11 @@
       }
     }
   },
-  "guestShareTitle": "Geteiltes Projekt öffnen?",
+  "guestShareTitle": "Geteilte Liste öffnen?",
   "@guestShareTitle": {
     "description": "Sheet when another app shares a link to a shared project into this app"
   },
-  "guestShareBody": "Das ist ein Link zu einem Projekt auf {host}. Öffne es als Gast, ohne eigenen Account.",
+  "guestShareBody": "Das ist ein Link zu einer Liste auf {host}. Öffne sie als Gast, ohne eigenen Account.",
   "@guestShareBody": {
     "description": "Shared link sheet: what opening the link does",
     "placeholders": {
@@ -7672,7 +7672,7 @@
       }
     }
   },
-  "guestLinkGoneSuggestion": "Bitte die Person, die das Projekt geteilt hat, um einen neuen Link.",
+  "guestLinkGoneSuggestion": "Bitte die Person, die die Liste geteilt hat, um einen neuen Link.",
   "@guestLinkGoneSuggestion": {
     "description": "Connect screen error: what to do about a shared link that doesn't work"
   },
@@ -7742,11 +7742,11 @@
   "@inviteInvalidSuggestion": {
     "description": "Connect screen error: what to do about an invitation that was refused"
   },
-  "guestLabelPickerNote": "Über einen geteilten Link kannst du nur Labels hinzufügen, die dieses Projekt schon verwendet, aber keine neuen.",
+  "guestLabelPickerNote": "Über einen geteilten Link kannst du nur Labels hinzufügen, die diese Liste schon verwendet, aber keine neuen.",
   "@guestLabelPickerNote": {
     "description": "Under the label picker's search field for a link-share guest."
   },
-  "guestSharingOffExplanation": "{host} erlaubt nicht, Projekte über geteilte Links zu öffnen.",
+  "guestSharingOffExplanation": "{host} erlaubt nicht, Listen über geteilte Links zu öffnen.",
   "@guestSharingOffExplanation": {
     "description": "Connect screen error: the server has link sharing turned off",
     "placeholders": {
@@ -7756,7 +7756,7 @@
       }
     }
   },
-  "guestSharingOffSuggestion": "Bitte die Person, die das Projekt geteilt hat, es stattdessen mit einem Account von dir zu teilen.",
+  "guestSharingOffSuggestion": "Bitte die Person, die die Liste geteilt hat, sie stattdessen mit einem Account von dir zu teilen.",
   "@guestSharingOffSuggestion": {
     "description": "Connect screen error: what to do when the server has link sharing off"
   },
@@ -7792,7 +7792,7 @@
       }
     }
   },
-  "guestAlreadyAdded": "Dieses geteilte Projekt war schon auf diesem Gerät. Zu ihm gewechselt.",
+  "guestAlreadyAdded": "Diese geteilte Liste war schon auf diesem Gerät. Zu ihr gewechselt.",
   "@guestAlreadyAdded": {
     "description": "Snackbar after opening a shared link whose guest access was already on the device"
   },
@@ -7806,7 +7806,7 @@
       }
     }
   },
-  "guestAccessEndedNotificationBody": "{host} hat diesen Gastzugang beendet. Die App kann das Projekt erst wieder synchronisieren, wenn du den geteilten Link erneut öffnest.",
+  "guestAccessEndedNotificationBody": "{host} hat diesen Gastzugang beendet. Die App kann die Liste erst wieder synchronisieren, wenn du den geteilten Link erneut öffnest.",
   "@guestAccessEndedNotificationBody": {
     "description": "Body of the OS notification when the server ended a link-share guest's access; host is the server's address, for example tasks.example.com.",
     "placeholders": {
@@ -7816,7 +7816,7 @@
       }
     }
   },
-  "guestAccessEndedOnDeviceNotificationBody": "Der Gastzugang zu {host} ist auf diesem Gerät beendet. Die App kann das Projekt erst wieder synchronisieren, wenn du den geteilten Link erneut öffnest.",
+  "guestAccessEndedOnDeviceNotificationBody": "Der Gastzugang zu {host} ist auf diesem Gerät beendet. Die App kann die Liste erst wieder synchronisieren, wenn du den geteilten Link erneut öffnest.",
   "@guestAccessEndedOnDeviceNotificationBody": {
     "description": "Body of the OS notification (title guestAccessEndedNotificationTitle) when a link-share guest's access ended on this device, not on the server: its secure storage held the shared link no more or could not read it for a day; host is the server's address, for example tasks.example.com.",
     "placeholders": {
@@ -7941,7 +7941,7 @@
   "@widgetsEntrySubtitle": {
     "description": "Subtitle of the Account tab entry to the widgets page."
   },
-  "widgetsIntro": "Ein Widget zeigt eine Liste eines Accounts: die Aufgaben von heute, die nächsten Tage, die überfälligen, deine Favoriten, ein Projekt, ein Label oder einen gespeicherten Filter. Hake eine Aufgabe direkt dort ab oder tippe sie an, um sie hier zu öffnen.",
+  "widgetsIntro": "Ein Widget zeigt eine Liste eines Accounts: die Aufgaben von heute, die nächsten Tage, die überfälligen, deine Favoriten, eine Liste, ein Label oder einen gespeicherten Filter. Hake eine Aufgabe direkt dort ab oder tippe sie an, um sie hier zu öffnen.",
   "@widgetsIntro": {
     "description": "The widgets page's introduction."
   },
@@ -8013,7 +8013,7 @@
   "@widgetKindFavoritesHint": {
     "description": "What the Favorites widget shows."
   },
-  "widgetKindProject": "Projekt",
+  "widgetKindProject": "Liste",
   "@widgetKindProject": {
     "description": "Widget kind: a project's open tasks."
   },
@@ -8062,7 +8062,7 @@
   "@widgetConfigureChoose": {
     "description": "Trailing text of a project, label or saved filter choice not picked yet."
   },
-  "widgetConfigureNoProjects": "Dieser Account hat keine Projekte zum Anzeigen.",
+  "widgetConfigureNoProjects": "Dieser Account hat keine Listen zum Anzeigen.",
   "@widgetConfigureNoProjects": {
     "description": "Project picker without projects."
   },
@@ -9498,11 +9498,11 @@
   "@attachmentDownloadForbidden": {
     "description": "Snackbar after downloading an attachment failed because the user no longer has access to its task."
   },
-  "taskDuplicateForbidden": "Du darfst diesem Projekt keine Aufgaben hinzufügen.",
+  "taskDuplicateForbidden": "Du darfst dieser Liste keine Aufgaben hinzufügen.",
   "@taskDuplicateForbidden": {
     "description": "Snackbar after duplicating a task failed because the user may not add tasks to the task's project (their access changed since the last sync)."
   },
-  "taskDuplicateArchived": "Dieses Projekt ist archiviert, deshalb lassen sich seine Aufgaben nicht duplizieren.",
+  "taskDuplicateArchived": "Diese Liste ist archiviert, deshalb lassen sich ihre Aufgaben nicht duplizieren.",
   "@taskDuplicateArchived": {
     "description": "Snackbar after duplicating a task failed because its project was archived meanwhile."
   },
@@ -9510,11 +9510,11 @@
   "@taskDuplicateFileMissing": {
     "description": "Snackbar after duplicating a task failed because the file of one of its attachments is gone from the server's storage."
   },
-  "projectDuplicateFileMissing": "Das Projekt konnte nicht dupliziert werden: Eine Datei darin fehlt auf dem Server.",
+  "projectDuplicateFileMissing": "Die Liste konnte nicht dupliziert werden: Eine Datei darin fehlt auf dem Server.",
   "@projectDuplicateFileMissing": {
     "description": "Error after duplicating a project failed because an attachment or background file in it is gone from the server's storage."
   },
-  "assigneePickerNoAccess": "Kein Zugriff auf dieses Projekt",
+  "assigneePickerNoAccess": "Kein Zugriff auf diese Liste",
   "@assigneePickerNoAccess": {
     "description": "Fragment without a period, inserted as the reason into assigneePickerFallback when the people of the task's project can't be searched (no access, or the project is gone)."
   },
