@@ -110,6 +110,7 @@ void main() {
     WidgetTester tester, {
     Size? size,
     bool commentsBehindRow = false,
+    bool firstReactionButtonHidden = false,
   }) async {
     usePhoneSurface(tester, logicalSize: size ?? const Size(400, 2400));
     await auth.seedAccount(
@@ -126,6 +127,7 @@ void main() {
         bridges.override,
       ],
       commentsBehindRow: commentsBehindRow,
+      firstReactionButtonHidden: firstReactionButtonHidden,
     );
   }
 
@@ -1402,5 +1404,13 @@ void main() {
 
     expect(inSheet(find.byKey(const ValueKey('open-comments'))), findsNothing);
     expect(find.byType(CommentComposer), findsOneWidget);
+  });
+
+  testWidgets('in this fork a task without reactions offers no button to '
+      'add the first', (tester) async {
+    await pumpApp(tester, firstReactionButtonHidden: true);
+    await showDetail(tester);
+
+    expect(inSheet(find.byTooltip(en.reactionAdd)), findsNothing);
   });
 }

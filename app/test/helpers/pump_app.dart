@@ -88,6 +88,7 @@ Future<void> pumpVikunjaApp(
   NotificationFakes? notifications,
   List<Override> overrides = const [],
   bool commentsBehindRow = false,
+  bool firstReactionButtonHidden = false,
   bool settle = true,
 }) async {
   await tester.pumpWidget(
@@ -103,6 +104,11 @@ Future<void> pumpVikunjaApp(
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
         commentsBehindRowProvider.overrideWithValue(commentsBehindRow),
+        // This fork offers no button for a task's first reaction; the
+        // upstream tests are about it.
+        firstReactionButtonHiddenProvider.overrideWithValue(
+          firstReactionButtonHidden,
+        ),
         ...overrides,
       ],
       child: const VikunjaApp(),
