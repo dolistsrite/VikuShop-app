@@ -16,7 +16,7 @@ case "${1:-}" in
     setup_flutter
     ci_gradle_setup
     (cd "${repo_root}/app" && flutter build apk --release)
-    cp "${repo_root}/app/build/app/outputs/flutter-apk/app-release.apk" "${out}/vikunja-dl-release.apk"
+    cp "${repo_root}/app/build/app/outputs/flutter-apk/app-release.apk" "${out}/vikushop-release.apk"
     ;;
   ipa)
     use_selected_xcode
@@ -25,7 +25,7 @@ case "${1:-}" in
     payload="$(mktemp -d)"
     mkdir "${payload}/Payload"
     cp -R "${repo_root}/app/build/ios/iphoneos/Runner.app" "${payload}/Payload/"
-    (cd "$payload" && zip -qry "${out}/vikunja-dl-unsigned.ipa" Payload)
+    (cd "$payload" && zip -qry "${out}/vikushop-unsigned.ipa" Payload)
     rm -rf "$payload"
     ;;
   *)
