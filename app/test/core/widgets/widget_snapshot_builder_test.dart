@@ -600,7 +600,7 @@ void main() {
 
       expect(gone.state, WidgetSnapshotState.gone);
       expect(gone.rows, isEmpty);
-      expect(gone.message?.title, 'This project no longer exists');
+      expect(gone.message?.title, 'This list no longer exists');
       expect(gone.message?.body, 'Choose another list for this widget.');
       expect(
         gone.messageLink,
@@ -1119,8 +1119,8 @@ void main() {
       expect(quickAdd.newTaskLink, isNull);
       expect(
         quickAdd.empty?.title,
-        "There's no project to add tasks to yet. "
-        'Create one on the Projects tab first.',
+        "There's no list to add tasks to yet. "
+        'Create one on the Lists tab first.',
       );
     });
 
@@ -1163,7 +1163,7 @@ void main() {
       expect(
         quickAdd.empty?.title,
         "You can't add tasks through this shared link: it is read-only, or "
-        'the project is archived.',
+        'the list is archived.',
       );
     });
   });
