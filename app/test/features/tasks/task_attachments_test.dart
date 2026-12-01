@@ -339,7 +339,8 @@ void main() {
       picker.files = const [PickedFile(path: '/cache/a.pdf', name: 'a.pdf')];
       await openDetail(tester, data.tasks.find(4)!);
 
-      expect(inSheet(find.text(en.taskDetailAttachments)), findsOneWidget);
+      // This fork: without attachments only the Add row shows.
+      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
       expect(inSheet(find.text('photo.png')), findsNothing);
       await add(tester, en.attachmentSourceFiles);
 

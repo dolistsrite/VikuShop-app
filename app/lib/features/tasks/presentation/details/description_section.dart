@@ -21,7 +21,9 @@ List<Widget> descriptionSection({
   required void Function(String html, RichTaskItem item)? onToggleTaskItem,
   required List<TaskAttachment>? attachments,
 }) => [
-  _DescriptionHeader(task: task, onEdit: onEdit),
+  // This fork: the heading only over a description; without one the card
+  // with Add description stands alone, as MS To Do's note row.
+  if (hasDescription(task)) _DescriptionHeader(task: task, onEdit: onEdit),
   SectionCard(
     children: [
       _Description(

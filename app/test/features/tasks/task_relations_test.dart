@@ -349,8 +349,9 @@ void main() {
       await tester.showKeyboard(field);
       await tester.pumpAndSettle();
       expect(focus().hasFocus, isTrue);
+      // This fork: the description's Add row, without a heading.
       await tester.drag(
-        inSheet(find.text(en.taskDetailDescription)),
+        inSheet(find.text(en.taskDetailAddDescription)),
         const Offset(0, -100),
       );
       await tester.pumpAndSettle();
