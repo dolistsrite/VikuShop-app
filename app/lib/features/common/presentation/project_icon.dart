@@ -14,12 +14,13 @@ class ProjectIcon extends StatelessWidget {
   final double? size;
 
   @override
+  // This fork: a list mark, as in MS To Do, in the list's colour.
   Widget build(BuildContext context) => Icon(
-    Icons.folder_outlined,
+    Icons.format_list_bulleted,
     size: size,
     color: switch (parseHexColor(hexColor)) {
       final color? => legibleIn(context, color),
-      null => Theme.of(context).colorScheme.onSurfaceVariant,
+      null => Theme.of(context).colorScheme.primary,
     },
   );
 }

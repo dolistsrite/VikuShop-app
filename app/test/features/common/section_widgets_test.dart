@@ -666,11 +666,15 @@ void main() {
     );
 
     final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
-    expect(icons.map((icon) => icon.icon), everyElement(Icons.folder_outlined));
+    // This fork: a list mark, in the primary colour without a colour.
+    expect(
+      icons.map((icon) => icon.icon),
+      everyElement(Icons.format_list_bulleted),
+    );
     expect(icons.map((icon) => icon.color), [
       const Color(0xFF1973FF),
-      colors.onSurfaceVariant,
-      colors.onSurfaceVariant,
+      colors.primary,
+      colors.primary,
     ]);
     expect(tester.getSize(find.byType(Icon).first), const Size.square(14));
     expect(tester.getSize(find.byType(Icon).at(1)), const Size.square(24));

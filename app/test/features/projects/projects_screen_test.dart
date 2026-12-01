@@ -105,17 +105,26 @@ void main() {
     ];
     await pumpProjects(tester);
 
+    // This fork: the open count stands on the right, the subprojects below
+    // the title.
     expect(
-      find.text(
-        ProjectRow.detailsLine([
-          en.smartListOpenTaskCount(2),
-          en.projectChildCount(2),
-        ]),
+      find.text(ProjectRow.detailsLine([en.projectChildCount(2)])),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.semanticsLabel == en.smartListOpenTaskCount(2),
       ),
       findsOneWidget,
     );
     expect(
-      find.text(ProjectRow.detailsLine([en.smartListOpenTaskCount(1)])),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.semanticsLabel == en.smartListOpenTaskCount(1),
+      ),
       findsOneWidget,
     );
   });

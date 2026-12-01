@@ -61,7 +61,7 @@ void main() {
       ),
     );
 
-    expect(marks(tester), [blue, colors.onSurfaceVariant]);
+    expect(marks(tester), [blue, colors.primary]);
   });
 
   testWidgets('a colour too close to what it is drawn on gets lighter or '
@@ -159,7 +159,7 @@ void main() {
       ),
     );
 
-    expect(marks(tester), [blue, colors.onSurfaceVariant]);
+    expect(marks(tester), [blue, colors.primary]);
     expect(find.byType(ColorDot), findsNothing);
     // Compact density would shrink the chip to 40 dp, and the tap-target
     // guideline skips it as a link.
@@ -187,7 +187,7 @@ void main() {
       ),
     );
 
-    expect(marks(tester), [blue, colors.onSurfaceVariant, blue]);
+    expect(marks(tester), [blue, colors.primary, blue]);
     expect(find.byType(ColorDot), findsNothing);
   });
 
@@ -221,7 +221,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(marks(tester), unorderedEquals([blue, colors.onSurfaceVariant]));
+      expect(marks(tester), unorderedEquals([blue, colors.primary]));
     });
   }
 }
