@@ -1372,7 +1372,7 @@ void main() {
       );
       expect(
         de.boardColumnAdminOnly,
-        'Nur Projekt-Admins können die Erledigt- oder Standardspalte '
+        'Nur Listen-Admins können die Erledigt- oder Standardspalte '
         'festlegen.',
       );
       expect(
