@@ -69,7 +69,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/details/task_detail_a
 import 'package:vikunja_mobile/features/tasks/presentation/details/task_details_controller.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/task_metadata_line.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/task_edit_page.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/follow/follow_button.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/follow/follow_controller.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
@@ -87,6 +89,12 @@ final commentsBehindRowProvider = Provider<bool>((_) => true);
 /// Whether a task without reactions offers no button to add the first
 /// (this fork's detail); the upstream tests are about the button.
 final firstReactionButtonHiddenProvider = Provider<bool>((_) => true);
+
+/// Whether a task's page has this fork's simple header (back arrow and
+/// list name; the star and Edit beside the title, following as a row, no
+/// menu) instead of the row of actions; the upstream tests are about the
+/// actions.
+final simpleDetailPageProvider = Provider<bool>((_) => true);
 
 /// Shows what this device knows about [task] and, online, what only the
 /// server has (attachments, reactions, comments, whether the user follows
@@ -1278,8 +1286,11 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   : null;
               final moves = moveChoice != null;
               final links = linkBases != null && task.id > 0;
+              final simplePage =
+                  pane == null && ref.watch(simpleDetailPageProvider);
               final header = TaskDetailHeader(
                 closeAsBack: pane == null,
+                simplePage: simplePage,
                 task: task,
                 project: project,
                 projects: projects,
@@ -1379,6 +1390,38 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                                 : () => unawaited(_edit(task)),
                           ),
                         ),
+                        // This fork, on a page of its own: the star and
+                        // Edit beside the title, as in MS To Do, in place
+                        // of the header's.
+                        if (simplePage)
+                          Column(
+                            children: [
+                              if (!guest)
+                                FavouriteButton(
+                                  isFavorite: task.isFavorite,
+                                  onChanged: changer == null
+                                      ? null
+                                      : (favorite) => unawaited(
+                                          _save(
+                                            'Changing a favorite',
+                                            () => writeTaskFavorite(
+                                              changer,
+                                              task,
+                                              favorite: favorite,
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              if (!locked)
+                                IconButton(
+                                  onPressed: changer == null
+                                      ? null
+                                      : () => unawaited(_edit(task)),
+                                  tooltip: l10n.taskEdit,
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                            ],
+                          ),
                       ],
                     ),
                   ),
@@ -1581,6 +1624,39 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         },
                         onRetry: () => _retryDetails(task.id),
                       ),
+                    ),
+                  // This fork, on a page of its own: following is a row of
+                  // the page, not a bell in the header.
+                  if (simplePage && !guest)
+                    SectionCard(
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: _actions.follow,
+                          builder: (context, state, _) {
+                            final following = switch (state) {
+                              FollowKnown(:final following) => following,
+                              FollowUnknown() => null,
+                            };
+                            return ListTile(
+                              key: const ValueKey('detail-follow-row'),
+                              leading: Icon(
+                                following ?? false
+                                    ? Icons.notifications_active_outlined
+                                    : Icons.notifications_none,
+                              ),
+                              title: Text(switch (following) {
+                                true => l10n.unfollowTask,
+                                false => l10n.followTask,
+                                null => l10n.followTaskUnavailable,
+                              }),
+                              enabled: following != null && task.id > 0,
+                              onTap: () => unawaited(
+                                _actions.toggleFollow(task, projectTitles),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   TaskAttachmentsSection(
                     task: task,

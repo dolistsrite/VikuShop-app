@@ -89,6 +89,7 @@ Future<void> pumpVikunjaApp(
   List<Override> overrides = const [],
   bool commentsBehindRow = false,
   bool firstReactionButtonHidden = false,
+  bool simpleDetailPage = false,
   bool settle = true,
 }) async {
   await tester.pumpWidget(
@@ -109,6 +110,9 @@ Future<void> pumpVikunjaApp(
         firstReactionButtonHiddenProvider.overrideWithValue(
           firstReactionButtonHidden,
         ),
+        // This fork's task page has a simple header; the upstream tests
+        // are about the row of actions.
+        simpleDetailPageProvider.overrideWithValue(simpleDetailPage),
         ...overrides,
       ],
       child: const VikunjaApp(),
@@ -167,6 +171,7 @@ Future<AuthFakes> pumpSignedInApp(
   ServerConnection? connection,
   List<Override> overrides = const [],
   bool settle = true,
+  bool simpleDetailPage = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -183,6 +188,7 @@ Future<AuthFakes> pumpSignedInApp(
       ...overrides,
     ],
     settle: settle,
+    simpleDetailPage: simpleDetailPage,
   );
   return fakes;
 }

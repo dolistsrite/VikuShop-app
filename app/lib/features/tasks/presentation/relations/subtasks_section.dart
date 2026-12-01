@@ -94,7 +94,6 @@ class _SubtasksSectionState extends State<SubtasksSection> {
     final subtasks = widget.subtasks;
     final done = subtasks.where((task) => task.done).length;
     final onRemove = widget.onRemove;
-    final canAdd = !_adding && _title.text.trim().isNotEmpty;
     return SectionSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,11 +136,7 @@ class _SubtasksSectionState extends State<SubtasksSection> {
                         labelText: l10n.taskDetailAddSubtask,
                         labelStyle: TextStyle(color: colors.primary),
                         prefixIcon: Icon(Icons.add, color: colors.primary),
-                        suffixIcon: IconButton(
-                          onPressed: canAdd ? () => unawaited(_add()) : null,
-                          tooltip: l10n.taskDetailAddSubtask,
-                          icon: const Icon(Icons.keyboard_return),
-                        ),
+                        // This fork: no button; the keyboard's Enter adds.
                       ),
                       // Keeps the keyboard up for the next subtask; Done on an
                       // empty field closes it.

@@ -80,7 +80,9 @@ class RelationRow extends StatelessWidget {
           : IconButton(
               onPressed: onRemove,
               tooltip: l10n.taskRelationRemove,
-              icon: const Icon(Icons.link_off),
+              // This fork: the row's ⋮, as a step's in MS To Do; it asks
+              // before it removes the relation.
+              icon: const Icon(Icons.more_vert),
             ),
     );
   }
