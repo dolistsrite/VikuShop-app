@@ -1006,9 +1006,11 @@ class _SectionsState extends ConsumerState<_Sections> {
                       itemCount: filterRows.length,
                       itemBuilder: (context, index) => filterRows[index],
                     ),
+                  // This fork: room for New list's floating button below the
+                  // last row, as a list leaves for New task's.
                   const SliverSafeArea(
                     top: false,
-                    sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    sliver: SliverToBoxAdapter(child: SizedBox(height: 88)),
                   ),
                 ],
               ),
