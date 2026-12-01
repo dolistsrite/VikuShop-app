@@ -410,7 +410,7 @@ void main() {
         ): (
           'Balcony',
           'Anna created the project Balcony',
-          'Anna hat das Projekt Balcony erstellt',
+          'Anna hat die Liste Balcony erstellt',
         ),
         sampleNotification(
           id: 8,
