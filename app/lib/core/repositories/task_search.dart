@@ -35,6 +35,7 @@ final class SearchResults {
     this.query = '',
     this.tasks = const [],
     this.taskCount = 0,
+    this.openTaskCount,
     this.projects = const [],
     this.savedFilters = const [],
     this.labels = const [],
@@ -49,6 +50,10 @@ final class SearchResults {
 
   /// Every matching task, also those beyond [tasks].
   final int taskCount;
+
+  /// This fork: the open ones of [taskCount], for a search that hides the
+  /// done tasks; null where unknown, then count the open ones of [tasks].
+  final int? openTaskCount;
 
   /// By title, ignoring case and accents.
   final List<Project> projects;

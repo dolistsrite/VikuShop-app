@@ -65,6 +65,7 @@ final class LocalTaskSearch implements TaskSearch {
         query: query,
         tasks: [for (final task in shown) ?loaded[task.id]],
         taskCount: found.tasks.length,
+        openTaskCount: found.tasks.where((task) => !task.done).length,
         projects: found.projects,
         savedFilters: found.savedFilters,
         labels: found.labels,

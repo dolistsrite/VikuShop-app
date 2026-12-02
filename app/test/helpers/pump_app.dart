@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
+import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
 import 'auth_fakes.dart';
@@ -66,12 +67,15 @@ List<Override> appOverrides({
   AuthFakes? auth,
   SyncFakes? sync,
   NotificationFakes? notifications,
+  bool searchShowsDone = true,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
   externalLinkOpenerProvider.overrideWithValue(
     linkOpener ?? FakeExternalLinkOpener(),
   ),
+  // This fork hides done tasks in the search; upstream tests expect them.
+  searchShowsDoneByDefaultProvider.overrideWithValue(searchShowsDone),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -91,6 +95,7 @@ Future<void> pumpVikunjaApp(
   bool firstReactionButtonHidden = false,
   bool simpleDetailPage = false,
   bool settle = true,
+  bool searchShowsDone = true,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -101,6 +106,7 @@ Future<void> pumpVikunjaApp(
           auth: auth,
           sync: sync,
           notifications: notifications,
+          searchShowsDone: searchShowsDone,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -172,6 +178,7 @@ Future<AuthFakes> pumpSignedInApp(
   List<Override> overrides = const [],
   bool settle = true,
   bool simpleDetailPage = false,
+  bool searchShowsDone = true,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -189,6 +196,7 @@ Future<AuthFakes> pumpSignedInApp(
     ],
     settle: settle,
     simpleDetailPage: simpleDetailPage,
+    searchShowsDone: searchShowsDone,
   );
   return fakes;
 }

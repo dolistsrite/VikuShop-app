@@ -53,6 +53,9 @@ class SearchPage extends ConsumerStatefulWidget {
 
 class _SearchPageState extends ConsumerState<SearchPage>
     with TaskListActions<SearchPage> {
+  /// This fork: whether the results show done tasks, behind a chip.
+  late bool _showDone = ref.read(searchShowsDoneByDefaultProvider);
+
   late final TextEditingController _query = _selectedAll(
     ref.read(lastSearchQueryProvider),
   );
@@ -123,7 +126,8 @@ class _SearchPageState extends ConsumerState<SearchPage>
       );
     }
     // While the next query's results come, the last ones stay.
-    final results = query.isEmpty ? null : found ?? _lastResults;
+    final all = query.isEmpty ? null : found ?? _lastResults;
+    final results = all == null || _showDone ? all : _openOnly(all);
     return Scaffold(
       appBar: ReadableAppBar(
         maxWidth: ReadableWidth.list,
@@ -164,42 +168,92 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 ),
               ),
       ),
-      body: switch (results) {
-        _ when linked != null => _LinkedTask(
-          taskId: linked,
-          onDoneChanged: (task, {required done}) =>
-              unawaited(setTaskDone(task, done: done)),
-          onFavoriteChanged: (task, {required favorite}) =>
-              unawaited(setTaskFavorite(task, favorite: favorite)),
-          onDueDate: (task) => unawaited(changeTaskDueDate(task)),
-        ),
-        null when query.isEmpty => CenteredScrollView(
+      body: _withDoneChip(
+        show: all != null && linked == null,
+        child: switch (results) {
+          _ when linked != null => _LinkedTask(
+            taskId: linked,
+            onDoneChanged: (task, {required done}) =>
+                unawaited(setTaskDone(task, done: done)),
+            onFavoriteChanged: (task, {required favorite}) =>
+                unawaited(setTaskFavorite(task, favorite: favorite)),
+            onDueDate: (task) => unawaited(changeTaskDueDate(task)),
+          ),
+          null when query.isEmpty => CenteredScrollView(
+            maxWidth: ReadableWidth.list,
+            child: EmptyState(
+              icon: Icons.search,
+              title: l10n.searchStartTitle,
+              body: l10n.searchStartBody,
+            ),
+          ),
+          null => const SizedBox.shrink(),
+          final results when results.isEmpty => CenteredScrollView(
+            maxWidth: ReadableWidth.list,
+            child: EmptyState(
+              icon: Icons.search_off,
+              title: l10n.searchNoResultsTitle,
+              body: l10n.searchNoResultsBody(query),
+            ),
+          ),
+          final results => _Results(
+            results: results,
+            tasks: withLeavingTasks(results.tasks),
+            onDoneChanged: (task, {required done}) =>
+                unawaited(setTaskDone(task, done: done)),
+            onFavoriteChanged: (task, {required favorite}) =>
+                unawaited(setTaskFavorite(task, favorite: favorite)),
+            onDueDate: (task) => unawaited(changeTaskDueDate(task)),
+          ),
+        },
+      ),
+    );
+  }
+
+  /// This fork: [results] without their done tasks.
+  static SearchResults _openOnly(SearchResults results) {
+    final open = [
+      for (final task in results.tasks)
+        if (!task.done) task,
+    ];
+    final count = results.openTaskCount ?? open.length;
+    return SearchResults(
+      query: results.query,
+      tasks: open,
+      taskCount: count,
+      openTaskCount: count,
+      projects: results.projects,
+      savedFilters: results.savedFilters,
+      labels: results.labels,
+    );
+  }
+
+  /// This fork: a chip above the results that shows or hides the done
+  /// tasks, as the lists' "Show done".
+  Widget _withDoneChip({required bool show, required Widget child}) {
+    if (!show) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReadableWidth(
           maxWidth: ReadableWidth.list,
-          child: EmptyState(
-            icon: Icons.search,
-            title: l10n.searchStartTitle,
-            body: l10n.searchStartBody,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilterChip(
+                key: const ValueKey('search-show-done'),
+                label: Text(context.l10n.projectShowDoneChip),
+                selected: _showDone,
+                // The chip's fill says whether it is on.
+                showCheckmark: false,
+                onSelected: (selected) => setState(() => _showDone = selected),
+              ),
+            ),
           ),
         ),
-        null => const SizedBox.shrink(),
-        final results when results.isEmpty => CenteredScrollView(
-          maxWidth: ReadableWidth.list,
-          child: EmptyState(
-            icon: Icons.search_off,
-            title: l10n.searchNoResultsTitle,
-            body: l10n.searchNoResultsBody(query),
-          ),
-        ),
-        final results => _Results(
-          results: results,
-          tasks: withLeavingTasks(results.tasks),
-          onDoneChanged: (task, {required done}) =>
-              unawaited(setTaskDone(task, done: done)),
-          onFavoriteChanged: (task, {required favorite}) =>
-              unawaited(setTaskFavorite(task, favorite: favorite)),
-          onDueDate: (task) => unawaited(changeTaskDueDate(task)),
-        ),
-      },
+        Expanded(child: child),
+      ],
     );
   }
 }
@@ -336,12 +390,20 @@ Widget Function(BuildContext context, Task task) _taskRows(
     // A favourite task of an archived project is found too; the server
     // refuses changes to it.
     final archived = isArchivedInTree(task.projectId, projectsById);
+    final listTitle = project?.displayTitle(context.l10n);
+    // This fork: a subtask, e.g. an offer, names the task it belongs to;
+    // found alone it would not say what it is for.
+    final parent = task.parentTasks.firstOrNull?.title;
     return TaskRow(
       key: ValueKey(('task', task.id)),
       task: task,
       now: now,
       minimumPriority: minimumPriority,
-      projectTitle: project?.displayTitle(context.l10n),
+      projectTitle: switch ((parent, listTitle)) {
+        (final parent?, final list?) => '$parent · $list',
+        (final parent?, null) => parent,
+        (null, final list) => list,
+      },
       projectHexColor: project?.hexColor,
       pending: pendingIds.contains(task.id),
       onTap: () => unawaited(showTaskDetail(context, task: task)),

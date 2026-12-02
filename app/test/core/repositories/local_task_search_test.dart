@@ -149,7 +149,7 @@ void main() {
   });
 
   test('this fork: a task also matches by a substring of any of its '
-      'labels; "#" before the query looks only through the labels', () async {
+      'labels; "." before the query looks only through the labels', () async {
     const aldi = Label(id: 5, title: 'Aldi');
     const schmaldi = Label(id: 6, title: 'Schmaldi');
     const maldi = Label(id: 7, title: 'Maldi');
@@ -174,28 +174,31 @@ void main() {
         ..sort(),
       [50, 51, 52, 53, 54, 56],
     );
+    // A dot first, on the letter layer of a phone keyboard, looks only
+    // through the labels.
     expect(
-      await find('#aldi').then(ids)
+      await find('.aldi').then(ids)
         ..sort(),
       [52, 53, 54],
     );
     expect(
-      await find('#Aldi').then(ids)
+      await find('.ALDI').then(ids)
         ..sort(),
       [52, 53, 54],
     );
     expect(
-      await find('# aldi').then(ids)
+      await find('. aldi').then(ids)
         ..sort(),
       [52, 53, 54],
     );
-    // Only the labels' titles show for "#": no projects or saved filters.
-    final labelsOnly = await find('#urgent');
+    // Only the labels' titles show for ".": no projects or saved filters.
+    final labelsOnly = await find('.urgent');
     expect(ids(labelsOnly), [1, 54]);
     expect(labelsOnly.labels, [urgent]);
     expect(labelsOnly.savedFilters, isEmpty);
-    expect(await find('#alpha').then((r) => r.projects), isEmpty);
-    // A lone "#" is no label search, and "#12" stays the task index.
+    expect(await find('.alpha').then((r) => r.projects), isEmpty);
+    // "#" stays upstream's: "#aldi" is text, "#12" a task's index.
+    expect(await find('#aldi').then(ids), isEmpty);
     expect(await find('#12').then(ids), [20, 10, 12]);
   });
 
