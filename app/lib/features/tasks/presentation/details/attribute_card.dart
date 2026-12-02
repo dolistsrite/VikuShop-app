@@ -190,17 +190,22 @@ List<Widget> attributeSection(
       : null;
   final addFirstReminder = task.reminders.isEmpty ? onAddReminder : null;
   final addLabel = task.labels.isEmpty ? onChangeLabels : null;
+  final addAssignees = task.assignees.isEmpty
+      ? edit(TaskEditField.assignees)
+      : null;
   final footer =
       addDueDate == null &&
           addPriority == null &&
           addFirstReminder == null &&
-          addLabel == null
+          addLabel == null &&
+          addAssignees == null
       ? null
       : AddAttributeLine(
           onDueDate: addDueDate,
           onPriority: addPriority,
           onReminder: addFirstReminder,
           onLabel: addLabel,
+          onAssignees: addAssignees,
         );
   if (attributes.isEmpty && footer == null) return const [];
   return [
