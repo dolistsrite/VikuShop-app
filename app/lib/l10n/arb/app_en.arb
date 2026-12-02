@@ -6000,6 +6000,18 @@
   "@taskDetailStatusOpen": {
     "description": "The status of a task that is not done, under its title in the detail sheet."
   },
+  "storeViewValidToday": "Valid today",
+  "@storeViewValidToday": {
+    "description": "Chip above a label's open tasks (a shop's view of the shopping lists) and the all-open lists: leaves out the tasks whose start date is still ahead, such as offers valid from Thursday."
+  },
+  "smartListAllOpen": "All open",
+  "@smartListAllOpen": {
+    "description": "A list in the Lists tab and the title of its screen: every open task of every list."
+  },
+  "smartListAssignedToMe": "Assigned to me",
+  "@smartListAssignedToMe": {
+    "description": "A list in the Lists tab and the title of its screen: the open tasks assigned to the user, of every list."
+  },
   "projectShowDoneChip": "Show done",
   "@projectShowDoneChip": {
     "description": "Filter chip under a project's view tabs that adds the done tasks to a list view."

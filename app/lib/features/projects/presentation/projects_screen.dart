@@ -26,6 +26,7 @@ import 'package:vikunja_mobile/features/common/presentation/list_section_header.
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
+import 'package:vikunja_mobile/features/overview/application/open_tasks_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/projects/application/project_moves.dart';
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
@@ -38,6 +39,7 @@ import 'package:vikunja_mobile/features/search/presentation/search_button.dart';
 import 'package:vikunja_mobile/features/smart_lists/application/smart_list_providers.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/smart_list_row.dart';
 import 'package:vikunja_mobile/features/sync/presentation/sync_progress_bar.dart';
+import 'package:vikunja_mobile/features/tasks/application/account_context_providers.dart';
 
 final _log = Logger('Projects');
 
@@ -814,6 +816,14 @@ class _SectionsState extends ConsumerState<_Sections> {
 
   @override
   Widget build(BuildContext context) {
+    // This fork's smart lists: their counts, for a user's account.
+    final guest = ref.watch(activeAccountIsGuestProvider);
+    final open = ref.watch(openTasksProvider).value ?? const <Task>[];
+    final me = ref.watch(activeUserIdProvider);
+    final openCount = open.length;
+    final assignedCount = open
+        .where((task) => task.assignees.any((user) => user.id == me))
+        .length;
     final l10n = context.l10n;
     final sending = _sending;
     final projects = sending == null
@@ -936,6 +946,15 @@ class _SectionsState extends ConsumerState<_Sections> {
                 slivers: [
                   if (widget.notice case final notice?)
                     NoticeSliver(notice: notice),
+                  // This fork: the lists of every list's tasks first, as
+                  // MS To Do's smart lists.
+                  if (!guest)
+                    SliverToBoxAdapter(
+                      child: _SmartListRows(
+                        allOpen: openCount,
+                        assignedToMe: assignedCount,
+                      ),
+                    ),
                   if (hasFavourites)
                     SliverSectionCard(
                       title: l10n.projectsFavouritesHeading,
@@ -1025,6 +1044,55 @@ class _NewSavedFilterRow extends StatelessWidget {
       title: Text(
         context.l10n.savedFilterNew,
         style: TextStyle(color: colors.primary),
+      ),
+    );
+  }
+}
+
+/// This fork's smart lists at the top of the Lists tab: every open task
+/// and those assigned to the user, each with its count.
+class _SmartListRows extends StatelessWidget {
+  const new({required this.allOpen, required this.assignedToMe});
+
+  final int allOpen;
+  final int assignedToMe;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    Widget row(IconData icon, String title, int count, String route, Key key) =>
+        ListTile(
+          key: key,
+          leading: Icon(icon, color: colors.primary),
+          title: Text(title),
+          trailing: Text(
+            '$count',
+            semanticsLabel: l10n.smartListOpenTaskCount(count),
+            style: TextStyle(color: colors.onSurfaceVariant),
+          ),
+          onTap: () => unawaited(GoRouter.of(context).push(route)),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        children: [
+          row(
+            Icons.person_outline,
+            l10n.smartListAssignedToMe,
+            assignedToMe,
+            AppRoutes.assignedToMe,
+            const ValueKey('smart-assigned'),
+          ),
+          row(
+            Icons.all_inclusive,
+            l10n.smartListAllOpen,
+            allOpen,
+            AppRoutes.allOpen,
+            const ValueKey('smart-all-open'),
+          ),
+          const Divider(indent: 16, endIndent: 16),
+        ],
       ),
     );
   }

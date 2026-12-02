@@ -59,6 +59,9 @@ const readableWidths = <String, ReadableClass>{
   '/home/project/:id/share': ReadableClass.form640,
   '/home/inbox': ReadableClass.list840,
   '/home/search': ReadableClass.list840,
+  // This fork's lists of every list's tasks.
+  '/home/open': ReadableClass.list840,
+  '/home/assigned': ReadableClass.list840,
   '/home/labels': ReadableClass.form640,
   '/home/labels/new': ReadableClass.form640,
   '/home/labels/:id': ReadableClass.list840,
