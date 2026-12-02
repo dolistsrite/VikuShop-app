@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/display_settings.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
 
@@ -1373,7 +1374,13 @@ void main() {
         en.taskEditAddReminder,
         en.taskEditAddLabel,
       ];
-      final buttons = find.byType(TextButton);
+      const icons = [
+        Icons.calendar_today_outlined,
+        Icons.flag_outlined,
+        Icons.alarm_outlined,
+        Icons.label_outline,
+      ];
+      final buttons = find.byType(DetailPageRow);
       expect(buttons, findsNWidgets(4));
       for (var i = 0; i < 4; i++) {
         final button = buttons.at(i);
@@ -1381,8 +1388,9 @@ void main() {
           find.descendant(of: button, matching: find.text(shown[i])),
           findsOneWidget,
         );
+        // This fork: the property's own icon in place of a plus.
         expect(
-          find.descendant(of: button, matching: find.byIcon(Icons.add)),
+          find.descendant(of: button, matching: find.byIcon(icons[i])),
           findsOneWidget,
         );
         expect(
@@ -1405,14 +1413,14 @@ void main() {
           onLabel: () => tapped.add('label'),
         ),
       );
-      expect(find.byType(TextButton), findsNWidgets(2));
+      expect(find.byType(DetailPageRow), findsNWidgets(2));
       expect(find.text(en.taskDetailPriority), findsOneWidget);
       expect(find.text(en.taskDetailAddLineLabel), findsOneWidget);
       expect(find.text(en.taskDetailDueDate), findsNothing);
       expect(find.text(en.taskDetailAddLineReminder), findsNothing);
 
       await pumpLine(tester, AddAttributeLine.new);
-      expect(find.byType(TextButton), findsNothing);
+      expect(find.byType(DetailPageRow), findsNothing);
       expect(tester.getSize(find.byType(AddAttributeLine)), Size.zero);
     });
 
@@ -1429,7 +1437,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final buttons = [
           for (var i = 0; i < 4; i++)
-            tester.getRect(find.byType(TextButton).at(i)),
+            tester.getRect(find.byType(DetailPageRow).at(i)),
         ];
         for (final button in buttons) {
           expect(button.left, greaterThanOrEqualTo(0));

@@ -45,15 +45,17 @@ class DetailAddRow extends StatelessWidget {
       DetailPageRow(icon: icon, label: label, onTap: onPressed);
 }
 
-/// This fork: a row of the task page, in the look of the attribute card's
-/// rows: a muted icon, the name in their font, an optional [trailing]
-/// widget; 48 dp high.
+/// This fork: a row of the task page in the look of the Add subtask
+/// field: the icon in a 48 dp box, the name in its font and colour, an
+/// optional [trailing] widget; at least 48 dp high. [semanticsLabel] is
+/// read in place of [label], e.g. "Add due date" for "Due date".
 class DetailPageRow extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
     required this.onTap,
     this.trailing,
+    this.semanticsLabel,
     super.key,
   });
 
@@ -63,6 +65,7 @@ class DetailPageRow extends StatelessWidget {
   /// Null shows it disabled.
   final VoidCallback? onTap;
   final Widget? trailing;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -70,33 +73,44 @@ class DetailPageRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final enabled = onTap != null;
     final color = enabled
-        ? colors.onSurfaceVariant
+        ? colors.primary
         : colors.onSurface.withValues(alpha: 0.38);
     final trailing = this.trailing;
+    // A node of its own: else its label joins the card's.
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          // As the Add subtask field: its icon box 4 dp in, its text 4 dp
+          // after the box.
+          padding: const EdgeInsetsDirectional.only(start: 4, end: 16),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              minHeight: kMinInteractiveDimension - 8,
+              minHeight: kMinInteractiveDimension,
             ),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: color),
-                const SizedBox(width: 16),
+                SizedBox.square(
+                  dimension: kMinInteractiveDimension,
+                  child: Icon(icon, color: color),
+                ),
+                const SizedBox(width: 4),
                 Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: color),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      label,
+                      semanticsLabel: semanticsLabel,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: color),
+                    ),
                   ),
                 ),
                 if (trailing != null)
                   IconTheme.merge(
-                    data: IconThemeData(size: 20, color: color),
+                    data: IconThemeData(color: colors.onSurfaceVariant),
                     child: trailing,
                   ),
               ],

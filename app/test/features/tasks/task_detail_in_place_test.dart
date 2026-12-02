@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/comment_composer.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
@@ -142,7 +143,7 @@ void main() {
 
   Finder addButton(String text) => find.descendant(
     of: addLine(),
-    matching: find.widgetWithText(TextButton, text),
+    matching: find.widgetWithText(DetailPageRow, text),
   );
 
   /// The option sheet, picker or reminders sheet over the detail.

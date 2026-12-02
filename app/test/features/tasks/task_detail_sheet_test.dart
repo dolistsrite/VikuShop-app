@@ -153,7 +153,7 @@ void main() {
       expect(
         find.descendant(
           of: addLine,
-          matching: find.widgetWithText(TextButton, name),
+          matching: find.widgetWithText(DetailPageRow, name),
         ),
         findsOneWidget,
         reason: name,

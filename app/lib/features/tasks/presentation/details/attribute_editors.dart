@@ -17,6 +17,7 @@ import 'package:vikunja_mobile/features/tasks/application/reminder_editing.dart'
 import 'package:vikunja_mobile/features/tasks/application/task_providers.dart'
     show taskByIdProvider;
 import 'package:vikunja_mobile/features/tasks/presentation/confirm_dialog.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/reminders_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/shortcut_chips.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
@@ -607,38 +608,53 @@ class AddAttributeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget button(VoidCallback onPressed, String shown, String spoken) =>
-        TextButton.icon(
-          onPressed: onPressed,
-          icon: const Icon(Icons.add),
-          label: Text(shown, semanticsLabel: spoken),
-        );
-    final buttons = [
+    // This fork: one row each, with the property's own icon, as the
+    // other rows of the page.
+    Widget row(
+      VoidCallback onPressed,
+      IconData icon,
+      String shown,
+      String spoken,
+    ) => DetailPageRow(
+      icon: icon,
+      label: shown,
+      semanticsLabel: spoken,
+      onTap: onPressed,
+    );
+    final rows = [
       if (onDueDate case final onPressed?)
-        button(onPressed, l10n.taskDetailDueDate, l10n.taskDetailAddDueDate),
-      if (onPriority case final onPressed?)
-        button(onPressed, l10n.taskDetailPriority, l10n.taskDetailAddPriority),
-      if (onReminder case final onPressed?)
-        button(
+        row(
           onPressed,
+          Icons.calendar_today_outlined,
+          l10n.taskDetailDueDate,
+          l10n.taskDetailAddDueDate,
+        ),
+      if (onPriority case final onPressed?)
+        row(
+          onPressed,
+          Icons.flag_outlined,
+          l10n.taskDetailPriority,
+          l10n.taskDetailAddPriority,
+        ),
+      if (onReminder case final onPressed?)
+        row(
+          onPressed,
+          Icons.alarm_outlined,
           l10n.taskDetailAddLineReminder,
           l10n.taskEditAddReminder,
         ),
       if (onLabel case final onPressed?)
-        button(onPressed, l10n.taskDetailAddLineLabel, l10n.taskEditAddLabel),
-    ];
-    if (buttons.isEmpty) return const SizedBox.shrink();
-    // The buttons' own padding lines the first plus up with the card's
-    // icons, as Add description does in its card.
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: buttons,
+        row(
+          onPressed,
+          Icons.label_outline,
+          l10n.taskDetailAddLineLabel,
+          l10n.taskEditAddLabel,
         ),
-      ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
     );
   }
 }
