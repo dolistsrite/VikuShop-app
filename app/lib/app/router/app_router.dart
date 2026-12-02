@@ -145,6 +145,11 @@ abstract final class AppRoutes {
   /// Projects; a label found there opens [labelTasks] over it.
   static const search = '$home/search';
 
+  /// This fork's lists over the shell, from the Lists tab: every open
+  /// task, and those assigned to the user.
+  static const allOpen = '$home/open';
+  static const assignedToMe = '$home/assigned';
+
   /// Over the shell, from the Account tab; a label opens [labelTasks],
   /// which the search and the task sheet's label pills open too.
   static const labels = '$home/labels';
@@ -454,6 +459,14 @@ GoRouter appRouter(Ref ref) {
       overShell(AppRoutes.inbox, (_) => const InboxScreen()),
       overShell(AppRoutes.search, (_) => const SearchPage()),
       overShell(
+        AppRoutes.allOpen,
+        (_) => const LabelTasksScreen(labelId: null),
+      ),
+      overShell(
+        AppRoutes.assignedToMe,
+        (_) => const LabelTasksScreen(labelId: null, assignedToMe: true),
+      ),
+      overShell(
         AppRoutes.labels,
         (_) => const LabelsPage(),
         routes: [
@@ -461,7 +474,7 @@ GoRouter appRouter(Ref ref) {
           overShell('new', (_) => const LabelFormPage()),
           overShell(
             ':id',
-            (state) => LabelTasksScreen(labelId: _idParam(state)!),
+            (state) => LabelTasksScreen(labelId: _idParam(state)),
             redirect: _needsId(AppRoutes.labels),
             routes: [
               overShell(

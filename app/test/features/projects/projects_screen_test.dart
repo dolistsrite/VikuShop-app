@@ -60,6 +60,8 @@ void main() {
   ];
 
   Future<void> pumpProjects(WidgetTester tester) async {
+    // Room below this fork's smart lists for the tree.
+    usePhoneSurface(tester, logicalSize: const Size(400, 1200));
     await pumpSignedInApp(tester, sync: data, now: now);
     await openTab(tester, en.tabProjects);
   }
@@ -328,6 +330,8 @@ void main() {
     );
     data.accounts[bob.id] = AccountDataFakes(now: now)
       ..projects.all = [sampleProject(id: 7, title: 'Bob project')];
+    // Room below this fork's smart lists for the tree.
+    usePhoneSurface(tester, logicalSize: const Size(400, 1200));
     await pumpSignedInApp(tester, sync: data, auth: auth, now: now);
     await openTab(tester, en.tabProjects);
     await tester.tap(find.byTooltip(en.projectCollapse('Work')));

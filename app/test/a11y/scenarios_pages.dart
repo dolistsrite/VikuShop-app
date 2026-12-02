@@ -301,6 +301,9 @@ final List<SweepScenario> pageRouteScenarios = [
     AppRoutes.labelTasks(errands.id),
     LabelTasksScreen,
   ),
+  // This fork's lists of every list's tasks.
+  _page(AppRoutes.allOpen, AppRoutes.allOpen, LabelTasksScreen),
+  _page(AppRoutes.assignedToMe, AppRoutes.assignedToMe, LabelTasksScreen),
   _page(
     '${AppRoutes.labels}/:id/edit',
     AppRoutes.labelEdit(errands.id),

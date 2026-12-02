@@ -66,7 +66,8 @@ void main() {
     final routes = outsideTheShell(router);
 
     expect(routes.keys, containsAll(_startRoutes));
-    expect(routes.length - _startRoutes.length, 33);
+    // This fork's All open and Assigned to me are two more.
+    expect(routes.length - _startRoutes.length, 35);
     for (final MapEntry(key: path, value: route) in routes.entries) {
       expect(
         route.parentNavigatorKey,

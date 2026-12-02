@@ -45,6 +45,10 @@ const _labelsNeedUser =
 /// Every route outside `AppRoutes.openToGuests`, by its full path, with the
 /// reason a guest is kept from it.
 const closedToGuests = <String, String>{
+  // This fork's lists of every list's tasks, from the Lists tab, which a
+  // guest's has none of.
+  '/home/open': 'a guest has one list and no Lists tab smart lists',
+  '/home/assigned': 'a guest has one list and no Lists tab smart lists',
   '/home/project/:id/description': _typedAddressOnly,
   '/home/project/:id/edit': _typedAddressOnly,
   '/home/project/:id/views': _typedAddressOnly,
