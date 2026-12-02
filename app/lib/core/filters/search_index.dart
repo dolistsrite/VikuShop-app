@@ -43,10 +43,11 @@ final _beyondLowerCase = RegExp('[ßẞςſﬀ-ﬆ]');
 final class SearchQuery {
   factory parse(String query) {
     final trimmed = query.trim();
-    // This fork: "#aldi" looks only through the labels.
+    // This fork: "#aldi" and ".aldi" look only through the labels; the
+    // dot is on a phone keyboard's letter layer.
     if (trimmed.length > 1 &&
-        trimmed.startsWith('#') &&
-        !_bareHashIndex.hasMatch(trimmed)) {
+        (trimmed.startsWith('.') ||
+            (trimmed.startsWith('#') && !_bareHashIndex.hasMatch(trimmed)))) {
       return SearchQuery._(
         folded: foldForSearch(trimmed.substring(1).trim()),
         index: null,

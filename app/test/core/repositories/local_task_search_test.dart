@@ -189,6 +189,17 @@ void main() {
         ..sort(),
       [52, 53, 54],
     );
+    // The dot, on the letter layer of a phone keyboard, does the same.
+    expect(
+      await find('.aldi').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
+    expect(
+      await find('.ALDI').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
     // Only the labels' titles show for "#": no projects or saved filters.
     final labelsOnly = await find('#urgent');
     expect(ids(labelsOnly), [1, 54]);
