@@ -288,7 +288,9 @@ void main() {
       ));
 
       expect(data.tasks.updates, hasLength(4));
-      expect(addLine(), findsNothing);
+      // This fork: assigning stays, a row of the line too.
+      expect(addButton(en.taskEditAssign), findsOneWidget);
+      expect(addButton(en.taskDetailAddLineLabel), findsNothing);
       expect(inSheet(find.byType(LabelPill)), findsOneWidget);
     });
 

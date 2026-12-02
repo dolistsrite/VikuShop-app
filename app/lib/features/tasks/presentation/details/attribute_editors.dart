@@ -597,6 +597,7 @@ class AddAttributeLine extends StatelessWidget {
     this.onPriority,
     this.onReminder,
     this.onLabel,
+    this.onAssignees,
     super.key,
   });
 
@@ -604,6 +605,10 @@ class AddAttributeLine extends StatelessWidget {
   final VoidCallback? onPriority;
   final VoidCallback? onReminder;
   final VoidCallback? onLabel;
+
+  /// This fork: assigning, as a row of its own instead of only on the
+  /// edit page.
+  final VoidCallback? onAssignees;
 
   @override
   Widget build(BuildContext context) {
@@ -649,6 +654,13 @@ class AddAttributeLine extends StatelessWidget {
           Icons.label_outline,
           l10n.taskDetailAddLineLabel,
           l10n.taskEditAddLabel,
+        ),
+      if (onAssignees case final onPressed?)
+        row(
+          onPressed,
+          Icons.person_add_outlined,
+          l10n.taskEditAssign,
+          l10n.taskEditAssign,
         ),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
