@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/core/attachments/attachment_images.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/user_avatar.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tasks_screen.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/reaction_chips.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/attachment_image_view.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/attachment_image_viewer.dart';
@@ -274,7 +275,15 @@ void main() {
 
       expect(data.details.calls, ['details 4']);
       // This fork: without attachments only the Add row shows.
-      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(inSheet(find.text('photo.png')), findsOneWidget);
       expect(inSheet(find.text('1.5 KB')), findsOneWidget);
       expect(inSheet(find.text('notes.pdf')), findsOneWidget);
@@ -418,7 +427,15 @@ void main() {
       expect(inSheet(find.text('Ask Anna')), findsOneWidget);
       // Files can still be added; the server's list needs the connection.
       // This fork: without attachments only the Add row shows.
-      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(inSheet(find.text('photo.png')), findsNothing);
 
       data.details

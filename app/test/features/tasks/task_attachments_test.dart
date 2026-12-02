@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/core/files/file_actions.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/attachments/application/attachment_picker.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/attachment_image_viewer.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
@@ -83,7 +84,14 @@ void main() {
   }
 
   Future<void> add(WidgetTester tester, String source) async {
-    await tester.tap(inSheet(find.text(en.attachmentAdd)));
+    await tester.tap(
+      inSheet(
+        find.descendant(
+          of: find.byKey(const ValueKey('add attachment')),
+          matching: find.byType(DetailPageRow),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(source).last);
     await tester.pumpAndSettle();
@@ -171,7 +179,12 @@ void main() {
       picker.photos = const [PickedFile(path: '/cache/p.jpg', name: 'p.jpg')];
       await openDetail(tester, data.tasks.find(4)!);
       Finder card() => find.ancestor(
-        of: inSheet(find.text(en.attachmentAdd)),
+        of: inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
         matching: find.byType(SectionCardItem),
       );
       expect(card(), findsOneWidget);
@@ -216,7 +229,14 @@ void main() {
       await openDetail(tester, data.tasks.find(4)!);
       // The section shows its progress while the question is up.
       Future<void> addPhotos() async {
-        await tester.tap(inSheet(find.text(en.attachmentAdd)));
+        await tester.tap(
+          inSheet(
+            find.descendant(
+              of: find.byKey(const ValueKey('add attachment')),
+              matching: find.byType(DetailPageRow),
+            ),
+          ),
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text(en.attachmentSourcePhotos).last);
         await tester.pump();
@@ -340,7 +360,15 @@ void main() {
       await openDetail(tester, data.tasks.find(4)!);
 
       // This fork: without attachments only the Add row shows.
-      expect(inSheet(find.text(en.attachmentAdd)), findsOneWidget);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(inSheet(find.text('photo.png')), findsNothing);
       await add(tester, en.attachmentSourceFiles);
 
@@ -810,7 +838,15 @@ void main() {
       );
       await openDetail(tester, data.tasks.find(6)!);
 
-      expect(inSheet(find.text(en.attachmentAdd)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
       expect(await menuOf(tester, sampleAttachment(id: 7, taskId: 6)), [
         en.attachmentOpen,
         en.attachmentShare,
@@ -823,7 +859,15 @@ void main() {
       data.attachments.uploadsEnabled = false;
       await openDetail(tester, data.tasks.find(4)!);
 
-      expect(inSheet(find.text(en.attachmentAdd)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
       expect(await menuOf(tester, pdf), [
         en.attachmentOpen,
         en.attachmentShare,
@@ -852,7 +896,15 @@ void main() {
       await openDetail(tester, sampleTask(id: 40, title: 'From a link'));
 
       expect(inSheet(find.text('photo.png')), findsOneWidget);
-      expect(inSheet(find.text(en.attachmentAdd)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add attachment')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
     });
   });
 }

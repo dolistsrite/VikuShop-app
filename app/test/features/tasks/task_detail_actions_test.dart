@@ -7,6 +7,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/pop_pages_over_shell.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/task_relations_page.dart';
@@ -417,7 +418,15 @@ void main() {
     );
     expect(button(en.taskEdit).onPressed, isNull);
     expect(button(en.taskRemoveFavourite).onPressed, isNull);
-    expect(inSheet(find.text(en.taskDetailAddRelation)), findsNothing);
+    expect(
+      inSheet(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-relation')),
+          matching: find.byType(DetailPageRow),
+        ),
+      ),
+      findsNothing,
+    );
     if (inSheet(find.byTooltip(en.moreActions)).evaluate().isNotEmpty) {
       await openMenu(tester, en.moreActions);
     }
@@ -916,7 +925,12 @@ void main() {
       'Duplicate and the other kinds under More relations', (tester) async {
     await openDetail(tester, 'Bare task', simpleDetailPage: true);
 
-    final edit = inSheet(find.text(en.taskRelationsEdit));
+    final edit = inSheet(
+      find.descendant(
+        of: find.byKey(const ValueKey('add-relation')),
+        matching: find.byType(DetailPageRow),
+      ),
+    );
     await tester.ensureVisible(edit);
     await tester.pumpAndSettle();
     await tester.tap(edit);

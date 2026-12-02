@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/features/tasks/application/default_project.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_write_access.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/create/new_task_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attachments_section.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/relation_row.dart';
@@ -213,7 +214,15 @@ void main() {
       final related = sheetWidget<RelatedTasksSection>(tester);
       expect(related.onAdd, isNull);
       expect(related.onRemove, isNull);
-      expect(inSheet(find.text(en.taskDetailAddRelation)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-relation')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
       expect(sheetWidget<TaskAttachmentsSection>(tester).writable, isFalse);
     });
 

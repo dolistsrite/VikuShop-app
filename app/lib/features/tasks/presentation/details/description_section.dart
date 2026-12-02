@@ -115,7 +115,13 @@ class _DescriptionState extends State<_Description> {
     final onAdd = widget.onAdd;
     final empty = onAdd == null
         ? DetailEmptyLine(text: l10n.taskDetailNoDescription)
-        : DetailAddRow(label: l10n.taskDetailAddDescription, onPressed: onAdd);
+        : DetailAddRow(
+            // This fork: the row's icon says it adds.
+            key: const ValueKey('add-description'),
+            label: l10n.taskDetailDescription,
+            icon: Icons.notes,
+            onPressed: onAdd,
+          );
     if (!hasDescription(task)) return empty;
     return Padding(
       padding: const EdgeInsets.all(16),

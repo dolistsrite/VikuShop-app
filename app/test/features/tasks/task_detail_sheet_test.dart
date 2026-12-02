@@ -6,6 +6,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/widgets/adaptive_navigation_bar.dart';
 import 'package:vikunja_mobile/features/projects/presentation/projects_screen.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
@@ -128,7 +129,10 @@ void main() {
     expect(
       find.descendant(
         of: sheet,
-        matching: find.text(en.taskDetailAddDescription),
+        matching: find.descendant(
+          of: find.byKey(const ValueKey('add-description')),
+          matching: find.byType(DetailPageRow),
+        ),
       ),
       findsOneWidget,
     );

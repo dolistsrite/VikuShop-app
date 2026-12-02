@@ -152,10 +152,14 @@ List<Widget> attributeSection(
         merge: false,
         value: (alignment) => Wrap(
           alignment: alignment,
-          spacing: 6,
+          spacing: 4,
           children: [
             for (final label in rowLabels(task.labels))
-              LabelPill(label: label, onTap: () => onOpenLabel(label)),
+              LabelPill(
+                label: label,
+                onTap: () => onOpenLabel(label),
+                compact: true,
+              ),
             // The pills open their labels' tasks.
             if (onChangeLabels != null)
               IconButton(

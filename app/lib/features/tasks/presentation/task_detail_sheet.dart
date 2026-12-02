@@ -61,6 +61,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/details/comments_sect
 import 'package:vikunja_mobile/features/tasks/presentation/details/description_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_menu.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_title.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/details_notice.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/move_to_column.dart';
@@ -1683,7 +1684,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                             _removeRelation(changer, task, kind, other),
                           ),
                     // This fork's page: one row to the relations page.
-                    addLabel: simplePage ? l10n.taskRelationsEdit : null,
+
                     onAdd: simplePage
                         ? () => _openRelations(changer, task)
                         : changer == null
@@ -1702,22 +1703,24 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                               FollowKnown(:final following) => following,
                               FollowUnknown() => null,
                             };
-                            return ListTile(
+                            return DetailPageRow(
                               key: const ValueKey('detail-follow-row'),
-                              leading: Icon(
-                                following ?? false
-                                    ? Icons.notifications_active_outlined
-                                    : Icons.notifications_none,
-                              ),
-                              title: Text(switch (following) {
+                              icon: following ?? false
+                                  ? Icons.notifications_active_outlined
+                                  : Icons.notifications_none,
+                              label: switch (following) {
                                 true => l10n.unfollowTask,
                                 false => l10n.followTask,
                                 null => l10n.followTaskUnavailable,
-                              }),
-                              enabled: following != null && task.id > 0,
-                              onTap: () => unawaited(
-                                _actions.toggleFollow(task, projectTitles),
-                              ),
+                              },
+                              onTap: following != null && task.id > 0
+                                  ? () => unawaited(
+                                      _actions.toggleFollow(
+                                        task,
+                                        projectTitles,
+                                      ),
+                                    )
+                                  : null,
                             );
                           },
                         ),
@@ -1729,12 +1732,10 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       !composerWaiting)
                     SectionCard(
                       children: [
-                        ListTile(
+                        DetailPageRow(
                           key: const ValueKey('open-comments'),
-                          leading: const Icon(Icons.chat_bubble_outline),
-                          title: Text(
-                            l10n.taskDetailComments(details.commentCount),
-                          ),
+                          icon: Icons.chat_bubble_outline,
+                          label: l10n.taskDetailComments(details.commentCount),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => setState(() => _commentsOpen = true),
                         ),

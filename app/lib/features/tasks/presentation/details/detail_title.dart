@@ -16,7 +16,8 @@ class TaskDetailTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final style = theme.textTheme.headlineSmall;
+    // This fork: a size smaller than upstream's headline.
+    final style = theme.textTheme.titleLarge;
     final color = parseHexColor(task.hexColor);
     final title = Text(
       task.title,

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/relation_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -351,7 +352,12 @@ void main() {
       expect(focus().hasFocus, isTrue);
       // This fork: the description's Add row, without a heading.
       await tester.drag(
-        inSheet(find.text(en.taskDetailAddDescription)),
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-description')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
         const Offset(0, -100),
       );
       await tester.pumpAndSettle();
@@ -411,7 +417,12 @@ void main() {
         'in the section while there is none', (tester) async {
       await openDetail(tester, 'Buy sunscreen');
       Finder addCard() => find.ancestor(
-        of: inSheet(find.text(en.taskDetailAddRelation)),
+        of: inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-relation')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
         matching: find.byType(SectionCard),
       );
       expect(addCard(), findsOneWidget);
@@ -425,7 +436,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan the trip').first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(inSheet(find.text(en.taskDetailAddRelation)));
+      await tester.ensureVisible(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-relation')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+      );
       expect(
         find.descendant(of: addCard(), matching: find.byType(RelationRow)),
         findsNothing,
@@ -601,7 +619,15 @@ void main() {
 
     Future<void> openPicker(WidgetTester tester) async {
       await openDetail(tester, 'Plan the trip');
-      await tapVisible(tester, inSheet(find.text(en.taskDetailAddRelation)));
+      await tapVisible(
+        tester,
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-relation')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+      );
       expect(find.byType(AddRelationSheet), findsOneWidget);
     }
 
@@ -739,7 +765,15 @@ void main() {
   testWidgets('the add relation sheet meets the tap target and label '
       'guidelines', (tester) async {
     await openDetail(tester, 'Plan the trip');
-    await tapVisible(tester, inSheet(find.text(en.taskDetailAddRelation)));
+    await tapVisible(
+      tester,
+      inSheet(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-relation')),
+          matching: find.byType(DetailPageRow),
+        ),
+      ),
+    );
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

@@ -462,7 +462,9 @@ class _TaskAttachmentsSectionState
                 Builder(
                   key: const ValueKey('add attachment'),
                   builder: (anchor) => DetailAddRow(
-                    label: l10n.attachmentAdd,
+                    // This fork: the row's icon says it adds.
+                    label: l10n.taskDetailAttachments,
+                    icon: Icons.attach_file,
                     onPressed: _queueing
                         ? null
                         : () => unawaited(_pickSource(anchor)),

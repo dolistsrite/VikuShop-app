@@ -359,10 +359,14 @@ class CommentCount extends StatelessWidget {
 /// colour in the secondary container colour. With [onTap] it is a button
 /// that shows the label's tasks, with a tap target of the minimum height.
 class LabelPill extends StatelessWidget {
-  const new({required this.label, this.onTap, super.key});
+  const new({required this.label, this.onTap, this.compact = false, super.key});
 
   final Label label;
   final VoidCallback? onTap;
+
+  /// This fork: smaller text and a narrower edge, for a row of several on
+  /// the task page.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -378,12 +382,17 @@ class LabelPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 4)
+            : const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         child: Text(
           label.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(color: foreground),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: foreground,
+            fontSize: compact ? 10 : null,
+          ),
           semanticsLabel: context.l10n.labelSemantics(label.title),
         ),
       ),

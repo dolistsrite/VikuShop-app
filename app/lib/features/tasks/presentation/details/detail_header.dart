@@ -88,9 +88,13 @@ class TaskDetailHeader extends StatelessWidget {
                     onTap: () => onOpenProject(project),
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 10,
+                      // This fork: the name starts where the task's title
+                      // does, after the done circle.
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        10,
+                        8,
+                        10,
                       ),
                       child: Text(
                         project.displayTitle(l10n),

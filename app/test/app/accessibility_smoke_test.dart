@@ -70,6 +70,7 @@ import 'package:vikunja_mobile/features/sync/presentation/first_sync_screen.dart
 import 'package:vikunja_mobile/features/tasks/presentation/create/new_task_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/create/project_field.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/comment_composer.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/task_edit_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/open/account_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/assignee_picker.dart';
@@ -565,13 +566,21 @@ void main() {
           )
           .first;
       await tester.scrollUntilVisible(
-        find.text(l10n.attachmentAdd),
+        find.descendant(
+          of: find.byKey(const ValueKey('add attachment')),
+          matching: find.byType(DetailPageRow),
+        ),
         200,
         scrollable: scrollable,
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text(l10n.attachmentAdd));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('add attachment')),
+          matching: find.byType(DetailPageRow),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text(l10n.attachmentSourceCamera), findsOneWidget);
       await tester.tapAt(const Offset(4, 4));
@@ -789,7 +798,12 @@ void main() {
       await scrollToEnd(tester, find.byType(TaskDetailSheet));
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text(l10n.taskDetailAddRelation));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('add-relation')),
+          matching: find.byType(DetailPageRow),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(AddRelationSheet), findsOneWidget);
       await tester.tap(

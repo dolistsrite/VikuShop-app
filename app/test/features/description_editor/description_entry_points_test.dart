@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/features/description_editor/presentation/description_editor_page.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
 import '../../helpers/editor_bridge_fakes.dart';
@@ -81,7 +82,15 @@ void main() {
     testWidgets('the Edit button beside the heading opens the editor over '
         'the sheet, which shows the saved description', (tester) async {
       await openSheet(tester, 'Quarterly report');
-      expect(inSheet(find.text(en.taskDetailAddDescription)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-description')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
 
       await tester.tap(inSheet(find.byTooltip(en.taskDetailEditDescription)));
       await tester.pumpAndSettle();
@@ -193,7 +202,14 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(inSheet(find.text(en.taskDetailAddDescription)));
+      await tester.tap(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-description')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(DescriptionEditorPage), findsOneWidget);
@@ -267,7 +283,15 @@ void main() {
       await tester.tap(find.text('Bare archived task'));
       await tester.pumpAndSettle();
       expect(inSheet(find.text(en.taskDetailNoDescription)), findsOneWidget);
-      expect(inSheet(find.text(en.taskDetailAddDescription)), findsNothing);
+      expect(
+        inSheet(
+          find.descendant(
+            of: find.byKey(const ValueKey('add-description')),
+            matching: find.byType(DetailPageRow),
+          ),
+        ),
+        findsNothing,
+      );
     });
   });
 
