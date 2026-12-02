@@ -234,7 +234,8 @@ void main() {
   });
 
   test('searchable tasks are every visible task, done ones included, newest '
-      'first and without their child rows', () async {
+      'first, with their labels (this fork) but without their other child '
+      'rows', () async {
     await upsert(const [
       Task(id: 1, title: 'Labelled', projectId: 5, labels: [urgent]),
       Task(id: 2, title: 'Done', projectId: 6, done: true),
@@ -256,7 +257,15 @@ void main() {
     final found = await db.tasksDao.watchSearchableTasks().first;
 
     expect([for (final task in found) task.id], [-1, 3, 2, 1]);
-    expect(found.every((task) => task.labels.isEmpty), isTrue);
+    expect(
+      [for (final task in found) task.labels],
+      [
+        isEmpty,
+        isEmpty,
+        isEmpty,
+        [urgent],
+      ],
+    );
     expect(found.every((task) => task.relatedTasks.isEmpty), isTrue);
   });
 

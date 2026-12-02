@@ -29,6 +29,7 @@ final class LocalTaskSearch implements TaskSearch {
       _db.syncStateDao.watchValue(SyncStateKeys.savedFilters).distinct(),
       (savedFilters) => _db.watchTables({
         _db.tasks,
+        _db.taskLabels,
         _db.projects,
         _db.labels,
       }, () => _buildIndex(decodeSavedFilters(savedFilters))),

@@ -148,6 +148,57 @@ void main() {
     expect(await find('#0').then(ids), isEmpty);
   });
 
+  test('this fork: a task also matches by a substring of any of its '
+      'labels; "#" before the query looks only through the labels', () async {
+    const aldi = Label(id: 5, title: 'Aldi');
+    const schmaldi = Label(id: 6, title: 'Schmaldi');
+    const maldi = Label(id: 7, title: 'Maldi');
+    await db.labelsDao.upsertAll([aldi, schmaldi, maldi]);
+    await db.tasksDao.upsertAll([
+      task(50, 'Vivaldi CD'),
+      task(51, 'Aldiana Katalog'),
+      task(52, 'Milch', labels: [aldi]),
+      task(53, 'Brot', labels: [schmaldi]),
+      task(54, 'Käse', labels: [home, maldi, urgent]),
+      task(55, 'Butter', labels: [home]),
+      task(56, 'Joghurt', description: '<p>vom Aldi</p>'),
+    ], syncRunId: 'run');
+
+    expect(
+      await find('aldi').then(ids)
+        ..sort(),
+      [50, 51, 52, 53, 54, 56],
+    );
+    expect(
+      await find('ALDI').then(ids)
+        ..sort(),
+      [50, 51, 52, 53, 54, 56],
+    );
+    expect(
+      await find('#aldi').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
+    expect(
+      await find('#Aldi').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
+    expect(
+      await find('# aldi').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
+    // Only the labels' titles show for "#": no projects or saved filters.
+    final labelsOnly = await find('#urgent');
+    expect(ids(labelsOnly), [1, 54]);
+    expect(labelsOnly.labels, [urgent]);
+    expect(labelsOnly.savedFilters, isEmpty);
+    expect(await find('#alpha').then((r) => r.projects), isEmpty);
+    // A lone "#" is no label search, and "#12" stays the task index.
+    expect(await find('#12').then(ids), [20, 10, 12]);
+  });
+
   test('an identifier like FLT-3 finds that task, ignoring case', () async {
     expect(await find('FLT-3').then(ids), [3]);
     expect(await find('flt-1').then(ids), [1]);
