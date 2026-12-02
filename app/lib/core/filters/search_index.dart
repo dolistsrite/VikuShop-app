@@ -46,7 +46,7 @@ final class SearchQuery {
     // This fork: "#aldi" looks only through the labels.
     if (trimmed.length > 1 &&
         trimmed.startsWith('#') &&
-        !_hashIndex.hasMatch(trimmed)) {
+        !_bareHashIndex.hasMatch(trimmed)) {
       return SearchQuery._(
         folded: foldForSearch(trimmed.substring(1).trim()),
         index: null,
@@ -77,6 +77,9 @@ final class SearchQuery {
   });
 
   static final _hashIndex = RegExp(r'#(\d+)');
+
+  /// This fork: "#12" alone is a task's index, "#7up" a label.
+  static final _bareHashIndex = RegExp(r'^#\d+$');
   static final _reference = RegExp(r'^(\S+)-(\d+)$');
 
   final String folded;

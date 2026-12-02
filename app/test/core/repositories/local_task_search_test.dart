@@ -195,6 +195,13 @@ void main() {
     expect(labelsOnly.labels, [urgent]);
     expect(labelsOnly.savedFilters, isEmpty);
     expect(await find('#alpha').then((r) => r.projects), isEmpty);
+    // A label starting with a digit is a label, not a task index.
+    const sevenUp = Label(id: 8, title: '7up');
+    await db.labelsDao.upsertAll([sevenUp]);
+    await db.tasksDao.upsertAll([
+      task(57, 'Limo', labels: [sevenUp]),
+    ], syncRunId: 'run');
+    expect(await find('#7up').then(ids), [57]);
     // A lone "#" is no label search, and "#12" stays the task index.
     expect(await find('#12').then(ids), [20, 10, 12]);
   });
