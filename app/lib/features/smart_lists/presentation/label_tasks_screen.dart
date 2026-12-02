@@ -53,8 +53,15 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
         TaskSelectionActions<LabelTasksScreen> {
   /// This fork's filters: valid today, and one person's id or none.
   var _validToday = true;
-  late int? _person = widget.assignedToMe
-      ? ref.read(activeUserIdProvider)
+  int? _chosenPerson;
+  var _personChosen = false;
+
+  /// The person chosen, else, for "Assigned to me", the signed-in user,
+  /// watched: it is null while the accounts load. Read during build only.
+  int? get _person => _personChosen
+      ? _chosenPerson
+      : widget.assignedToMe
+      ? ref.watch(activeUserIdProvider)
       : null;
 
   List<Task> _filtered(List<Task> tasks, DateTime now) => [
@@ -98,8 +105,10 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
               label: Text(user.displayName),
               selected: _person == user.id,
               showCheckmark: false,
-              onSelected: (value) =>
-                  setState(() => _person = value ? user.id : null),
+              onSelected: (value) => setState(() {
+                _personChosen = true;
+                _chosenPerson = value ? user.id : null;
+              }),
             ),
         ],
       ),

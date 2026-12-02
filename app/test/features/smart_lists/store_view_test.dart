@@ -59,4 +59,14 @@ void main() {
     expect(find.text('Butter'), findsOneWidget);
     expect(find.text('Milk'), findsNothing);
   });
+
+  testWidgets('Assigned to me follows the signed-in user until a chip is '
+      'changed; off, it shows everyone', (tester) async {
+    await open(tester, AppRoutes.assignedToMe);
+
+    await tester.tap(find.byKey(const ValueKey(('filter-person', 7))));
+    await tester.pumpAndSettle();
+    expect(find.text('Butter'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+  });
 }
