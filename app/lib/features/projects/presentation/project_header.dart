@@ -91,12 +91,8 @@ class ProjectAppBarBottom extends StatelessWidget
                   SizedBox(
                     height: _titleHeight,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        16,
-                        0,
-                        16,
-                        _titleBottom,
-                      ),
+                      // This fork: on the task cards' edge.
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, _titleBottom),
                       child: Semantics(
                         header: true,
                         headingLevel: 1,
@@ -160,7 +156,8 @@ class ProjectProgressLine extends StatelessWidget {
       label: l10n.projectOpenCount(open),
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, _bottomPadding),
+          // This fork: on the task cards' edge, as the title.
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, _bottomPadding),
           child: Text(
             l10n.projectOpenCount(open),
             maxLines: 1,

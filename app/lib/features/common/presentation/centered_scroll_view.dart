@@ -5,12 +5,21 @@ import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dar
 /// A pull-to-refresh friendly scroll view with one centred child, for the
 /// loading, empty and error states of a list screen.
 class CenteredScrollView extends StatelessWidget {
-  const new({required this.child, this.header, this.maxWidth, super.key});
+  const new({
+    required this.child,
+    this.header,
+    this.headerInset = 16,
+    this.maxWidth,
+    super.key,
+  });
 
   final Widget child;
 
   /// Shown above the centred content, e.g. a failure notice.
   final Widget? header;
+
+  /// This fork: on each side of [header].
+  final double headerInset;
 
   /// The screen's readable width (`ReadableWidth.list` or `.form`), which
   /// the header and the child share; null uses the whole width.
@@ -19,7 +28,8 @@ class CenteredScrollView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slivers = [
-      if (header case final header?) NoticeSliver(notice: header),
+      if (header case final header?)
+        NoticeSliver(notice: header, horizontal: headerInset),
       SliverFillRemaining(
         hasScrollBody: false,
         child: SafeArea(top: false, child: Center(child: child)),

@@ -635,7 +635,8 @@ void main() {
         testWidgets('the controls of the list, the table and the timeline '
             'keep one place under the tabs', (tester) async {
           final band = await openWork(tester);
-          final under = (left: band.left + 16, right: band.right - 16);
+          // This fork: on the task cards' edge.
+          final under = (left: band.left + 8, right: band.right - 8);
 
           expectFillsBand(
             tester.getRect(find.byType(ProjectListControls)),

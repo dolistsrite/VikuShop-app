@@ -321,6 +321,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       _groups = const [];
       return CenteredScrollView(
         header: widget.header,
+        headerInset: listCardEdge,
         maxWidth: ReadableWidth.list,
         child: ViewEmptyState(
           kind: widget.kind,
@@ -353,7 +354,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
               sliver: SliverMainAxisGroup(
                 slivers: [
                   if (widget.header case final header?)
-                    NoticeSliver(notice: header),
+                    NoticeSliver(notice: header, horizontal: listCardEdge),
                   if (reorderable)
                     _groupList(width: contentWidth)
                   else
@@ -640,7 +641,7 @@ class _TaskCard extends StatelessWidget {
   const new({required this.child, super.key});
 
   /// On each side, between the list's edge and the card.
-  static const margin = 8.0;
+  static const double margin = listCardEdge;
 
   final Widget child;
 
@@ -666,6 +667,9 @@ class DonePill extends StatelessWidget {
     super.key,
   });
 
+  /// This fork: as high as the chips above the list.
+  static const visualHeight = 34.0;
+
   final int count;
   final bool collapsed;
   final VoidCallback onPressed;
@@ -675,58 +679,73 @@ class DonePill extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final pill = Material(
+      color: colors.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('done-section-toggle'),
+        onTap: onPressed,
+        // The whole target below says what a tap does.
+        excludeFromSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: visualHeight),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  collapsed ? Icons.chevron_right : Icons.expand_more,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    l10n.projectTasksDoneSection,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '$count',
+                  semanticsLabel: l10n.sectionTaskCount(count),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 8, 0),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Semantics(
           header: true,
           headingLevel: 2,
           expanded: !collapsed,
+          button: true,
+          onTap: onPressed,
           child: Tooltip(
             message: collapsed
                 ? l10n.projectTasksDoneSectionShow
                 : l10n.projectTasksDoneSectionHide,
-            child: Material(
-              color: colors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(8),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                key: const ValueKey('done-section-toggle'),
-                onTap: onPressed,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: kMinInteractiveDimension,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 14, 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          collapsed ? Icons.chevron_right : Icons.expand_more,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l10n.projectTasksDoneSection,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '$count',
-                          semanticsLabel: l10n.sectionTaskCount(count),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            // As high as the chips above the list, in a target of the
+            // usual size.
+            child: GestureDetector(
+              onTap: onPressed,
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: (kMinInteractiveDimension - visualHeight) / 2,
                 ),
+                child: pill,
               ),
             ),
           ),

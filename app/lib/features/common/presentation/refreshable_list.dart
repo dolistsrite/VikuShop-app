@@ -191,14 +191,20 @@ class RefreshButton extends StatelessWidget {
 }
 
 /// A notice above the rows of a sliver list.
+/// This fork: where a list's cards, its title and its controls start.
+const listCardEdge = 8.0;
+
 class NoticeSliver extends StatelessWidget {
-  const new({required this.notice, super.key});
+  const new({required this.notice, this.horizontal = 16, super.key});
 
   final Widget notice;
 
+  /// This fork: on each side; a list of cards puts it on their edge.
+  final double horizontal;
+
   @override
   Widget build(BuildContext context) => SliverPadding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    padding: EdgeInsets.fromLTRB(horizontal, 8, horizontal, 0),
     sliver: SliverToBoxAdapter(child: notice),
   );
 }

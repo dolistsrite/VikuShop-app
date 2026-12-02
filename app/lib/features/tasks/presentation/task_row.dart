@@ -244,8 +244,10 @@ class TaskRow extends ConsumerWidget {
           checked: selection == null ? null : rowSelected,
           enabled: selection == null ? null : tap != null,
           child: Padding(
+            // This fork: the circle near the card's edge, under the done
+            // pill's arrow.
             padding: EdgeInsetsDirectional.only(
-              start: 4 + _indentPerLevel * math.min(depth, _maxIndentedLevels),
+              start: _indentPerLevel * math.min(depth, _maxIndentedLevels),
               end: 4,
             ),
             child: LayoutBuilder(
@@ -272,8 +274,9 @@ class TaskRow extends ConsumerWidget {
                         done: task.done,
                         onChanged: readOnly ? null : onDoneChanged,
                         readOnly: readOnly,
+                        circleShift: TaskDoneControl.rowCircleShift,
                       ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -526,17 +529,32 @@ class TaskDoneControl extends StatelessWidget {
     required this.done,
     required this.onChanged,
     this.readOnly = false,
+    this.circleShift = 0,
     super.key,
   });
+
+  /// This fork: how far a task row draws its circle towards the start,
+  /// its tap target staying where it is.
+  static const rowCircleShift = 10.0;
 
   final bool done;
   final ValueChanged<bool>? onChanged;
   final bool readOnly;
 
+  /// This fork: the circle drawn this far towards the start of its tap
+  /// target, which keeps its size and place.
+  final double circleShift;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final onChanged = this.onChanged;
+    final checkbox = Checkbox(
+      value: done,
+      onChanged: onChanged == null
+          ? null
+          : (value) => onChanged(value ?? !done),
+    );
     // One node of its own: a checkbox alone would melt into the row's.
     return MergeSemantics(
       child: Tooltip(
@@ -545,13 +563,52 @@ class TaskDoneControl extends StatelessWidget {
             : done
             ? l10n.taskMarkNotDone
             : l10n.taskMarkDone,
-        child: Checkbox(
-          value: done,
-          onChanged: onChanged == null
-              ? null
-              : (value) => onChanged(value ?? !done),
-        ),
+        child: circleShift == 0
+            ? checkbox
+            : _ShiftedCircle(
+                shift: circleShift,
+                onTap: onChanged == null ? null : () => onChanged(!done),
+                child: checkbox,
+              ),
       ),
     );
   }
+}
+
+/// This fork: [child], a checkbox, drawn [shift] towards the start of its
+/// 48 dp tap target, which a tap anywhere in still toggles.
+class _ShiftedCircle extends StatelessWidget {
+  const new({required this.shift, required this.onTap, required this.child});
+
+  final double shift;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: kMinInteractiveDimension,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: InkResponse(
+            onTap: onTap,
+            radius: kMinInteractiveDimension / 2,
+            // The target takes the focus and the semantics' tap: the
+            // checkbox, drawn further to the start, would come before the
+            // row in the focus order, and under IgnorePointer it has no
+            // tap of its own.
+          ),
+        ),
+        PositionedDirectional(
+          start: -shift,
+          top: 0,
+          width: kMinInteractiveDimension,
+          height: kMinInteractiveDimension,
+          // Drawn here, tapped through to the whole target.
+          child: ExcludeFocus(child: IgnorePointer(child: child)),
+        ),
+      ],
+    ),
+  );
 }

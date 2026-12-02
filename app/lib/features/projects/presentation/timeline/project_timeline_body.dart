@@ -212,7 +212,7 @@ class _ProjectTimelineBodyState extends ConsumerState<ProjectTimelineBody> {
       if (header != null)
         SliverReadableWidth(
           maxWidth: ReadableWidth.list,
-          sliver: NoticeSliver(notice: header),
+          sliver: NoticeSliver(notice: header, horizontal: listCardEdge),
         ),
       SliverLayoutBuilder(
         builder: (context, sliver) => SliverToBoxAdapter(
