@@ -10428,5 +10428,13 @@
   "projectOptionsChip": "Optionen",
   "compactViewControlsTitle": "Kompakte Listensteuerung",
   "compactViewControlsSubtitle": "Ansichten als Chip statt als Reiter, damit der Kopf einer Liste kurz bleibt",
-  "projectOpenCount": "{count, plural, =0{Nichts offen} one{{count} offen} other{{count} offen}}"
+  "projectOpenCount": "{count, plural, =0{Nichts offen} one{{count} offen} other{{count} offen}}",
+  "taskRelationsTitle": "Beziehungen",
+  "taskRelationsEdit": "Beziehungen bearbeiten",
+  "taskRelationsAddParent": "Unter eine Aufgabe hängen",
+  "taskRelationsAddSubtask": "Bestehende Aufgabe darunterhängen",
+  "taskRelationsMore": "Weitere Beziehungen",
+  "storeViewValidToday": "Gültig heute",
+  "smartListAllOpen": "Alle offenen",
+  "smartListAssignedToMe": "Mir zugewiesen"
 }
