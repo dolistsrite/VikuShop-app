@@ -19,6 +19,7 @@ class RelatedTasksSection extends StatelessWidget {
     required this.onOpen,
     this.onRemove,
     this.onAdd,
+    this.addLabel,
     this.projectTitleOf,
     super.key,
   });
@@ -27,6 +28,9 @@ class RelatedTasksSection extends StatelessWidget {
   final ValueChanged<Task> onOpen;
   final void Function(TaskRelationKind kind, Task other)? onRemove;
   final VoidCallback? onAdd;
+
+  /// This fork: the add row's label, Add relation where null.
+  final String? addLabel;
   final String? Function(Task other)? projectTitleOf;
 
   @override
@@ -78,7 +82,7 @@ class RelatedTasksSection extends StatelessWidget {
             SectionCard(
               children: [
                 DetailAddRow(
-                  label: l10n.taskDetailAddRelation,
+                  label: addLabel ?? l10n.taskDetailAddRelation,
                   onPressed: onAdd,
                 ),
               ],

@@ -17,18 +17,30 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart'
 Future<TaskRelationRef?> pickRelation(
   BuildContext context, {
   required Task task,
+  TaskRelationKind? kind,
 }) => showPickerSheet<TaskRelationRef>(
   context,
   heightFactor: 0.9,
-  builder: (context, scrollController) =>
-      AddRelationSheet(task: task, scrollController: scrollController),
+  builder: (context, scrollController) => AddRelationSheet(
+    task: task,
+    scrollController: scrollController,
+    initialKind: kind,
+  ),
 );
 
 class AddRelationSheet extends ConsumerStatefulWidget {
-  const new({required this.task, this.scrollController, super.key});
+  const new({
+    required this.task,
+    this.scrollController,
+    this.initialKind,
+    super.key,
+  });
 
   final Task task;
   final ScrollController? scrollController;
+
+  /// The kind chosen at first, else the user's default one.
+  final TaskRelationKind? initialKind;
 
   @override
   ConsumerState<AddRelationSheet> createState() => _AddRelationSheetState();
@@ -37,6 +49,7 @@ class AddRelationSheet extends ConsumerStatefulWidget {
 class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
   final _query = TextEditingController();
   late TaskRelationKind _kind =
+      widget.initialKind ??
       ref.read(userSettingsProvider).value?.defaultTaskRelationType ??
       TaskRelationKind.related;
   bool _includeDone = false;

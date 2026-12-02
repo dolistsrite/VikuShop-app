@@ -3044,6 +3044,26 @@
   "taskDetailSubtaskNotLinked": "The task was added, but not as a subtask",
   "taskDetailParentTask": "Parent task",
   "taskDetailRelatedTasks": "Related tasks",
+  "taskRelationsTitle": "Relations",
+  "@taskRelationsTitle": {
+    "description": "Title of this fork's page with a task's relations: the task it is a subtask of, its subtasks, Duplicate and the other kinds."
+  },
+  "taskRelationsEdit": "Edit relations",
+  "@taskRelationsEdit": {
+    "description": "Row on a task's page that opens its relations page (taskRelationsTitle)."
+  },
+  "taskRelationsAddParent": "Put under a task",
+  "@taskRelationsAddParent": {
+    "description": "Row on the relations page: picks the task this one becomes a subtask of."
+  },
+  "taskRelationsAddSubtask": "Put an existing task below",
+  "@taskRelationsAddSubtask": {
+    "description": "Row on the relations page: picks an existing task that becomes a subtask of this one."
+  },
+  "taskRelationsMore": "More relations",
+  "@taskRelationsMore": {
+    "description": "Folded part of the relations page with the other kinds: related, blocks, precedes, duplicates and copies."
+  },
   "taskDetailAddRelation": "Add relation",
   "taskRelationSubtask": "Subtask",
   "@taskRelationSubtask": {

@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/relations/task_relations_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_feedback.dart';
@@ -909,5 +910,22 @@ void main() {
     final follow = inSheet(find.byKey(const ValueKey('detail-follow-row')));
     await tester.ensureVisible(follow);
     expect(follow, findsOneWidget);
+  });
+
+  testWidgets("this fork's relations page: the parent task, the subtasks, "
+      'Duplicate and the other kinds under More relations', (tester) async {
+    await openDetail(tester, 'Bare task', simpleDetailPage: true);
+
+    final edit = inSheet(find.text(en.taskRelationsEdit));
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskRelationsPage), findsOneWidget);
+    expect(find.text(en.taskRelationsAddParent), findsOneWidget);
+    expect(find.text(en.taskRelationsAddSubtask), findsOneWidget);
+    expect(find.byKey(const ValueKey('relations-duplicate')), findsWidgets);
+    expect(find.text(en.taskRelationsMore), findsOneWidget);
   });
 }
