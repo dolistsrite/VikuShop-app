@@ -390,12 +390,20 @@ Widget Function(BuildContext context, Task task) _taskRows(
     // A favourite task of an archived project is found too; the server
     // refuses changes to it.
     final archived = isArchivedInTree(task.projectId, projectsById);
+    final listTitle = project?.displayTitle(context.l10n);
+    // This fork: a subtask, e.g. an offer, names the task it belongs to;
+    // found alone it would not say what it is for.
+    final parent = task.parentTasks.firstOrNull?.title;
     return TaskRow(
       key: ValueKey(('task', task.id)),
       task: task,
       now: now,
       minimumPriority: minimumPriority,
-      projectTitle: project?.displayTitle(context.l10n),
+      projectTitle: switch ((parent, listTitle)) {
+        (final parent?, final list?) => '$parent · $list',
+        (final parent?, null) => parent,
+        (null, final list) => list,
+      },
       projectHexColor: project?.hexColor,
       pending: pendingIds.contains(task.id),
       onTap: () => unawaited(showTaskDetail(context, task: task)),

@@ -251,6 +251,24 @@ void main() {
     expect(find.byKey(const ValueKey('search-show-done')), findsOneWidget);
   });
 
+  testWidgets('this fork: a subtask found names the task it belongs to, '
+      'before its list', (tester) async {
+    final parent = sampleTask(id: 20, title: 'Gingerbread');
+    data.tasks.all = [
+      ...data.tasks.all,
+      parent,
+      sampleTask(id: 21, title: 'Offer report').copyWith(
+        relatedTasks: {
+          TaskRelationKind.parentTask: [parent],
+        },
+      ),
+    ];
+    await openSearch(tester);
+    await search(tester, 'Offer report');
+
+    expect(find.text('Gingerbread · Office'), findsOneWidget);
+  });
+
   testWidgets("a result's star and due date change its task", (tester) async {
     await openSearch(tester);
     await search(tester, 'quarterly');
