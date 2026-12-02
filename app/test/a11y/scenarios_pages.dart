@@ -303,7 +303,19 @@ final List<SweepScenario> pageRouteScenarios = [
   ),
   // This fork's lists of every list's tasks.
   _page(AppRoutes.allOpen, AppRoutes.allOpen, LabelTasksScreen),
-  _page(AppRoutes.assignedToMe, AppRoutes.assignedToMe, LabelTasksScreen),
+  _page(
+    AppRoutes.assignedToMe,
+    AppRoutes.assignedToMe,
+    LabelTasksScreen,
+    seed: (data) => data.tasks.all = [
+      ...data.tasks.all,
+      sampleTask(
+        id: 900,
+        title: 'Mine to buy',
+        assignees: const [User(id: 7, username: 'me')],
+      ),
+    ],
+  ),
   _page(
     '${AppRoutes.labels}/:id/edit',
     AppRoutes.labelEdit(errands.id),

@@ -596,7 +596,8 @@ void main() {
       await pumpProjects(tester);
 
       expect(find.text(en.projectsEmptyTitle), findsOneWidget);
-      expect(find.text(en.projectNew), findsOneWidget);
+      // The empty state's and this fork's floating New list.
+      expect(find.text(en.projectNew), findsNWidgets(2));
       expect(find.text(en.savedFilterNew), findsNothing);
 
       await tester.tap(find.byTooltip(en.moreActions));
