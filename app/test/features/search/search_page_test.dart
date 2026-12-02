@@ -159,6 +159,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Reports due'), findsOneWidget);
+    // This fork's chip above the results moves the labels below the fold.
+    await tester.dragUntilVisible(
+      labelRow(5),
+      find.descendant(
+        of: find.byType(SearchPage),
+        matching: find.byType(CustomScrollView),
+      ),
+      const Offset(0, -100),
+    );
     expect(labelRow(5), findsOneWidget);
     expect(find.text('Old report'), findsNothing);
   });
@@ -201,6 +210,45 @@ void main() {
           .done,
       isTrue,
     );
+  });
+
+  testWidgets('this fork: done tasks hide behind the chip "Show done", '
+      'which counts them in again', (tester) async {
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      overrides: [
+        labelRepositoryProvider.overrideWithValue(
+          FakeLabelRepository(labels: data.search.labels),
+        ),
+      ],
+      searchShowsDone: false,
+    );
+    await tester.tap(find.byType(SearchPill));
+    await tester.pumpAndSettle();
+    await search(tester, 'REPORT');
+
+    expect(taskTitles(tester), ['Quarterly report', 'Notes']);
+    expect(
+      tester
+          .widget<ListSectionHeader>(
+            find.widgetWithText(ListSectionHeader, en.searchTasks),
+          )
+          .count,
+      2,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('search-show-done')));
+    await tester.pumpAndSettle();
+    expect(taskTitles(tester), ['Quarterly report', 'Notes', 'Report draft']);
+
+    // Only done tasks match: "nothing found", with the chip to show them.
+    await tester.tap(find.byKey(const ValueKey('search-show-done')));
+    await tester.pumpAndSettle();
+    await search(tester, 'draft');
+    expect(find.text(en.searchNoResultsTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('search-show-done')), findsOneWidget);
   });
 
   testWidgets("a result's star and due date change its task", (tester) async {
