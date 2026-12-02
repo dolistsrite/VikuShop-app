@@ -672,17 +672,30 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
     ];
   }
 
-  /// Every task, newest first, without the labels, assignees, reminders
-  /// and relations the other reads load; so it re-runs only when the tasks
-  /// table changes.
+  /// Every task, newest first, with its labels (this fork: the search
+  /// looks through them) but without the assignees, reminders and
+  /// relations the other reads load; so it re-runs only when the tasks or
+  /// their labels change.
   Stream<List<Task>> watchSearchableTasks() =>
-      watchTables({tasks}, loadSearchableTasks);
+      watchTables({tasks, taskLabels, labels}, loadSearchableTasks);
 
   Future<List<Task>> loadSearchableTasks() async {
     final query = select(tasks)
       ..where((t) => _visible)
       ..orderBy([for (final term in _newestFirst) (_) => term]);
-    return [for (final row in await query.get()) taskFromRow(row)];
+    final labelQuery = select(taskLabels).join([
+      innerJoin(labels, labels.id.equalsExp(taskLabels.labelId)),
+    ])..orderBy([OrderingTerm.asc(labels.id)]);
+    final labelsByTask = <int, List<Label>>{};
+    for (final row in await labelQuery.get()) {
+      labelsByTask
+          .putIfAbsent(row.readTable(taskLabels).taskId, () => [])
+          .add(labelFromRow(row.readTable(labels)));
+    }
+    return [
+      for (final row in await query.get())
+        taskFromRow(row, labels: labelsByTask[row.id] ?? const []),
+    ];
   }
 
   /// One task, following a temporary id to the server id once the create

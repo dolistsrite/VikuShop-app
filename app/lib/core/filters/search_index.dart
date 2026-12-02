@@ -43,6 +43,18 @@ final _beyondLowerCase = RegExp('[ßẞςſﬀ-ﬆ]');
 final class SearchQuery {
   factory parse(String query) {
     final trimmed = query.trim();
+    // This fork: "#aldi" looks only through the labels.
+    if (trimmed.length > 1 &&
+        trimmed.startsWith('#') &&
+        !_hashIndex.hasMatch(trimmed)) {
+      return SearchQuery._(
+        folded: foldForSearch(trimmed.substring(1).trim()),
+        index: null,
+        identifier: null,
+        identifierIndex: null,
+        labelsOnly: true,
+      );
+    }
     final index = switch (_hashIndex.firstMatch(trimmed)) {
       final match? => int.tryParse(match[1]!),
       null => null,
@@ -61,6 +73,7 @@ final class SearchQuery {
     required this.index,
     required this.identifier,
     required this.identifierIndex,
+    this.labelsOnly = false,
   });
 
   static final _hashIndex = RegExp(r'#(\d+)');
@@ -70,6 +83,10 @@ final class SearchQuery {
   final int? index;
   final String? identifier;
   final int? identifierIndex;
+
+  /// This fork: a query that starts with "#" looks only through the
+  /// tasks' labels.
+  final bool labelsOnly;
 
   bool get isEmpty => folded.isEmpty;
 
@@ -87,26 +104,32 @@ final class _SearchableTask {
           : task.description.isEmpty
           ? ''
           : foldForSearch(htmlToPlainText(task.description)),
-      projectIdentifier = foldForSearch(projectIdentifier);
+      projectIdentifier = foldForSearch(projectIdentifier),
+      labels = [for (final label in task.labels) foldForSearch(label.title)];
 
   final Task task;
   final String title;
   final String description;
   final String projectIdentifier;
 
+  /// This fork: the task's labels, as the search compares them.
+  final List<String> labels;
+
   bool reusedFrom(_SearchableTask? before) =>
       before != null &&
       identical(title, before.title) &&
       identical(description, before.description);
 
-  bool matches(SearchQuery query) =>
-      query.matchesText(title) ||
-      query.matchesText(description) ||
-      (query.index != null && task.index == query.index) ||
-      (query.identifier != null &&
-          projectIdentifier.isNotEmpty &&
-          projectIdentifier == query.identifier &&
-          task.index == query.identifierIndex);
+  bool matches(SearchQuery query) => query.labelsOnly
+      ? labels.any(query.matchesText)
+      : query.matchesText(title) ||
+            labels.any(query.matchesText) ||
+            query.matchesText(description) ||
+            (query.index != null && task.index == query.index) ||
+            (query.identifier != null &&
+                projectIdentifier.isNotEmpty &&
+                projectIdentifier == query.identifier &&
+                task.index == query.identifierIndex);
 }
 
 /// The local data the search page looks through, folded once per change
@@ -220,15 +243,16 @@ final class SearchIndex {
       ]..sort(compareSearchedTasks),
       projects: [
         for (final entry in _projects)
-          if (matches(entry)) entry.$1,
+          if (!parsed.labelsOnly && matches(entry)) entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.id, b.id)),
       savedFilters: [
         for (final entry in _savedFilters)
-          if (matches(entry)) entry.$1,
+          if (!parsed.labelsOnly && matches(entry)) entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.projectId, b.projectId)),
       labels: [
         for (final entry in _labels)
-          if (matches(entry)) entry.$1,
+          if (parsed.labelsOnly ? parsed.matchesText(entry.$2) : matches(entry))
+            entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.id, b.id)),
     );
   }
