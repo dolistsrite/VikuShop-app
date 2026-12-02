@@ -76,6 +76,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/subtasks_section.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/relations/task_relations_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/rich_link_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 
@@ -972,14 +973,52 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     return true;
   }
 
-  Future<void> _addRelation(TaskRepository repository, Task task) async {
-    final relation = await pickRelation(context, task: task);
+  Future<void> _addRelation(
+    TaskRepository repository,
+    Task task, {
+    TaskRelationKind? kind,
+  }) async {
+    final relation = await pickRelation(context, task: task, kind: kind);
     if (relation == null || !mounted) return;
     await _save(
       'Adding a relation',
       () => repository.updateTask(
         task.id,
         TaskChanges(relations: RelationChange(added: {relation})),
+      ),
+    );
+  }
+
+  /// This fork's relations page over the detail, as a page of its own.
+  void _openRelations(TaskRepository? changer, Task task) {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TaskRelationsPage(
+          initial: task,
+          onOpen: _open,
+          onAdd: changer == null
+              ? null
+              : (kind) => unawaited(
+                  _addRelation(
+                    changer,
+                    ref.read(taskByIdProvider(task.id)).value ?? task,
+                    kind: kind,
+                  ),
+                ),
+          onRemove: changer == null
+              ? null
+              : (kind, other) => unawaited(
+                  _removeRelation(
+                    changer,
+                    ref.read(taskByIdProvider(task.id)).value ?? task,
+                    kind,
+                    other,
+                  ),
+                ),
+          onDuplicate: changer == null
+              ? null
+              : () => unawaited(_actions.duplicate(changer, task)),
+        ),
       ),
     );
   }
@@ -1584,6 +1623,32 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         onRetry: () => _retryDetails(task.id),
                       ),
                     ),
+                  TaskAttachmentsSection(
+                    task: task,
+                    details: details,
+                    controller: _details,
+                    writable: descriptionWriter != null && !readOnly,
+                    offline: offline,
+                    onMessage: _showMessage,
+                    onMessageAfterClose: _showMessageBelow,
+                  ),
+                  RelatedTasksSection(
+                    task: task,
+                    projectTitleOf: otherProjectTitle,
+                    onOpen: _open,
+                    onRemove: changer == null
+                        ? null
+                        : (kind, other) => unawaited(
+                            _removeRelation(changer, task, kind, other),
+                          ),
+                    // This fork's page: one row to the relations page.
+                    addLabel: simplePage ? l10n.taskRelationsEdit : null,
+                    onAdd: simplePage
+                        ? () => _openRelations(changer, task)
+                        : changer == null
+                        ? null
+                        : () => unawaited(_addRelation(changer, task)),
+                  ),
                   // This fork, on a page of its own: following is a row of
                   // the page, not a bell in the header.
                   if (simplePage && !guest)
@@ -1617,28 +1682,6 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         ),
                       ],
                     ),
-                  TaskAttachmentsSection(
-                    task: task,
-                    details: details,
-                    controller: _details,
-                    writable: descriptionWriter != null && !readOnly,
-                    offline: offline,
-                    onMessage: _showMessage,
-                    onMessageAfterClose: _showMessageBelow,
-                  ),
-                  RelatedTasksSection(
-                    task: task,
-                    projectTitleOf: otherProjectTitle,
-                    onOpen: _open,
-                    onRemove: changer == null
-                        ? null
-                        : (kind, other) => unawaited(
-                            _removeRelation(changer, task, kind, other),
-                          ),
-                    onAdd: changer == null
-                        ? null
-                        : () => unawaited(_addRelation(changer, task)),
-                  ),
                   if (details != null &&
                       (commentsOffered || details.commentCount > 0))
                     ...commentsSection(

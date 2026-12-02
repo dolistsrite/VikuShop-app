@@ -455,6 +455,13 @@ const overlayInventory = <String, OverlayCoverage>{
     '$_sameAlertAsDelete, with the address as selectable text; opened on '
     'Android and iOS in test/features/tasks/rich_text_view_test.dart',
   ),
+  // This fork's relations page, opened in
+  // test/features/tasks/task_detail_actions_test.dart.
+  'features/tasks/presentation/task_detail_sheet.dart '
+      '_TaskDetailSheetState._openRelations MaterialPageRoute': Exempt(
+    "this fork's relations page, a plain list page; opened in "
+    'test/features/tasks/task_detail_actions_test.dart',
+  ),
   'features/tasks/presentation/task_detail_sheet.dart '
       'showTaskDetail showReadableCupertinoSheet': Swept(
     'detail sheet',
