@@ -43,11 +43,9 @@ final _beyondLowerCase = RegExp('[ßẞςſﬀ-ﬆ]');
 final class SearchQuery {
   factory parse(String query) {
     final trimmed = query.trim();
-    // This fork: "#aldi" and ".aldi" look only through the labels; the
-    // dot is on a phone keyboard's letter layer.
-    if (trimmed.length > 1 &&
-        (trimmed.startsWith('.') ||
-            (trimmed.startsWith('#') && !_bareHashIndex.hasMatch(trimmed)))) {
+    // This fork: ".aldi" looks only through the labels; the dot is on a
+    // phone keyboard's letter layer.
+    if (trimmed.length > 1 && trimmed.startsWith('.')) {
       return SearchQuery._(
         folded: foldForSearch(trimmed.substring(1).trim()),
         index: null,
@@ -78,9 +76,6 @@ final class SearchQuery {
   });
 
   static final _hashIndex = RegExp(r'#(\d+)');
-
-  /// This fork: "#12" alone is a task's index, "#7up" a label.
-  static final _bareHashIndex = RegExp(r'^#\d+$');
   static final _reference = RegExp(r'^(\S+)-(\d+)$');
 
   final String folded;
@@ -88,7 +83,7 @@ final class SearchQuery {
   final String? identifier;
   final int? identifierIndex;
 
-  /// This fork: a query that starts with "#" looks only through the
+  /// This fork: a query that starts with "." looks only through the
   /// tasks' labels.
   final bool labelsOnly;
 

@@ -149,7 +149,7 @@ void main() {
   });
 
   test('this fork: a task also matches by a substring of any of its '
-      'labels; "#" before the query looks only through the labels', () async {
+      'labels; "." before the query looks only through the labels', () async {
     const aldi = Label(id: 5, title: 'Aldi');
     const schmaldi = Label(id: 6, title: 'Schmaldi');
     const maldi = Label(id: 7, title: 'Maldi');
@@ -174,22 +174,8 @@ void main() {
         ..sort(),
       [50, 51, 52, 53, 54, 56],
     );
-    expect(
-      await find('#aldi').then(ids)
-        ..sort(),
-      [52, 53, 54],
-    );
-    expect(
-      await find('#Aldi').then(ids)
-        ..sort(),
-      [52, 53, 54],
-    );
-    expect(
-      await find('# aldi').then(ids)
-        ..sort(),
-      [52, 53, 54],
-    );
-    // The dot, on the letter layer of a phone keyboard, does the same.
+    // A dot first, on the letter layer of a phone keyboard, looks only
+    // through the labels.
     expect(
       await find('.aldi').then(ids)
         ..sort(),
@@ -200,20 +186,19 @@ void main() {
         ..sort(),
       [52, 53, 54],
     );
-    // Only the labels' titles show for "#": no projects or saved filters.
-    final labelsOnly = await find('#urgent');
+    expect(
+      await find('. aldi').then(ids)
+        ..sort(),
+      [52, 53, 54],
+    );
+    // Only the labels' titles show for ".": no projects or saved filters.
+    final labelsOnly = await find('.urgent');
     expect(ids(labelsOnly), [1, 54]);
     expect(labelsOnly.labels, [urgent]);
     expect(labelsOnly.savedFilters, isEmpty);
-    expect(await find('#alpha').then((r) => r.projects), isEmpty);
-    // A label starting with a digit is a label, not a task index.
-    const sevenUp = Label(id: 8, title: '7up');
-    await db.labelsDao.upsertAll([sevenUp]);
-    await db.tasksDao.upsertAll([
-      task(57, 'Limo', labels: [sevenUp]),
-    ], syncRunId: 'run');
-    expect(await find('#7up').then(ids), [57]);
-    // A lone "#" is no label search, and "#12" stays the task index.
+    expect(await find('.alpha').then((r) => r.projects), isEmpty);
+    // "#" stays upstream's: "#aldi" is text, "#12" a task's index.
+    expect(await find('#aldi').then(ids), isEmpty);
     expect(await find('#12').then(ids), [20, 10, 12]);
   });
 
