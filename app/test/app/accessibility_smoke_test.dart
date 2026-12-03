@@ -113,7 +113,15 @@ void main() {
     useLocale(tester, locale);
   }
 
-  Future<void> scrollToEnd(WidgetTester tester, Finder scrollView) async {
+  /// Drags from [from] within [scrollView] (its centre by default) until
+  /// the end. This fork: a focused text field takes a drag that starts on
+  /// it as a text selection, so a sheet with such a field near its middle
+  /// is dragged from lower down.
+  Future<void> scrollToEnd(
+    WidgetTester tester,
+    Finder scrollView, {
+    Alignment from = Alignment.center,
+  }) async {
     final position = tester
         .state<ScrollableState>(
           find
@@ -122,7 +130,10 @@ void main() {
         )
         .position;
     for (var i = 0; i < 80 && position.extentAfter > 0; i++) {
-      await tester.drag(scrollView, const Offset(0, -300));
+      await tester.dragFrom(
+        from.withinRect(tester.getRect(scrollView)),
+        const Offset(0, -300),
+      );
       await tester.pumpAndSettle();
     }
     expect(position.extentAfter, 0);
@@ -1256,7 +1267,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       expect(find.text('Kim Kowalski-Schmidt'), findsOneWidget);
-      await scrollToEnd(tester, find.byType(PersonSearchSheet));
+      // Its search field, taller at 200 % with the room above for its
+      // floating label, covers the sheet's middle.
+      await scrollToEnd(
+        tester,
+        find.byType(PersonSearchSheet),
+        from: const Alignment(0, 0.7),
+      );
       expect(tester.takeException(), isNull);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
