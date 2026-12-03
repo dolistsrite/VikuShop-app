@@ -156,7 +156,10 @@ class _DescriptionState extends State<_Description> {
             projectId: task.projectId,
             attachments: widget.attachments,
             textInset: kMinInteractiveDimension + 4,
-            endGap: (text: 16, checklist: 8),
+            // This fork: 12 dp under a closing checklist, where the last
+            // box's 48 dp tap target ends, so it reaches neither over the
+            // line nor leaves a dead strip above it.
+            endGap: (text: 16, checklist: 12),
             empty: Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: empty,

@@ -3097,6 +3097,8 @@
     "description": "Switch on the add-relation sheet that also lists done tasks."
   },
   "addRelationNoMatches": "Keine passenden Aufgaben",
+  "addRelationNoSubtask": "Nur eine Unterebene: Diese Aufgabe kann keine Unteraufgabe bekommen.",
+  "addRelationNoParent": "Nur eine Unterebene: Diese Aufgabe kann keine übergeordnete Aufgabe bekommen.",
   "taskDuplicate": "Duplizieren",
   "taskDuplicated": "Dupliziert",
   "taskDuplicateOpen": "Öffnen",

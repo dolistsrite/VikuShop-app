@@ -148,15 +148,15 @@ void main() {
     );
   });
 
-  testWidgets("the card's line follows 8 dp under a closing checklist, "
-      'whose box keeps its 48 dp target', (tester) async {
+  testWidgets("the card's line follows 12 dp under a closing checklist, "
+      "where its box's 48 dp target ends", (tester) async {
     await openDetail(tester, 'Coffee');
 
     final description = inSheet(find.byKey(const ValueKey('description'))).last;
     final last = inSheet(find.text('Filter', findRichText: true));
     expect(
       tester.getBottomLeft(description).dy - tester.getBottomLeft(last).dy,
-      8,
+      12,
     );
     final line = find
         .descendant(
@@ -171,12 +171,14 @@ void main() {
         )
         .where((top) => top >= tester.getBottomLeft(last).dy)
         .reduce((a, b) => a < b ? a : b);
-    expect(line - tester.getBottomLeft(last).dy, 8);
+    expect(line - tester.getBottomLeft(last).dy, 12);
     final box = find.ancestor(
       of: inSheet(find.byIcon(Icons.check_box_outline_blank)),
       matching: find.byType(InkResponse),
     );
-    expect(tester.getSize(box.first), const Size(48, 48));
+    expect(tester.getSize(box.last), const Size(48, 48));
+    // Neither over the line nor short of it.
+    expect(tester.getBottomLeft(box.last).dy, line);
   });
 
   testWidgets('a description of text alone keeps its 16 dp under it', (

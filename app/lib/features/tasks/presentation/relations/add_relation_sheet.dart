@@ -134,6 +134,21 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                   },
                 ),
               ),
+              // This fork: why a kind is missing, see [_kinds].
+              for (final (kind, hint) in [
+                (TaskRelationKind.subtask, l10n.addRelationNoSubtask),
+                (TaskRelationKind.parentTask, l10n.addRelationNoParent),
+              ])
+                if (!_kinds.contains(kind))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      hint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(

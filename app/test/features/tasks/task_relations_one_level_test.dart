@@ -12,7 +12,8 @@ import '../../helpers/sync_fakes.dart';
 
 /// This fork: no relation makes a second level of subtasks. A subtask
 /// offers no Subtask kind, a task with subtasks no Parent task kind, and
-/// the search offers no task that would end up two levels deep.
+/// the search offers no task that would end up two levels deep. A grey
+/// line names a kind left out.
 void main() {
   final now = DateTime(2026, 10, 10, 12);
   late SyncFakes data;
@@ -130,6 +131,9 @@ void main() {
     expect(addRow('relations-add-parent'), findsOneWidget);
 
     await openPicker(tester);
+    // A grey line says why.
+    expect(inPicker(find.text(en.addRelationNoSubtask)), findsOneWidget);
+    expect(inPicker(find.text(en.addRelationNoParent)), findsNothing);
     final kinds = await offeredKinds(tester);
     expect(kinds, isNot(contains(en.taskRelationSubtask)));
     expect(kinds, contains(en.taskRelationParentTask));
@@ -144,6 +148,8 @@ void main() {
     expect(addRow('relations-add-subtask'), findsOneWidget);
 
     await openPicker(tester);
+    expect(inPicker(find.text(en.addRelationNoParent)), findsOneWidget);
+    expect(inPicker(find.text(en.addRelationNoSubtask)), findsNothing);
     final kinds = await offeredKinds(tester);
     expect(kinds, isNot(contains(en.taskRelationParentTask)));
     expect(kinds, contains(en.taskRelationSubtask));
@@ -157,6 +163,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(inPicker(find.text(en.taskRelationSubtask)), findsOneWidget);
+    // Every kind offered, no hint.
+    expect(inPicker(find.text(en.addRelationNoSubtask)), findsNothing);
+    expect(inPicker(find.text(en.addRelationNoParent)), findsNothing);
     expect(inPicker(find.text('Coffee')), findsNothing);
     expect(inPicker(find.text('Tea')), findsNothing);
     expect(inPicker(find.text('Offer')), findsOneWidget);
@@ -200,6 +209,7 @@ void main() {
 
     expect(addRow('relations-add-subtask'), findsOneWidget);
     await openPicker(tester);
+    expect(inPicker(find.text(en.addRelationNoSubtask)), findsNothing);
     expect(await offeredKinds(tester), contains(en.taskRelationSubtask));
   });
 }
