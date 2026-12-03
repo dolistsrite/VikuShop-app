@@ -171,8 +171,8 @@ void main() {
         )
         .text;
     expect(dateAfter(Icons.calendar_today_outlined), 'yesterday');
-    expect(dateAfter(Icons.play_arrow_outlined), '3 days ago');
-    expect(dateAfter(Icons.stop_outlined), 'in 2 days');
+    expect(dateAfter(Icons.event_available_outlined), '3 days ago');
+    expect(dateAfter(Icons.event_busy_outlined), 'in 2 days');
     expect(dateAfter(Icons.task_alt), '2 hours ago');
     expect(dateAfter(Icons.add_circle_outline), '5 days ago');
     expect(dateAfter(Icons.update), '4 days ago');

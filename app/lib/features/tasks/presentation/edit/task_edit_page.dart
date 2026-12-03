@@ -443,7 +443,7 @@ class _Form extends ConsumerWidget {
                     key: fieldKeys[TaskEditField.startDate],
                     label: l10n.taskDetailStartDate,
                     clearLabel: l10n.taskEditClearStartDate,
-                    icon: Icons.play_arrow_outlined,
+                    icon: Icons.event_available_outlined,
                     value: draft.startDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>
@@ -556,7 +556,7 @@ class _Form extends ConsumerWidget {
                     key: fieldKeys[TaskEditField.endDate],
                     label: l10n.taskDetailEndDate,
                     clearLabel: l10n.taskEditClearEndDate,
-                    icon: Icons.stop_outlined,
+                    icon: Icons.event_busy_outlined,
                     value: draft.endDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>

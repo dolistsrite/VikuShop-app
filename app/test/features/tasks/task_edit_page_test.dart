@@ -851,8 +851,8 @@ void main() {
         (en.taskDetailAssignees, Icons.people_outline),
         (en.taskDetailReminders, Icons.alarm),
         (en.taskEditRepeat, Icons.repeat),
-        (en.taskDetailStartDate, Icons.play_arrow_outlined),
-        (en.taskDetailEndDate, Icons.stop_outlined),
+        (en.taskDetailStartDate, Icons.event_available_outlined),
+        (en.taskDetailEndDate, Icons.event_busy_outlined),
         (en.taskDetailProgress, Icons.percent),
         (en.taskEditColour, Icons.palette_outlined),
       ]) {

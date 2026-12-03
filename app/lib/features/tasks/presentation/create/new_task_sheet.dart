@@ -1262,7 +1262,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
             fields: [
               CompactField(
                 key: const ValueKey('compact-start'),
-                icon: Icons.play_arrow_outlined,
+                icon: Icons.event_available_outlined,
                 label: l10n.taskDetailStartDate,
                 value: _compactDate(l10n, formatter, shortcuts, _start),
                 valueSemanticsLabel: _start == null

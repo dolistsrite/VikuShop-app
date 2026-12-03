@@ -849,6 +849,14 @@ void main() {
           tester.getTopLeft(field(key)).dy,
       ];
       expect(tops.toSet(), hasLength(1));
+      // This fork (#37): the start as a calendar day with a check.
+      expect(
+        find.descendant(
+          of: field('start'),
+          matching: find.byIcon(Icons.event_available_outlined),
+        ),
+        findsOneWidget,
+      );
       expect(
         fieldLabel(tester, 'start'),
         '${en.taskDetailStartDate}: ${en.newTaskCompactNone}',
