@@ -360,7 +360,7 @@ class CommentCount extends StatelessWidget {
 /// that shows the label's tasks, with a tap target of the minimum height.
 ///
 /// This fork (#44): one small size everywhere, in lists, search, subtask
-/// rows and on the task page alike: smaller text and a narrow edge.
+/// rows and on the task page alike: 11 sp text, tight lines, a narrow edge.
 class LabelPill extends StatelessWidget {
   const new({required this.label, this.onTap, super.key});
 
@@ -381,14 +381,15 @@ class LabelPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         child: Text(
           label.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.labelSmall?.copyWith(
             color: foreground,
-            fontSize: 10,
+            fontSize: 11,
+            height: 1.2,
           ),
           semanticsLabel: context.l10n.labelSemantics(label.title),
         ),
