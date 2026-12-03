@@ -98,6 +98,11 @@ final firstReactionButtonHiddenProvider = Provider<bool>((_) => true);
 /// actions.
 final simpleDetailPageProvider = Provider<bool>((_) => true);
 
+/// Whether subtasks go one level deep only (this fork): a task that is a
+/// subtask itself offers no Add subtask, and without subtasks of its own
+/// no Subtasks section; the upstream tests add subtasks anywhere.
+final oneSubtaskLevelProvider = Provider<bool>((_) => true);
+
 /// Shows what this device knows about [task] and, online, what only the
 /// server has (attachments, reactions, comments, whether the user follows
 /// it). [messengerBelow] is the messenger of the sheet this one opens over,
@@ -1328,6 +1333,11 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
               final links = linkBases != null && task.id > 0;
               final simplePage =
                   pane == null && ref.watch(simpleDetailPageProvider);
+              // This fork: one level of subtasks; a subtask adds none, but
+              // still shows those it has from before.
+              final isSubtask =
+                  ref.watch(oneSubtaskLevelProvider) &&
+                  task.parentTasks.isNotEmpty;
               final header = TaskDetailHeader(
                 closeAsBack: pane == null,
                 simplePage: simplePage,
@@ -1514,7 +1524,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                               ),
                             ),
                     ),
-                  if (task.subtasks.isNotEmpty || changer != null)
+                  if (task.subtasks.isNotEmpty ||
+                      (changer != null && !isSubtask))
                     SubtasksSection(
                       // Keeps the typed title and the focus when rows above
                       // come or go, such as the pending note.
@@ -1548,7 +1559,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                                 subtask,
                               ),
                             ),
-                      onAdd: changer == null
+                      onAdd: changer == null || isSubtask
                           ? null
                           : (title) => _addSubtask(changer, task, title),
                     ),

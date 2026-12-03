@@ -94,6 +94,7 @@ Future<void> pumpVikunjaApp(
   bool commentsBehindRow = false,
   bool firstReactionButtonHidden = false,
   bool simpleDetailPage = false,
+  bool oneSubtaskLevel = false,
   bool settle = true,
   bool searchShowsDone = true,
 }) async {
@@ -119,6 +120,9 @@ Future<void> pumpVikunjaApp(
         // This fork's task page has a simple header; the upstream tests
         // are about the row of actions.
         simpleDetailPageProvider.overrideWithValue(simpleDetailPage),
+        // This fork's subtasks go one level deep; the upstream tests add
+        // them to subtasks too.
+        oneSubtaskLevelProvider.overrideWithValue(oneSubtaskLevel),
         ...overrides,
       ],
       child: const VikunjaApp(),
@@ -178,6 +182,7 @@ Future<AuthFakes> pumpSignedInApp(
   List<Override> overrides = const [],
   bool settle = true,
   bool simpleDetailPage = false,
+  bool oneSubtaskLevel = false,
   bool searchShowsDone = true,
 }) async {
   final fakes = auth ?? AuthFakes();
@@ -196,6 +201,7 @@ Future<AuthFakes> pumpSignedInApp(
     ],
     settle: settle,
     simpleDetailPage: simpleDetailPage,
+    oneSubtaskLevel: oneSubtaskLevel,
     searchShowsDone: searchShowsDone,
   );
   return fakes;
