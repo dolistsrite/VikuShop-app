@@ -108,13 +108,40 @@ void main() {
   });
 
   group('picker', () {
-    testWidgets('lists every label with the task ones ticked and the search '
-        'field focused', (tester) async {
+    // This fork.
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('a tap on the search field brings up the keyboard, and its '
+          'floating name shows whole at ${scale}x text', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openPage(tester);
+        await openPicker(tester);
+
+        await tester.tap(searchField());
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        // Floated, the name sits on the outline, half above the field.
+        final name = tester.getRect(
+          find.descendant(
+            of: searchField(),
+            matching: find.text(en.labelPickerSearch),
+          ),
+        );
+        final list = tester.getRect(inPicker(find.byType(ListView)));
+        expect(name.top, greaterThanOrEqualTo(list.top));
+      });
+    }
+
+    testWidgets('lists every label with the task ones ticked; this fork: '
+        'without the keyboard', (tester) async {
       await openPage(tester);
       await openPicker(tester);
 
       expect(find.text(en.labelPickerTitle), findsOneWidget);
-      expect(tester.widget<TextField>(searchField()).autofocus, isTrue);
+      // This fork: the labels stay in view until the field is tapped.
+      expect(tester.widget<TextField>(searchField()).autofocus, isFalse);
+      expect(tester.testTextInput.isVisible, isFalse);
       expect(ticked(tester, 'Errand'), isTrue);
       expect(ticked(tester, 'Finance'), isFalse);
       expect(row('Gardening tools'), findsOneWidget);

@@ -212,10 +212,19 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
             padding: const EdgeInsets.only(bottom: 16),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                // This fork: room above the field for its floating label,
+                // which sits on the outline, half above the field, and
+                // was cut off by the list's edge; it grows with the text.
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.textScalerOf(context).scale(8),
+                  16,
+                  8,
+                ),
                 child: TextField(
                   controller: _query,
-                  autofocus: true,
+                  // This fork: no autofocus, so that no keyboard covers the
+                  // labels on opening; a tap on the field brings it up.
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: l10n.labelPickerSearch,
