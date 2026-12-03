@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets("the card's line follows 8 dp under a closing checklist, "
-      "whose box keeps its 48 dp target", (tester) async {
+      'whose box keeps its 48 dp target', (tester) async {
     await openDetail(tester, 'Coffee');
 
     final description = inSheet(find.byKey(const ValueKey('description'))).last;
