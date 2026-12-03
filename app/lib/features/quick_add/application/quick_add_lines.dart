@@ -37,3 +37,37 @@ List<String> splitQuickAddLines(
   for (final line in quickAddTaskLines(text, mode: mode, parse: parse))
     line.text,
 ];
+
+/// This fork, with one level of subtasks: [parseSubtasksViaIndention] with
+/// every line indented deeper than one level a subtask of its top-level
+/// line instead of a subtask's subtask, see [oneSubtaskLevelLines].
+List<IndentedLine> parseSubtasksOneLevel(
+  String text, {
+  QuickAddMagicMode mode = QuickAddMagicMode.vikunja,
+}) => oneSubtaskLevelLines(parseSubtasksViaIndention(text, mode: mode));
+
+/// This fork: [lines] with each subtask under its top-level line, in the
+/// project it took from its own parent.
+List<IndentedLine> oneSubtaskLevelLines(List<IndentedLine> lines) {
+  int top(int index) {
+    var at = index;
+    var up = lines[at].parentIndex;
+    while (up != null) {
+      at = up;
+      up = lines[at].parentIndex;
+    }
+    return at;
+  }
+
+  return List.unmodifiable([
+    for (final (index, line) in lines.indexed)
+      switch (line.parentIndex) {
+        null => line,
+        _ => IndentedLine(
+          text: line.text,
+          parentIndex: top(index),
+          inheritedProject: line.inheritedProject,
+        ),
+      },
+  ]);
+}

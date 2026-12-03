@@ -46,6 +46,7 @@ import 'package:vikunja_mobile/features/tasks/application/account_context_provid
 import 'package:vikunja_mobile/features/tasks/application/comment_sends.dart';
 import 'package:vikunja_mobile/features/tasks/application/display_settings.dart';
 import 'package:vikunja_mobile/features/tasks/application/link_targets.dart';
+import 'package:vikunja_mobile/features/tasks/application/one_subtask_level.dart';
 import 'package:vikunja_mobile/features/tasks/application/relation_search.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_providers.dart'
     show taskByIdProvider;
@@ -82,6 +83,10 @@ import 'package:vikunja_mobile/features/tasks/presentation/relations/task_relati
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/rich_link_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 
+// This fork: the switch's place before it had a file of its own.
+export 'package:vikunja_mobile/features/tasks/application/one_subtask_level.dart'
+    show oneSubtaskLevelProvider;
+
 final _log = Logger('TaskDetail');
 
 /// Whether a task's comments wait behind a row with their count (this
@@ -97,11 +102,6 @@ final firstReactionButtonHiddenProvider = Provider<bool>((_) => true);
 /// menu) instead of the row of actions; the upstream tests are about the
 /// actions.
 final simpleDetailPageProvider = Provider<bool>((_) => true);
-
-/// Whether subtasks go one level deep only (this fork): a task that is a
-/// subtask itself offers no Add subtask, and without subtasks of its own
-/// no Subtasks section; the upstream tests add subtasks anywhere.
-final oneSubtaskLevelProvider = Provider<bool>((_) => true);
 
 /// Shows what this device knows about [task] and, online, what only the
 /// server has (attachments, reactions, comments, whether the user follows

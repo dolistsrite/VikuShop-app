@@ -117,4 +117,60 @@ void main() {
     ]);
     expect([for (final task in ordered) task.id], [4, 9, -1, -3]);
   });
+
+  group('this fork: one level of subtasks', () {
+    final parent = flights.copyWith(
+      relatedTasks: {
+        TaskRelationKind.subtask: [visa],
+      },
+    );
+    final child = visa.copyWith(
+      relatedTasks: {
+        TaskRelationKind.parentTask: [flights],
+      },
+    );
+    final loose = sampleTask(id: 8, title: 'Loose end');
+
+    test('a subtask gets no subtask, a task with subtasks no parent', () {
+      expect(oneSubtaskLevelAllows(child, TaskRelationKind.subtask), isFalse);
+      expect(oneSubtaskLevelAllows(child, TaskRelationKind.parentTask), isTrue);
+      expect(
+        oneSubtaskLevelAllows(parent, TaskRelationKind.parentTask),
+        isFalse,
+      );
+      expect(oneSubtaskLevelAllows(parent, TaskRelationKind.subtask), isTrue);
+      expect(oneSubtaskLevelAllows(child, TaskRelationKind.related), isTrue);
+    });
+
+    test('a task with subtasks becomes no subtask, a subtask no parent', () {
+      List<int> candidates(TaskRelationKind kind, {bool oneLevel = true}) => [
+        for (final found in relationCandidates(
+          [parent, child, loose],
+          task: self,
+          kind: kind,
+          query: '',
+          includeDone: false,
+          oneSubtaskLevel: oneLevel,
+        ))
+          found.id,
+      ];
+
+      expect(candidates(TaskRelationKind.subtask), [3, 8]);
+      expect(candidates(TaskRelationKind.parentTask), [2, 8]);
+      expect(candidates(TaskRelationKind.related), [2, 3, 8]);
+      expect(candidates(TaskRelationKind.subtask, oneLevel: false), [2, 3, 8]);
+    });
+
+    test('a task whose relations this device lacks stays offered', () {
+      // As the search with done tasks has them: without their relations.
+      expect(
+        oneSubtaskLevelAllowsOther(loose, TaskRelationKind.subtask),
+        isTrue,
+      );
+      expect(
+        oneSubtaskLevelAllowsOther(loose, TaskRelationKind.parentTask),
+        isTrue,
+      );
+    });
+  });
 }

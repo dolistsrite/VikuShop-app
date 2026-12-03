@@ -30,6 +30,27 @@ const List<TaskRelationKind> pickableRelationKinds = [
   TaskRelationKind.copiedTo,
 ];
 
+/// This fork, with one level of subtasks: whether [task] may get a
+/// relation of [kind]. A subtask gets no subtask, a task with subtasks no
+/// parent. Where this device lacks [task]'s relations, it allows.
+bool oneSubtaskLevelAllows(Task task, TaskRelationKind kind) => switch (kind) {
+  TaskRelationKind.subtask => task.parentTasks.isEmpty,
+  TaskRelationKind.parentTask => task.subtasks.isEmpty,
+  _ => true,
+};
+
+/// This fork, with one level of subtasks: whether [other] may become the
+/// subtask ([kind] subtask) or the parent ([kind] parent task) of the task
+/// that gets the relation. A task with subtasks becomes no subtask, a
+/// subtask no parent. Where this device lacks [other]'s relations, it
+/// allows.
+bool oneSubtaskLevelAllowsOther(Task other, TaskRelationKind kind) =>
+    switch (kind) {
+      TaskRelationKind.subtask => other.subtasks.isEmpty,
+      TaskRelationKind.parentTask => other.parentTasks.isEmpty,
+      _ => true,
+    };
+
 /// Server tasks by id, then the ones whose create is still queued in the
 /// order they were made (−1, −2, …), so a task added here lands at the end
 /// and keeps its place once the server has named it.
@@ -47,6 +68,9 @@ List<Task> inCreationOrder(Iterable<Task> tasks) {
 /// subtask nor its subtask as a parent (the server refuses the loop), done
 /// ones only with [includeDone], and with the trimmed [query] in the title
 /// or the identifier, ignoring case and accents. At most [limit].
+///
+/// This fork: with [oneSubtaskLevel] none that would make a second level
+/// of subtasks, see [oneSubtaskLevelAllowsOther].
 List<Task> relationCandidates(
   Iterable<Task> tasks, {
   required Task task,
@@ -54,6 +78,7 @@ List<Task> relationCandidates(
   required String query,
   required bool includeDone,
   int limit = 50,
+  bool oneSubtaskLevel = false,
 }) {
   final needle = foldForSearch(query.trim());
   final related = {
@@ -73,6 +98,7 @@ List<Task> relationCandidates(
       if (other.id != task.id &&
           !related.contains(other.id) &&
           (includeDone || !other.done) &&
+          (!oneSubtaskLevel || oneSubtaskLevelAllowsOther(other, kind)) &&
           matches(other))
         other,
   ].take(limit).toList();

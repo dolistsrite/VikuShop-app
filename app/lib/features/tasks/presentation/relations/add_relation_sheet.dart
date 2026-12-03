@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/overview/application/open_tasks_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
+import 'package:vikunja_mobile/features/tasks/application/one_subtask_level.dart';
 import 'package:vikunja_mobile/features/tasks/application/relation_search.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
@@ -14,6 +15,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart'
 /// Lets the user pick a kind, first the user's default one, and another
 /// task of this account for a new relation of [task]; null when dismissed.
 /// Searches the tasks on this device, so it works offline.
+///
+/// This fork: with one level of subtasks it offers no kind and no task
+/// that would make a second level, see [oneSubtaskLevelAllows].
 Future<TaskRelationRef?> pickRelation(
   BuildContext context, {
   required Task task,
@@ -48,10 +52,11 @@ class AddRelationSheet extends ConsumerStatefulWidget {
 
 class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
   final _query = TextEditingController();
-  late TaskRelationKind _kind =
-      widget.initialKind ??
-      ref.read(userSettingsProvider).value?.defaultTaskRelationType ??
-      TaskRelationKind.related;
+  late TaskRelationKind _kind = _offered(
+    widget.initialKind ??
+        ref.read(userSettingsProvider).value?.defaultTaskRelationType ??
+        TaskRelationKind.related,
+  );
   bool _includeDone = false;
 
   @override
@@ -59,6 +64,21 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
     _query.dispose();
     super.dispose();
   }
+
+  /// This fork: the kinds that make no second level of subtasks.
+  List<TaskRelationKind> get _kinds => [
+    for (final kind in pickableRelationKinds)
+      if (!ref.watch(oneSubtaskLevelProvider) ||
+          oneSubtaskLevelAllows(widget.task, kind))
+        kind,
+  ];
+
+  /// [kind] where it is offered, else Related.
+  TaskRelationKind _offered(TaskRelationKind kind) =>
+      ref.read(oneSubtaskLevelProvider) &&
+          !oneSubtaskLevelAllows(widget.task, kind)
+      ? TaskRelationKind.related
+      : kind;
 
   /// The open tasks, or with [_includeDone] every task without its lists
   /// and relations, and whether they have loaded.
@@ -81,6 +101,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
       kind: _kind,
       query: _query.text,
       includeDone: _includeDone,
+      oneSubtaskLevel: ref.watch(oneSubtaskLevelProvider),
     );
 
     return Column(
@@ -99,7 +120,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.addRelationKind),
                   items: [
-                    for (final kind in pickableRelationKinds)
+                    for (final kind in _kinds)
                       DropdownMenuItem(
                         value: kind,
                         child: Text(

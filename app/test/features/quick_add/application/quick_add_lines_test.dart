@@ -87,4 +87,41 @@ void main() {
       expect(quickAddTaskLines(text).length, splitQuickAddLines(text).length);
     });
   });
+
+  group('this fork: one level of subtasks', () {
+    List<(String, int?)> lines(String text) => [
+      for (final line in quickAddTaskLines(text, parse: parseSubtasksOneLevel))
+        (line.text, line.parentIndex),
+    ];
+
+    test('a line deeper than one level is a subtask of its top-level line', () {
+      expect(lines('A\n  B\n    C\n      D\n  E\nF\n  G\n    H'), [
+        ('A', null),
+        ('B', 0),
+        ('C', 0),
+        ('D', 0),
+        ('E', 0),
+        ('F', null),
+        ('G', 5),
+        ('H', 5),
+      ]);
+    });
+
+    test('one level and plain lines stay as the indentation has them', () {
+      const text = 'A\n  B\n  C\nD';
+      expect(
+        quickAddTaskLines(text, parse: parseSubtasksOneLevel),
+        quickAddTaskLines(text),
+      );
+    });
+
+    test('a flattened line keeps the project it took from its own parent', () {
+      final flat = quickAddTaskLines(
+        'Car +Garage\n  Tyres +Work\n    Valves',
+        parse: parseSubtasksOneLevel,
+      );
+      expect(flat[2].parentIndex, 0);
+      expect(flat[2].inheritedProject, 'Work');
+    });
+  });
 }

@@ -7,6 +7,7 @@ import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_service_provider.dart';
+import 'package:vikunja_mobile/features/tasks/application/one_subtask_level.dart';
 
 import '../../../helpers/label_user_fakes.dart';
 import '../../../helpers/sample_data.dart';
@@ -53,9 +54,12 @@ void main() {
     bool signedIn = true,
     bool guest = false,
     UserSettings settings = const UserSettings(),
+    bool oneSubtaskLevel = false,
   }) {
     final container = ProviderContainer(
       overrides: [
+        // This fork's rule is off for the upstream tests.
+        oneSubtaskLevelProvider.overrideWithValue(oneSubtaskLevel),
         activeAccountIsGuestProvider.overrideWithValue(guest),
         ...repositories(
           projects: signedIn ? projects : null,
@@ -148,6 +152,7 @@ void main() {
     final engine = FakeSyncEngine(clock: () => now);
     final other = sampleProject(id: 30, title: 'Other');
     container.updateOverrides([
+      oneSubtaskLevelProvider.overrideWithValue(false),
       activeAccountIsGuestProvider.overrideWithValue(false),
       ...repositories(
         projects: FakeProjectRepository(engine)..all = [other],
@@ -194,5 +199,32 @@ void main() {
     expect(result.createdTaskIds, [-1]);
     expect(tasks.creates.single.projectId, 3);
     expect(tasks.updates.single.$2.labels?.added, {10});
+  });
+
+  group('this fork: one level of subtasks', () {
+    TaskChanges parentIs(int parent) => TaskChanges(
+      relations: RelationChange(
+        added: {TaskRelationRef(TaskRelationKind.parentTask, parent)},
+      ),
+    );
+
+    test('a line indented deeper than one level becomes a subtask of its '
+        'top-level line', () async {
+      final container = containerWith(oneSubtaskLevel: true);
+
+      await (await serviceOf(container))
+          .submit('Coffee\n  Beans\n    Grinder', fallbackProjectId: 4);
+
+      expect(tasks.updates, [(-2, parentIs(-1)), (-3, parentIs(-1))]);
+    });
+
+    test('without the rule it is a subtask of the line above', () async {
+      final container = containerWith();
+
+      await (await serviceOf(container))
+          .submit('Coffee\n  Beans\n    Grinder', fallbackProjectId: 4);
+
+      expect(tasks.updates, [(-2, parentIs(-1)), (-3, parentIs(-2))]);
+    });
   });
 }
