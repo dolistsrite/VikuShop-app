@@ -191,10 +191,12 @@ void main() {
         ..sort(),
       [52, 53, 54],
     );
-    // Only the labels' titles show for "*": no projects or saved filters.
+    // "*" finds tasks only (#84): no labels, projects or saved filters;
+    // the plain search still shows the label.
     final labelsOnly = await find('*urgent');
     expect(ids(labelsOnly), [1, 54]);
-    expect(labelsOnly.labels, [urgent]);
+    expect(labelsOnly.labels, isEmpty);
+    expect(await find('urgent').then((r) => r.labels), [urgent]);
     expect(labelsOnly.savedFilters, isEmpty);
     expect(await find('*alpha').then((r) => r.projects), isEmpty);
     // A dot is plain text again.

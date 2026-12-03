@@ -130,6 +130,23 @@ void main() {
     }
   });
 
+  // This fork (#84): a "*" search lists tasks only.
+  testWidgets('"*reporting" shows only the tasks with the label, no Labels '
+      'section; "reporting" keeps it', (tester) async {
+    await openSearch(tester);
+
+    await search(tester, '*reporting');
+
+    expect(headings(tester), [en.searchTasks]);
+    expect(taskTitles(tester), ['Quarterly report']);
+    expect(labelRow(5), findsNothing);
+
+    await search(tester, 'reporting');
+
+    expect(headings(tester), contains(en.searchLabels));
+    expect(labelRow(5), findsOneWidget);
+  });
+
   testWidgets('groups tasks, projects, saved filters and labels, open tasks '
       'first, then by due date; archived projects stay out', (tester) async {
     await openSearch(tester);

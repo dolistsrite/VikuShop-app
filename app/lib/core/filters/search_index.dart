@@ -248,10 +248,10 @@ final class SearchIndex {
         for (final entry in _savedFilters)
           if (!parsed.labelsOnly && matches(entry)) entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.projectId, b.projectId)),
+      // This fork (#84): "*aldi" finds tasks only, not the label itself.
       labels: [
         for (final entry in _labels)
-          if (parsed.labelsOnly ? parsed.matchesText(entry.$2) : matches(entry))
-            entry.$1,
+          if (!parsed.labelsOnly && matches(entry)) entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.id, b.id)),
     );
   }
