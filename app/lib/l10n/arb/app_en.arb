@@ -10469,7 +10469,7 @@
   "@taskDetailRowReminder": {
     "description": "Short name of the reminders row on the task page, set or not."
   },
-  "taskDetailRowAssign": "Assign",
+  "taskDetailRowAssign": "Assigned",
   "@taskDetailRowAssign": {
     "description": "Short name of the assignees row on the task page, set or not."
   },
@@ -10489,7 +10489,7 @@
   "@taskDetailSetReminder": {
     "description": "Screen reader: spoken label of the unset reminder row on the task page, which shows taskDetailRowReminder."
   },
-  "taskDetailSetAssignee": "Set assignee",
+  "taskDetailSetAssignee": "Set assigned",
   "@taskDetailSetAssignee": {
     "description": "Screen reader: spoken label of the unset assignee row on the task page, which shows taskDetailRowAssign."
   },

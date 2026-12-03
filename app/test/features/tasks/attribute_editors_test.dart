@@ -1486,6 +1486,7 @@ void main() {
           l10n.taskDetailSetLabel,
           l10n.taskDetailAddPriority,
           l10n.taskDetailSetReminder,
+          l10n.taskDetailSetAssignee,
         ]) {
           expect(
             l10n.localeName == 'de'

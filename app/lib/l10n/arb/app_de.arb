@@ -10280,12 +10280,12 @@
   "taskDetailRowDue": "Fällig",
   "taskDetailRowEnd": "Ende",
   "taskDetailRowReminder": "Erinnerung",
-  "taskDetailRowAssign": "Zuweisen",
+  "taskDetailRowAssign": "Zugewiesen",
   "taskDetailAddEndDate": "Ende festlegen",
   "taskDetailSetDueDate": "Fälligkeitsdatum festlegen",
   "taskDetailSetLabel": "Labels festlegen",
   "taskDetailSetReminder": "Erinnerung festlegen",
-  "taskDetailSetAssignee": "Person zuweisen",
+  "taskDetailSetAssignee": "Zugewiesen festlegen",
   "taskDetailAddStartDate": "Startdatum festlegen",
   "@taskDetailAddStartDate": {
     "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailStartDate."
