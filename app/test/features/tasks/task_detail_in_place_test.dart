@@ -151,7 +151,7 @@ void main() {
   Finder inSheet(Finder finder) =>
       find.descendant(of: find.byType(TaskDetailSheet), matching: finder);
 
-  Finder addLine() => inSheet(find.byType(AddAttributeLine));
+  Finder addLine() => inSheet(find.byType(AddAttributeRow));
 
   Finder addButton(String text) => find.descendant(
     of: addLine(),
@@ -225,7 +225,7 @@ void main() {
         const TaskChanges(labels: IdSetChange(added: {2})),
       ));
 
-      await tap(tester, inSheet(find.text(en.taskDetailDueDateRow)));
+      await tap(tester, inSheet(find.text(en.taskDetailRowDue)));
       await tap(tester, over(find.text(en.taskEditClearDueDate)));
       expect(data.tasks.updates.last, (
         1,
@@ -243,7 +243,7 @@ void main() {
       await pumpApp(tester);
       await openStored(tester, 1);
 
-      await tap(tester, inSheet(find.text(en.taskDetailStartDate)));
+      await tap(tester, inSheet(find.text(en.taskDetailRowStart)));
       expect(over(find.text(en.shortcutToday)), findsOneWidget);
       await tap(tester, over(find.text(en.taskEditClearStartDate)));
       expect(data.tasks.updates, [
@@ -252,15 +252,15 @@ void main() {
       expect(find.byType(TaskDetailSheet), findsOneWidget);
       expect(find.text(en.taskDetailStartDateRemoved), findsOneWidget);
 
-      await tap(tester, addButton(en.taskDetailStartDate));
+      await tap(tester, addButton(en.taskDetailRowStart));
       await tap(tester, over(find.text(en.shortcutToday)));
       expect(data.tasks.updates, hasLength(2));
       expect(data.tasks.updates.last, (
         1,
         TaskChanges(startDate: DateChange.set(now.toUtc())),
       ));
-      expect(addButton(en.taskDetailStartDate), findsNothing);
-      expect(inSheet(find.text(en.taskDetailStartDate)), findsOneWidget);
+      expect(addButton(en.taskDetailRowStart), findsNothing);
+      expect(inSheet(find.text(en.taskDetailRowStart)), findsOneWidget);
       expect(find.byType(TaskDetailSheet), findsOneWidget);
     });
 
@@ -272,7 +272,7 @@ void main() {
       await pumpApp(tester);
       await openStored(tester, 1);
 
-      await tap(tester, inSheet(find.text(en.taskDetailEndDate)));
+      await tap(tester, inSheet(find.text(en.taskDetailRowEnd)));
       expect(over(find.text(en.taskEditClearEndDate)), findsOneWidget);
       await tap(tester, over(find.text(en.shortcutTomorrow)));
       final end = DateTime(2026, 10, 11, 17);
@@ -304,7 +304,7 @@ void main() {
       Finder inPicker(Finder finder) =>
           find.descendant(of: find.byType(AssigneePicker), matching: finder);
 
-      await tap(tester, addButton(en.taskEditAssign));
+      await tap(tester, addButton(en.taskDetailRowAssign));
       expect(find.byType(AssigneePicker), findsOneWidget);
       expect(find.byType(TaskEditPage), findsNothing);
       await tap(
@@ -317,9 +317,9 @@ void main() {
       ]);
       expect(said(tester), contains(en.taskDetailAssigneesChanged));
       expect(find.byType(TaskDetailSheet), findsOneWidget);
-      expect(addButton(en.taskEditAssign), findsNothing);
+      expect(addButton(en.taskDetailRowAssign), findsNothing);
 
-      await tap(tester, inSheet(find.text(en.taskDetailAssignees)));
+      await tap(tester, inSheet(find.text(en.taskDetailRowAssign)));
       expect(find.byType(AssigneePicker), findsOneWidget);
       expect(find.byType(TaskEditPage), findsNothing);
       await tap(
@@ -349,7 +349,7 @@ void main() {
       await pumpApp(tester);
       await openStored(tester, 1);
 
-      await tap(tester, inSheet(find.text(en.taskDetailAssignees)));
+      await tap(tester, inSheet(find.text(en.taskDetailRowAssign)));
       await tap(
         tester,
         find.descendant(
@@ -367,22 +367,22 @@ void main() {
       await openStored(tester, 2);
 
       for (final text in [
-        en.taskDetailDueDate,
+        en.taskDetailRowDue,
         en.taskDetailPriority,
-        en.taskDetailAddLineReminder,
-        en.taskDetailAddLineLabel,
+        en.taskDetailRowReminder,
+        en.taskDetailLabels,
       ]) {
         expect(addButton(text), findsOneWidget, reason: text);
       }
 
-      await tap(tester, addButton(en.taskDetailDueDate));
+      await tap(tester, addButton(en.taskDetailRowDue));
       await tap(tester, over(find.text(en.shortcutToday)));
       expect(data.tasks.updates.last, (
         2,
         TaskChanges(dueDate: DateChange.set(now.toUtc())),
       ));
-      expect(addButton(en.taskDetailDueDate), findsNothing);
-      expect(inSheet(find.text(en.taskDetailDueDateRow)), findsOneWidget);
+      expect(addButton(en.taskDetailRowDue), findsNothing);
+      expect(inSheet(find.text(en.taskDetailRowDue)), findsOneWidget);
 
       await tap(tester, addButton(en.taskDetailPriority));
       await tap(tester, over(find.text(en.priorityUrgent)));
@@ -391,7 +391,7 @@ void main() {
         TaskChanges(priority: TaskPriority.urgent.value),
       ));
 
-      await tap(tester, addButton(en.taskDetailAddLineReminder));
+      await tap(tester, addButton(en.taskDetailRowReminder));
       expect(find.byType(ReminderPicker), findsOneWidget);
       await tap(
         tester,
@@ -405,7 +405,7 @@ void main() {
         const TaskChanges(reminders: [dayBefore]),
       ));
 
-      await tap(tester, addButton(en.taskDetailAddLineLabel));
+      await tap(tester, addButton(en.taskDetailLabels));
       await tap(
         tester,
         find.descendant(
@@ -427,8 +427,8 @@ void main() {
 
       expect(data.tasks.updates, hasLength(4));
       // This fork: assigning stays, a row of the line too.
-      expect(addButton(en.taskEditAssign), findsOneWidget);
-      expect(addButton(en.taskDetailAddLineLabel), findsNothing);
+      expect(addButton(en.taskDetailRowAssign), findsOneWidget);
+      expect(addButton(en.taskDetailLabels), findsNothing);
       expect(inSheet(find.byType(LabelPill)), findsOneWidget);
     });
 
@@ -441,7 +441,7 @@ void main() {
       await pumpApp(tester);
       await openStored(tester, 2);
 
-      await tap(tester, addButton(en.taskDetailDueDate));
+      await tap(tester, addButton(en.taskDetailRowDue));
       await tap(tester, over(find.text(en.shortcutToday)));
 
       expect(data.tasks.updates.single, (
@@ -461,10 +461,10 @@ void main() {
       await openStored(tester, 1);
 
       for (final (name, hint) in [
-        (en.taskDetailDueDateRow, en.taskDetailChangeDueDate),
-        (en.taskDetailStartDate, en.taskDetailChangeStartDate),
+        (en.taskDetailRowDue, en.taskDetailChangeDueDate),
+        (en.taskDetailRowStart, en.taskDetailChangeStartDate),
         (en.taskDetailPriority, en.taskDetailChangePriority),
-        (en.taskDetailReminders, en.taskDetailEditReminders),
+        (en.taskDetailRowReminder, en.taskDetailEditReminders),
         (en.taskDetailLabels, en.taskDetailChangeLabels),
       ]) {
         final row = tester.getSemantics(inSheet(find.text(name)));
@@ -518,14 +518,16 @@ void main() {
       expect(tester.takeException(), isNull);
       final buttons = [
         for (final text in [
-          en.taskDetailDueDate,
+          en.taskDetailRowDue,
           en.taskDetailPriority,
-          en.taskDetailAddLineReminder,
-          en.taskDetailAddLineLabel,
+          en.taskDetailRowReminder,
+          en.taskDetailLabels,
         ])
           tester.getRect(addButton(text)),
       ];
-      final card = tester.getRect(addLine());
+      final card = tester.getRect(
+        inSheet(find.byKey(const ValueKey('attributes'))).first,
+      );
       for (final button in buttons) {
         expect(button.left, greaterThanOrEqualTo(card.left));
         expect(button.right, lessThanOrEqualTo(card.right));
@@ -591,7 +593,7 @@ void main() {
     expect(data.tasks.updates, hasLength(1));
     expect(priority.hasPrimaryFocus, isTrue);
 
-    final due = await openFrom(en.taskDetailDueDateRow);
+    final due = await openFrom(en.taskDetailRowDue);
     expect(over(find.text(en.taskEditClearDueDate)), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
@@ -606,10 +608,10 @@ void main() {
     await openStored(tester, 3);
 
     for (final name in [
-      en.taskDetailDueDateRow,
-      en.taskDetailStartDate,
+      en.taskDetailRowDue,
+      en.taskDetailRowStart,
       en.taskDetailPriority,
-      en.taskDetailReminders,
+      en.taskDetailRowReminder,
     ]) {
       expect(
         tester.getSemantics(inSheet(find.text(name))),

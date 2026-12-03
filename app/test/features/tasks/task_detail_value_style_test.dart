@@ -89,8 +89,8 @@ void main() {
         .colorScheme;
 
     final values = {
-      'start': valueOf(en.taskDetailStartDate),
-      'due': valueOf(en.taskDetailDueDateRow),
+      'start': valueOf(en.taskDetailRowStart),
+      'due': valueOf(en.taskDetailRowDue),
       'priority': inSheet(find.text(en.priorityUrgent, findRichText: true)),
       'assignee': inSheet(find.text('Alice', findRichText: true)),
     };
@@ -124,7 +124,7 @@ void main() {
       final colors = Theme.of(tester.element(find.byType(TaskDetailSheet)))
           .colorScheme;
 
-      final style = drawnStyle(tester, valueOf(en.taskDetailDueDateRow));
+      final style = drawnStyle(tester, valueOf(en.taskDetailRowDue));
       expect(style.fontWeight ?? FontWeight.normal, FontWeight.normal);
       expect(style.color, switch (tone) {
         'overdue' => colors.error,
@@ -144,7 +144,7 @@ void main() {
     expect(count, findsOneWidget);
     expect(
       tester.getTopRight(count).dx,
-      tester.getTopRight(valueOf(en.taskDetailDueDateRow)).dx,
+      tester.getTopRight(valueOf(en.taskDetailRowDue)).dx,
     );
   });
 

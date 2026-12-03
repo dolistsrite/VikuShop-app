@@ -283,6 +283,7 @@ Future<void> editTaskDate(
   required TaskDateField field,
   required DateTime now,
   required DisplaySettings display,
+  DateTime Function(DateTime start)? endAfterStart,
 }) => _withLatest(context, task, (latest) async {
   final l10n = context.l10n;
   final announcer = Announcer.of(context);
@@ -361,8 +362,13 @@ Future<void> editTaskDate(
   var row = latest();
   final utc = moment?.toUtc();
   if (row == null || utc == toTheMinute(dateOf(row))?.toUtc()) return;
+  // This fork (#65): a start on a task without an end ends it too.
+  final autoEnd = switch ((start, moment, row.endDate, endAfterStart)) {
+    (true, final moment?, null, final endFor?) => endFor(moment).toUtc(),
+    _ => null,
+  };
   final after = start
-      ? (due: row.dueDate, start: utc, end: row.endDate)
+      ? (due: row.dueDate, start: utc, end: autoEnd ?? row.endDate)
       : (due: row.dueDate, start: row.startDate, end: utc);
   final merges =
       remindersCoincide(row.reminders, after) &&
@@ -381,7 +387,15 @@ Future<void> editTaskDate(
     row = latest();
     if (!confirmed || row == null) return;
   }
-  final queued = await write(row.id, changeTo(utc));
+  final queued = await write(
+    row.id,
+    autoEnd == null
+        ? changeTo(utc)
+        : TaskChanges(
+            startDate: _dateChange(utc),
+            endDate: _dateChange(autoEnd),
+          ),
+  );
   if (!queued) return;
   String changed(String when) =>
       start ? l10n.taskStartDateChanged(when) : l10n.taskEndDateChanged(when);
@@ -411,7 +425,12 @@ Future<void> editTaskDate(
           label: l10n.undo,
           onPressed: () {
             unawaited(HapticFeedback.selectionClick());
-            final undo = changeTo(dateOf(before));
+            final undo = autoEnd == null
+                ? changeTo(dateOf(before))
+                : TaskChanges(
+                    startDate: _dateChange(before.startDate),
+                    endDate: _dateChange(null),
+                  );
             unawaited(
               saveLocalChangeIn(
                 messenger,
@@ -790,13 +809,56 @@ class _TaskRemindersSheetState extends ConsumerState<TaskRemindersSheet> {
   }
 }
 
+/// This fork: the rows of the task page's property card, set or not, in
+/// one order, so that a property keeps its place when it is set (#48).
+enum AttributeSlot {
+  start,
+  due,
+  end,
+  labels,
+  priority,
+  progress,
+  repeat,
+  reminders,
+  assignees,
+}
+
+/// This fork: one row of an [AddAttributeLine], which sets a property
+/// that is not set; the card puts it among the set ones.
+class AddAttributeRow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => DetailPageRow(
+    icon: icon,
+    label: label,
+    semanticsLabel: semanticsLabel,
+    onTap: onTap,
+  );
+}
+
 /// The last line of the task sheet's property card: a plus for each
 /// property that is not set and may be, which sets it. Wraps when the
 /// buttons do not fit on one line; empty without any.
+///
+/// This fork: one row each, which [rows] gives by its [AttributeSlot] so
+/// that the card can put it among the set properties.
 class AddAttributeLine extends StatelessWidget {
   const new({
     this.onDueDate,
     this.onStartDate,
+    this.onEndDate,
     this.onPriority,
     this.onReminder,
     this.onLabel,
@@ -808,6 +870,9 @@ class AddAttributeLine extends StatelessWidget {
 
   /// This fork: setting the start date, in place as the due date.
   final VoidCallback? onStartDate;
+
+  /// This fork: setting the end date, as the start date (#64).
+  final VoidCallback? onEndDate;
   final VoidCallback? onPriority;
   final VoidCallback? onReminder;
   final VoidCallback? onLabel;
@@ -816,8 +881,9 @@ class AddAttributeLine extends StatelessWidget {
   /// edit page.
   final VoidCallback? onAssignees;
 
-  @override
-  Widget build(BuildContext context) {
+  /// This fork: the rows by their slot, in the card's order. Each shows
+  /// the short name its set row has and says what a tap does.
+  Map<AttributeSlot, Widget> rows(BuildContext context) {
     final l10n = context.l10n;
     // This fork: one row each, with the property's own icon, as the
     // other rows of the page.
@@ -826,57 +892,68 @@ class AddAttributeLine extends StatelessWidget {
       IconData icon,
       String shown,
       String spoken,
-    ) => DetailPageRow(
+    ) => AddAttributeRow(
       icon: icon,
       label: shown,
       semanticsLabel: spoken,
       onTap: onPressed,
     );
-    final rows = [
-      if (onDueDate case final onPressed?)
-        row(
-          onPressed,
-          Icons.calendar_today_outlined,
-          l10n.taskDetailDueDate,
-          l10n.taskDetailAddDueDate,
-        ),
-      // This fork: ordered by how often they are used.
+    return {
       if (onStartDate case final onPressed?)
-        row(
+        AttributeSlot.start: row(
           onPressed,
           Icons.event_available_outlined,
-          l10n.taskDetailStartDate,
+          l10n.taskDetailRowStart,
           l10n.taskDetailAddStartDate,
         ),
+      if (onDueDate case final onPressed?)
+        AttributeSlot.due: row(
+          onPressed,
+          Icons.calendar_today_outlined,
+          l10n.taskDetailRowDue,
+          l10n.taskDetailAddDueDate,
+        ),
+      if (onEndDate case final onPressed?)
+        AttributeSlot.end: row(
+          onPressed,
+          Icons.event_busy_outlined,
+          l10n.taskDetailRowEnd,
+          l10n.taskDetailAddEndDate,
+        ),
       if (onLabel case final onPressed?)
-        row(
+        AttributeSlot.labels: row(
           onPressed,
           Icons.label_outline,
-          l10n.taskDetailAddLineLabel,
+          l10n.taskDetailLabels,
           l10n.taskEditAddLabel,
         ),
       if (onPriority case final onPressed?)
-        row(
+        AttributeSlot.priority: row(
           onPressed,
           Icons.flag_outlined,
           l10n.taskDetailPriority,
           l10n.taskDetailAddPriority,
         ),
       if (onReminder case final onPressed?)
-        row(
+        AttributeSlot.reminders: row(
           onPressed,
           Icons.alarm_outlined,
-          l10n.taskDetailAddLineReminder,
+          l10n.taskDetailRowReminder,
           l10n.taskEditAddReminder,
         ),
       if (onAssignees case final onPressed?)
-        row(
+        AttributeSlot.assignees: row(
           onPressed,
           Icons.person_add_outlined,
-          l10n.taskEditAssign,
+          l10n.taskDetailRowAssign,
           l10n.taskEditAssign,
         ),
-    ];
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = this.rows(context).values.toList();
     if (rows.isEmpty) return const SizedBox.shrink();
     // This fork: the card's lines between them too, as between the set
     // properties.

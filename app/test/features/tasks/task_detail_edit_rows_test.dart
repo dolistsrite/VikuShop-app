@@ -57,11 +57,11 @@ void main() {
 
   final rows = [
     (
-      en.taskDetailStartDate,
+      en.taskDetailRowStart,
       en.taskDetailChangeStartDate,
       TaskEditField.startDate,
     ),
-    (en.taskDetailEndDate, en.taskDetailChangeEndDate, TaskEditField.endDate),
+    (en.taskDetailRowEnd, en.taskDetailChangeEndDate, TaskEditField.endDate),
     (
       en.taskDetailProgress,
       en.taskDetailChangeProgress,
@@ -69,7 +69,7 @@ void main() {
     ),
     (en.taskDetailRepeat, en.taskDetailChangeRepeat, TaskEditField.repeat),
     (
-      en.taskDetailAssignees,
+      en.taskDetailRowAssign,
       en.taskDetailChangeAssignees,
       TaskEditField.assignees,
     ),

@@ -41,11 +41,11 @@ void main() {
     );
 
     expect(
-      rowWith(en.taskDetailStartDate, Icons.event_available_outlined),
+      rowWith(en.taskDetailRowStart, Icons.event_available_outlined),
       findsWidgets,
     );
     expect(
-      rowWith(en.taskDetailEndDate, Icons.event_busy_outlined),
+      rowWith(en.taskDetailRowEnd, Icons.event_busy_outlined),
       findsWidgets,
     );
     expect(inSheet(find.byIcon(Icons.play_arrow_outlined)), findsNothing);

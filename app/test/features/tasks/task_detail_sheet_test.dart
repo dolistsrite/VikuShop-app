@@ -85,7 +85,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(inSheet(en.taskDetailDueDateRow), findsOneWidget);
+    expect(inSheet(en.taskDetailRowDue), findsOneWidget);
     expect(inSheet('Oct 12, 2026 9:30 AM'), findsOneWidget);
     expect(inSheet('Oct 11, 2026 8:00 AM'), findsOneWidget);
     expect(inSheet(en.priorityHigh), findsOneWidget);
@@ -139,13 +139,11 @@ void main() {
     );
     final addLine = find.descendant(
       of: sheet,
-      matching: find.byType(AddAttributeLine),
+      matching: find.byType(AddAttributeRow),
     );
-    expect(addLine, findsOneWidget);
-    // In English the due-date row's name reads as the add button does, so
-    // its one "Due date" is the button's.
-    expect(en.taskDetailDueDateRow, en.taskDetailDueDate);
-    for (final name in [en.taskDetailDueDate, en.taskDetailPriority]) {
+    expect(addLine, findsWidgets);
+    // This fork: an unset row has its set row's short name (#48).
+    for (final name in [en.taskDetailRowDue, en.taskDetailPriority]) {
       expect(
         find.descendant(of: sheet, matching: find.text(name)),
         findsOneWidget,
@@ -162,29 +160,29 @@ void main() {
     }
   });
 
-  testWidgets('a bare task lists its add rows by use: due date, start date, '
-      'label, priority, and the attachments above the description', (
-    tester,
-  ) async {
+  testWidgets('a bare task lists its add rows in the order of the set '
+      'ones: start, due date, end, label, priority, and the attachments '
+      'above the description', (tester) async {
     await openDetail(tester, 'Bare task');
 
     final sheet = find.byType(TaskDetailSheet);
     double top(Finder row) => tester.getTopLeft(row.first).dy;
     Finder addRow(String name) => find.descendant(
-      of: find.descendant(of: sheet, matching: find.byType(AddAttributeLine)),
+      of: find.descendant(of: sheet, matching: find.byType(AddAttributeRow)),
       matching: find.widgetWithText(DetailPageRow, name),
     );
     final tops = [
       for (final name in [
-        en.taskDetailDueDate,
-        en.taskDetailStartDate,
-        en.taskDetailAddLineLabel,
+        en.taskDetailRowStart,
+        en.taskDetailRowDue,
+        en.taskDetailRowEnd,
+        en.taskDetailLabels,
         en.taskDetailPriority,
       ])
         top(addRow(name)),
     ];
     expect([...tops]..sort(), tops);
-    expect(tops.toSet(), hasLength(4));
+    expect(tops.toSet(), hasLength(5));
     expect(
       top(find.byType(TaskAttachmentsSection)),
       lessThan(top(find.byKey(const ValueKey('add-description')))),
@@ -458,7 +456,7 @@ void main() {
     // a phone in Roboto).
     await openDetail(tester, 'Quarterly report', width: 480);
 
-    final name = tester.getRect(find.text(en.taskDetailDueDateRow));
+    final name = tester.getRect(find.text(en.taskDetailRowDue));
     final value = tester.getRect(find.text('Oct 12, 2026 9:30 AM'));
     expect(value.left, greaterThan(name.right));
     expect(value.center.dy, closeTo(name.center.dy, 1));
@@ -512,8 +510,8 @@ void main() {
     useLocale(tester, const Locale('de'));
     await openDetail(tester, 'Quarterly report', width: 600);
 
-    expect(onOneLine(tester, de.taskDetailAssignees), isTrue);
-    final name = tester.getRect(sheetText(de.taskDetailAssignees));
+    expect(onOneLine(tester, de.taskDetailRowAssign), isTrue);
+    final name = tester.getRect(sheetText(de.taskDetailRowAssign));
     final value = tester.getRect(sheetText('Alice Example'));
     expect(value.left, greaterThan(name.right));
   });
@@ -524,7 +522,7 @@ void main() {
     await openDetail(tester, 'Quarterly report', width: 400);
 
     for (final (label, value) in [
-      (de.taskDetailAssignees, 'Alice Example'),
+      (de.taskDetailRowAssign, 'Alice Example'),
       (de.taskDetailPriority, de.priorityHigh),
     ]) {
       expect(onOneLine(tester, label), isTrue, reason: label);
@@ -543,7 +541,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await openDetail(tester, 'Quarterly report');
 
-    final name = tester.getRect(find.text(en.taskDetailDueDateRow));
+    final name = tester.getRect(find.text(en.taskDetailRowDue));
     final value = tester.getRect(find.text('Oct 12, 2026 9:30 AM'));
     expect(value.top, greaterThanOrEqualTo(name.bottom));
     expect(value.left, closeTo(name.left, 1));

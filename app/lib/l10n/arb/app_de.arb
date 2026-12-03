@@ -10276,6 +10276,12 @@
   "@taskDetailChangeStartDate": {
     "description": "Screen reader: the tap hint of the start-date row in the task sheet, which changes it in place. Screen readers say it after 'Double tap to'."
   },
+  "taskDetailRowStart": "Start",
+  "taskDetailRowDue": "Fällig",
+  "taskDetailRowEnd": "Ende",
+  "taskDetailRowReminder": "Erinnerung",
+  "taskDetailRowAssign": "Zuweisen",
+  "taskDetailAddEndDate": "Enddatum festlegen",
   "taskDetailAddStartDate": "Startdatum festlegen",
   "@taskDetailAddStartDate": {
     "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailStartDate."
@@ -10421,6 +10427,8 @@
   "subtaskDisplayDetail": "Nur auf der Detailseite",
   "shareDoneButton": "Fertig",
   "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert.",
+  "autoEndOnSundayTitle": "Ende automatisch auf Sonntag setzen",
+  "autoEndOnSundayHelp": "Ein neues Startdatum setzt ein leeres Enddatum auf den folgenden Sonntag, 23:59",
   "shrinkPhotosTitle": "Fotos verkleinern",
   "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server",
   "compactNewTaskTitle": "Kompakter Dialog „Neue Aufgabe“",

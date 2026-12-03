@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/theme_providers.dart';
 import 'package:vikunja_mobile/core/platform/app_language_settings.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/photo_size_settings.dart';
 import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
@@ -56,6 +57,7 @@ class AppearanceSection extends ConsumerWidget {
         const _StartScreenTile(),
         const _SubtaskDisplayTile(),
         const _ShrinkPhotosTile(),
+        const _AutoEndOnSundayTile(),
         if (language) const _AppLanguageTile(),
       ],
     );
@@ -241,6 +243,34 @@ class _ShrinkPhotosTile extends ConsumerWidget {
       value: enabled,
       onChanged: (value) => unawaited(
         ref.read(shrinkPhotosProvider.notifier).set(enabled: value),
+      ),
+    );
+  }
+}
+
+/// This fork (#65): whether a new start date on the task page ends the
+/// task on the following Sunday.
+class _AutoEndOnSundayTile extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final enabled =
+        ref.watch(autoEndOnSundayProvider).value ?? autoEndOnSundayByDefault;
+    return SwitchListTile(
+      secondary: const Icon(Icons.event_busy_outlined),
+      title: Text(l10n.autoEndOnSundayTitle),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.autoEndOnSundayHelp),
+          SettingHelpText(l10n.appearanceOnThisDevice),
+        ],
+      ),
+      value: enabled,
+      onChanged: (value) => unawaited(
+        ref.read(autoEndOnSundayProvider.notifier).set(enabled: value),
       ),
     );
   }

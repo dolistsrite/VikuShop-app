@@ -9656,6 +9656,14 @@
   "@subtaskDisplayDetail": {
     "description": "Option of the subtask setting (subtaskDisplayTitle): a project's List view shows only the top-level tasks, each with its number of subtasks; the subtasks show once the task is opened."
   },
+  "autoEndOnSundayTitle": "End on Sunday automatically",
+  "@autoEndOnSundayTitle": {
+    "description": "Switch in the Account tab's Appearance section: setting a start date on the task page also sets an empty end date to the following Sunday. A setting of this device."
+  },
+  "autoEndOnSundayHelp": "A new start date sets an empty end date to the following Sunday, 11:59 PM",
+  "@autoEndOnSundayHelp": {
+    "description": "Subtitle of the autoEndOnSundayTitle switch."
+  },
   "shrinkPhotosTitle": "Shrink photos",
   "@shrinkPhotosTitle": {
     "description": "Switch in the Account tab's Appearance section: photos from the camera and the photo picker are made smaller before they are attached to a task, to spare the server's storage. A setting of this device."
@@ -10445,9 +10453,33 @@
   "@taskDetailChangeStartDate": {
     "description": "Screen reader: the tap hint of the start-date row in the task sheet, which changes it in place. Screen readers say it after 'Double tap to'."
   },
+  "taskDetailRowStart": "Start",
+  "@taskDetailRowStart": {
+    "description": "Short name of the start date row on the task page, set or not."
+  },
+  "taskDetailRowDue": "Due",
+  "@taskDetailRowDue": {
+    "description": "Short name of the due date row on the task page, set or not."
+  },
+  "taskDetailRowEnd": "End",
+  "@taskDetailRowEnd": {
+    "description": "Short name of the end date row on the task page, set or not."
+  },
+  "taskDetailRowReminder": "Reminder",
+  "@taskDetailRowReminder": {
+    "description": "Short name of the reminders row on the task page, set or not."
+  },
+  "taskDetailRowAssign": "Assign",
+  "@taskDetailRowAssign": {
+    "description": "Short name of the assignees row on the task page, set or not."
+  },
+  "taskDetailAddEndDate": "Add end date",
+  "@taskDetailAddEndDate": {
+    "description": "Screen reader label of the task page's row that sets the end date while there is none."
+  },
   "taskDetailAddStartDate": "Add start date",
   "@taskDetailAddStartDate": {
-    "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailStartDate."
+    "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailRowStart."
   },
   "taskDetailChangeEndDate": "Change end date",
   "@taskDetailChangeEndDate": {

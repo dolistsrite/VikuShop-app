@@ -80,7 +80,7 @@ void main() {
 
     expect(note(), findsOneWidget);
     final reminders = tester.getRect(
-      inSheet(find.text(en.taskDetailReminders)),
+      inSheet(find.text(en.taskDetailRowReminder)),
     );
     expect(tester.getRect(note()).top, greaterThan(reminders.top));
 
@@ -129,7 +129,7 @@ void main() {
 
   testWidgets('a done task gets no note', (tester) async {
     await openDetail(tester, 4);
-    expect(inSheet(find.text(en.taskDetailReminders)), findsOneWidget);
+    expect(inSheet(find.text(en.taskDetailRowReminder)), findsOneWidget);
     expect(note(), findsNothing);
   });
 }

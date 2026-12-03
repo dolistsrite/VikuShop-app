@@ -22,6 +22,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_details_repository.dart';
 import 'package:vikunja_mobile/core/repositories/task_details_repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/storage/comment_drafts.dart';
@@ -1606,6 +1607,12 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                             field: TaskDateField.start,
                             now: ref.read(clockProvider)(),
                             display: ref.read(displaySettingsProvider),
+                            // This fork (#65): an empty end becomes the
+                            // Sunday after the start.
+                            endAfterStart:
+                                ref.read(autoEndOnSundayInEffectProvider)
+                                ? sundayAfter
+                                : null,
                           ),
                         ),
                         onChangeEndDate: inPlace(

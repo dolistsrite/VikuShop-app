@@ -47,20 +47,20 @@ void main() {
   List<SemanticsNode> childrenOf(SemanticsNode node) =>
       node.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder);
 
-  testWidgets('the attribute card starts with the due date, and Labels is a '
-      'node of its own before the priority, holding its buttons', (
-    tester,
-  ) async {
+  testWidgets('the attribute card starts with the start row, then the due '
+      'date, and Labels is a node of its own before the priority, holding '
+      'its buttons', (tester) async {
     final semantics = tester.ensureSemantics();
     await openSheet(tester);
 
-    final due = tester.getSemantics(
-      inSheet(find.text(en.taskDetailDueDateRow)),
-    );
+    final due = tester.getSemantics(inSheet(find.text(en.taskDetailRowDue)));
     final card = due.parent!;
     expect(card.label, isEmpty);
     final rows = childrenOf(card);
-    expect(rows.first, same(due));
+    // This fork: unset rows among the set ones, in one order (#48); this
+    // task has no start date, so its row offers to set one.
+    expect(rows.first.label, en.taskDetailAddStartDate);
+    expect(rows[1], same(due));
 
     final labels = tester.getSemantics(inSheet(find.text(en.taskDetailLabels)));
     expect(labels.label, en.taskDetailLabels);

@@ -1353,6 +1353,7 @@ void main() {
     AddAttributeLine all() => AddAttributeLine(
       onDueDate: () => tapped.add('due'),
       onStartDate: () => tapped.add('start'),
+      onEndDate: () => tapped.add('end'),
       onPriority: () => tapped.add('priority'),
       onReminder: () => tapped.add('reminder'),
       onLabel: () => tapped.add('label'),
@@ -1363,30 +1364,35 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpLine(tester, all);
 
+      // This fork: in the card's order (#48), with the short names of the
+      // set rows, an end date too (#64).
       final shown = [
-        en.taskDetailDueDate,
-        en.taskDetailStartDate,
-        en.taskDetailAddLineLabel,
+        en.taskDetailRowStart,
+        en.taskDetailRowDue,
+        en.taskDetailRowEnd,
+        en.taskDetailLabels,
         en.taskDetailPriority,
-        en.taskDetailAddLineReminder,
+        en.taskDetailRowReminder,
       ];
       final spoken = [
-        en.taskDetailAddDueDate,
         en.taskDetailAddStartDate,
+        en.taskDetailAddDueDate,
+        en.taskDetailAddEndDate,
         en.taskEditAddLabel,
         en.taskDetailAddPriority,
         en.taskEditAddReminder,
       ];
       const icons = [
-        Icons.calendar_today_outlined,
         Icons.event_available_outlined,
+        Icons.calendar_today_outlined,
+        Icons.event_busy_outlined,
         Icons.label_outline,
         Icons.flag_outlined,
         Icons.alarm_outlined,
       ];
       final buttons = find.byType(DetailPageRow);
-      expect(buttons, findsNWidgets(5));
-      for (var i = 0; i < 5; i++) {
+      expect(buttons, findsNWidgets(6));
+      for (var i = 0; i < 6; i++) {
         final button = buttons.at(i);
         expect(
           find.descendant(of: button, matching: find.text(shown[i])),
@@ -1404,7 +1410,7 @@ void main() {
         expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
         await tester.tap(button);
       }
-      expect(tapped, ['due', 'start', 'label', 'priority', 'reminder']);
+      expect(tapped, ['start', 'due', 'end', 'label', 'priority', 'reminder']);
       semantics.dispose();
     });
 
@@ -1419,9 +1425,9 @@ void main() {
       );
       expect(find.byType(DetailPageRow), findsNWidgets(2));
       expect(find.text(en.taskDetailPriority), findsOneWidget);
-      expect(find.text(en.taskDetailAddLineLabel), findsOneWidget);
-      expect(find.text(en.taskDetailDueDate), findsNothing);
-      expect(find.text(en.taskDetailAddLineReminder), findsNothing);
+      expect(find.text(en.taskDetailLabels), findsOneWidget);
+      expect(find.text(en.taskDetailRowDue), findsNothing);
+      expect(find.text(en.taskDetailRowReminder), findsNothing);
 
       await pumpLine(tester, AddAttributeLine.new);
       expect(find.byType(DetailPageRow), findsNothing);

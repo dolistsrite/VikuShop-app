@@ -64,15 +64,15 @@ void main() {
           matching: find.text(text),
         );
         for (final label in [
-          l10n.taskDetailDueDateRow,
-          l10n.taskDetailStartDate,
-          l10n.taskDetailEndDate,
+          l10n.taskDetailRowDue,
+          l10n.taskDetailRowStart,
+          l10n.taskDetailRowEnd,
           l10n.taskDetailPriority,
           l10n.taskDetailProgress,
           l10n.taskDetailRepeat,
-          l10n.taskDetailReminders,
+          l10n.taskDetailRowReminder,
           l10n.taskDetailLabels,
-          l10n.taskDetailAssignees,
+          l10n.taskDetailRowAssign,
         ]) {
           final name = tester.renderObject<RenderParagraph>(inSheet(label));
           expect(
@@ -82,7 +82,7 @@ void main() {
           );
         }
         for (final (label, value) in [
-          (l10n.taskDetailAssignees, 'Alice'),
+          (l10n.taskDetailRowAssign, 'Alice'),
           (l10n.taskDetailPriority, l10n.priorityHigh),
         ]) {
           final name = tester.getRect(inSheet(label));

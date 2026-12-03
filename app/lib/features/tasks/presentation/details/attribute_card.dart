@@ -16,8 +16,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 /// The attribute card's rows for the sheet's list, none when the card
 /// would be empty. This fork: no gap and no card of its own, but the
 /// first row of the task page's single card, with the task's dates, priority,
-/// progress, repeat, reminders, labels and assignees, and last the
-/// [AddAttributeLine] for what is unset and has its callback. The due date,
+/// progress, repeat, reminders, labels and assignees, and among them the
+/// rows of the [AddAttributeLine] for what is unset and has its callback,
+/// all in the order of [AttributeSlot] (#48), with short names. The due date,
 /// priority and reminder rows are buttons where their callback is set; the
 /// start and end date, progress, repeat and assignee rows open the edit
 /// page at their field through [onEditField]; the label pills open
@@ -75,174 +76,212 @@ List<Widget> attributeSection(
   final changeEndDate = onChangeEndDate ?? edit(TaskEditField.endDate);
   // This fork: the assignees in place too.
   final changeAssignees = onChangeAssignees ?? edit(TaskEditField.assignees);
-  final attributes = [
+  // This fork: each set row with its slot, see [AttributeSlot].
+  final attributes = <(AttributeSlot, _Attribute)>[
     // The start before the due date, as on a calendar.
     if (task.startDate case final startDate?)
-      dateAttribute(
-        Icons.event_available_outlined,
-        l10n.taskDetailStartDate,
-        startDate,
-        onTap: changeStartDate,
-        tapHint: l10n.taskDetailChangeStartDate,
+      (
+        AttributeSlot.start,
+        dateAttribute(
+          Icons.event_available_outlined,
+          l10n.taskDetailRowStart,
+          startDate,
+          onTap: changeStartDate,
+          tapHint: l10n.taskDetailChangeStartDate,
+        ),
       ),
     if (task.dueDate case final dueDate?)
-      dateAttribute(
-        dueTone == DueTone.overdue
-            ? Icons.error_outline
-            : Icons.calendar_today_outlined,
-        l10n.taskDetailDueDateRow,
-        dueDate,
-        semanticsText: dueTone == DueTone.overdue
-            ? l10n.taskOverdueSemantics(formatter.spokenAbsolute(dueDate))
-            : null,
-        // This fork: in the values' plain weight; the colour alone signals,
-        // today's as the list's due badge.
-        style: TextStyle(
-          color: switch (dueTone) {
-            DueTone.overdue => colors.error,
-            DueTone.today => colors.primary,
-            DueTone.later => colors.onSurface,
-            DueTone.done => colors.onSurfaceVariant,
-          },
+      (
+        AttributeSlot.due,
+        dateAttribute(
+          dueTone == DueTone.overdue
+              ? Icons.error_outline
+              : Icons.calendar_today_outlined,
+          l10n.taskDetailRowDue,
+          dueDate,
+          semanticsText: dueTone == DueTone.overdue
+              ? l10n.taskOverdueSemantics(formatter.spokenAbsolute(dueDate))
+              : null,
+          // This fork: in the values' plain weight; the colour alone signals,
+          // today's as the list's due badge.
+          style: TextStyle(
+            color: switch (dueTone) {
+              DueTone.overdue => colors.error,
+              DueTone.today => colors.primary,
+              DueTone.later => colors.onSurface,
+              DueTone.done => colors.onSurfaceVariant,
+            },
+          ),
+          onTap: onChangeDueDate,
+          tapHint: l10n.taskDetailChangeDueDate,
         ),
-        onTap: onChangeDueDate,
-        tapHint: l10n.taskDetailChangeDueDate,
       ),
     if (task.endDate case final endDate?)
-      dateAttribute(
-        Icons.event_busy_outlined,
-        l10n.taskDetailEndDate,
-        endDate,
-        onTap: changeEndDate,
-        tapHint: l10n.taskDetailChangeEndDate,
+      (
+        AttributeSlot.end,
+        dateAttribute(
+          Icons.event_busy_outlined,
+          l10n.taskDetailRowEnd,
+          endDate,
+          onTap: changeEndDate,
+          tapHint: l10n.taskDetailChangeEndDate,
+        ),
       ),
     // This fork: by how often they are used, labels before priority.
     if (task.labels.isNotEmpty)
-      _Attribute(
-        icon: Icons.label_outline,
-        label: l10n.taskDetailLabels,
-        merge: false,
-        // This fork: the pills' tap targets are 48 dp high already, so one
-        // row of them is as high as the other rows.
-        valuePadding: EdgeInsets.zero,
-        // This fork: the row changes the labels, the pills open their
-        // labels' tasks.
-        onTap: onChangeLabels,
-        tapHint: l10n.taskDetailChangeLabels,
-        value: (alignment) => Wrap(
-          alignment: alignment,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (final label in rowLabels(task.labels))
-              LabelPill(
-                label: label,
-                onTap: () => onOpenLabel(label),
-                compact: true,
-              ),
-          ],
+      (
+        AttributeSlot.labels,
+        _Attribute(
+          icon: Icons.label_outline,
+          label: l10n.taskDetailLabels,
+          merge: false,
+          // This fork: the pills' tap targets are 48 dp high already, so one
+          // row of them is as high as the other rows.
+          valuePadding: EdgeInsets.zero,
+          // This fork: the row changes the labels, the pills open their
+          // labels' tasks.
+          onTap: onChangeLabels,
+          tapHint: l10n.taskDetailChangeLabels,
+          value: (alignment) => Wrap(
+            alignment: alignment,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final label in rowLabels(task.labels))
+                LabelPill(
+                  label: label,
+                  onTap: () => onOpenLabel(label),
+                  compact: true,
+                ),
+            ],
+          ),
         ),
       ),
     if (task.priority != TaskPriority.unset)
-      _Attribute(
-        icon: Icons.flag_outlined,
-        label: l10n.taskDetailPriority,
-        value: (_) => _PriorityValue(priority: task.priority),
-        onTap: onChangePriority,
-        tapHint: l10n.taskDetailChangePriority,
+      (
+        AttributeSlot.priority,
+        _Attribute(
+          icon: Icons.flag_outlined,
+          label: l10n.taskDetailPriority,
+          value: (_) => _PriorityValue(priority: task.priority),
+          onTap: onChangePriority,
+          tapHint: l10n.taskDetailChangePriority,
+        ),
       ),
     if (percent > 0)
-      _Attribute.text(
-        icon: Icons.percent,
-        label: l10n.taskDetailProgress,
-        text: l10n.taskPercentDone(percent),
-        onTap: edit(TaskEditField.progress),
-        tapHint: l10n.taskDetailChangeProgress,
+      (
+        AttributeSlot.progress,
+        _Attribute.text(
+          icon: Icons.percent,
+          label: l10n.taskDetailProgress,
+          text: l10n.taskPercentDone(percent),
+          onTap: edit(TaskEditField.progress),
+          tapHint: l10n.taskDetailChangeProgress,
+        ),
       ),
     if (repeat != null)
-      _Attribute.text(
-        icon: Icons.repeat,
-        label: l10n.taskDetailRepeat,
-        text: repeat,
-        onTap: edit(TaskEditField.repeat),
-        tapHint: l10n.taskDetailChangeRepeat,
+      (
+        AttributeSlot.repeat,
+        _Attribute.text(
+          icon: Icons.repeat,
+          label: l10n.taskDetailRepeat,
+          text: repeat,
+          onTap: edit(TaskEditField.repeat),
+          tapHint: l10n.taskDetailChangeRepeat,
+        ),
       ),
     if (task.reminders.isNotEmpty)
-      _Attribute.text(
-        icon: Icons.alarm_outlined,
-        label: l10n.taskDetailReminders,
-        text: [
-          for (final reminder in task.reminders)
-            formatReminder(l10n, reminder, formatAbsolute: formatter.absolute),
-        ].join('\n'),
-        semanticsText: [
-          for (final reminder in task.reminders)
-            formatReminder(
-              l10n,
-              reminder,
-              formatAbsolute: formatter.spokenAbsolute,
-            ),
-        ].join('\n'),
-        onTap: onChangeReminders,
-        tapHint: l10n.taskDetailEditReminders,
-        note: remindersNote,
+      (
+        AttributeSlot.reminders,
+        _Attribute.text(
+          icon: Icons.alarm_outlined,
+          label: l10n.taskDetailRowReminder,
+          text: [
+            for (final reminder in task.reminders)
+              formatReminder(
+                l10n,
+                reminder,
+                formatAbsolute: formatter.absolute,
+              ),
+          ].join('\n'),
+          semanticsText: [
+            for (final reminder in task.reminders)
+              formatReminder(
+                l10n,
+                reminder,
+                formatAbsolute: formatter.spokenAbsolute,
+              ),
+          ].join('\n'),
+          onTap: onChangeReminders,
+          tapHint: l10n.taskDetailEditReminders,
+          note: remindersNote,
+        ),
       ),
     if (task.assignees.isNotEmpty)
-      _Attribute(
-        icon: Icons.people_outline,
-        label: l10n.taskDetailAssignees,
-        onTap: changeAssignees,
-        tapHint: l10n.taskDetailChangeAssignees,
-        value: (alignment) => Wrap(
-          alignment: alignment,
-          spacing: 12,
-          runSpacing: 8,
-          children: [for (final user in task.assignees) _Assignee(user: user)],
+      (
+        AttributeSlot.assignees,
+        _Attribute(
+          icon: Icons.people_outline,
+          label: l10n.taskDetailRowAssign,
+          onTap: changeAssignees,
+          tapHint: l10n.taskDetailChangeAssignees,
+          value: (alignment) => Wrap(
+            alignment: alignment,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              for (final user in task.assignees) _Assignee(user: user),
+            ],
+          ),
         ),
       ),
   ];
   final addDueDate = task.dueDate == null ? onChangeDueDate : null;
   final addStartDate = task.startDate == null ? changeStartDate : null;
+  // This fork: the end date set as the start date (#64).
+  final addEndDate = task.endDate == null ? changeEndDate : null;
   final addPriority = task.priority == TaskPriority.unset
       ? onChangePriority
       : null;
   final addFirstReminder = task.reminders.isEmpty ? onAddReminder : null;
   final addLabel = task.labels.isEmpty ? onChangeLabels : null;
   final addAssignees = task.assignees.isEmpty ? changeAssignees : null;
-  final footer =
-      addDueDate == null &&
-          addStartDate == null &&
-          addPriority == null &&
-          addFirstReminder == null &&
-          addLabel == null &&
-          addAssignees == null
-      ? null
-      : AddAttributeLine(
-          onDueDate: addDueDate,
-          onStartDate: addStartDate,
-          onPriority: addPriority,
-          onReminder: addFirstReminder,
-          onLabel: addLabel,
-          onAssignees: addAssignees,
-        );
-  if (attributes.isEmpty && footer == null) return const [];
+  final unset = AddAttributeLine(
+    onDueDate: addDueDate,
+    onStartDate: addStartDate,
+    onEndDate: addEndDate,
+    onPriority: addPriority,
+    onReminder: addFirstReminder,
+    onLabel: addLabel,
+    onAssignees: addAssignees,
+  ).rows(context);
+  // This fork: the set and the unset rows in one order, see
+  // [AttributeSlot], instead of the unset ones last.
+  final set = {for (final (slot, attribute) in attributes) slot: attribute};
+  final rows = [
+    for (final slot in AttributeSlot.values) ?set[slot] ?? unset[slot],
+  ];
+  if (rows.isEmpty) return const [];
   return [
     _AttributeCard(
       key: const ValueKey('attributes'),
-      attributes: attributes,
-      footer: footer,
+      attributes: [for (final (_, attribute) in attributes) attribute],
+      rows: rows,
     ),
   ];
 }
 
 /// The attribute card, whose rows share one column for their names, as
 /// wide as the widest name on one line, so that they line up and go from
-/// side by side to stacked together; [footer] is its last row.
+/// side by side to stacked together.
+///
+/// This fork: [rows] are the card's rows, the [attributes] among the rows
+/// that set a property, in one order.
 class _AttributeCard extends StatelessWidget {
-  const new({required this.attributes, this.footer, super.key});
+  const new({required this.attributes, required this.rows, super.key});
 
   final List<_Attribute> attributes;
-  final Widget? footer;
+  final List<Widget> rows;
 
   static const _minLabelWidth = 96.0;
 
@@ -274,7 +313,7 @@ class _AttributeCard extends StatelessWidget {
     return _NameColumn(
       width: width,
       // This fork: rows of the page's card, see above.
-      child: SectionCardRows(children: [...attributes, ?footer]),
+      child: SectionCardRows(children: rows),
     );
   }
 }

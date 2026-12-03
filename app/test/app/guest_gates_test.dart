@@ -421,7 +421,7 @@ void main() {
       await tester.tap(find.text('Water the plants'));
       await tester.pumpAndSettle();
 
-      expect(inSheet(find.byType(AddAttributeLine)), findsOneWidget);
+      expect(inSheet(find.byType(AddAttributeRow)), findsWidgets);
       await tester.tap(inSheet(find.byTooltip(en.moreActions)));
       await tester.pumpAndSettle();
       for (final item in [
@@ -456,7 +456,7 @@ void main() {
             .onChanged,
         isNull,
       );
-      expect(inSheet(find.byType(AddAttributeLine)), findsNothing);
+      expect(inSheet(find.byType(AddAttributeRow)), findsNothing);
       await tester.tap(inSheet(find.byTooltip(en.moreActions)));
       await tester.pumpAndSettle();
       expect(find.text(en.taskCopyLink), findsOneWidget);

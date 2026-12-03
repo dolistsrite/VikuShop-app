@@ -89,7 +89,7 @@ void main() {
   (double, double) rowEdges(WidgetTester tester) {
     final row = find
         .descendant(
-          of: inCard(find.byType(AddAttributeLine)),
+          of: inCard(find.byType(AddAttributeRow)),
           matching: find.byType(DetailPageRow),
         )
         .first;
@@ -149,7 +149,7 @@ void main() {
     final rowIcon = tester.getRect(
       find
           .descendant(
-            of: inCard(find.byType(AddAttributeLine)),
+            of: inCard(find.byType(AddAttributeRow)),
             matching: find.byType(RichText),
           )
           .first,

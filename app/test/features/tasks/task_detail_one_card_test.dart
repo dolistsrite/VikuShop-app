@@ -78,8 +78,8 @@ void main() {
 
     expect(card(), findsOneWidget);
     expect(inSheet(find.byType(SectionCard)), findsNWidgets(2));
-    final addLine = inCard(find.byType(AddAttributeLine));
-    expect(addLine, findsOneWidget);
+    final addLine = inCard(find.byType(AddAttributeRow));
+    expect(addLine, findsWidgets);
     final addRows = find.descendant(
       of: addLine,
       matching: find.byType(DetailPageRow),
@@ -127,7 +127,7 @@ void main() {
 
     expect(card(), findsOneWidget);
     for (final text in [
-      en.taskDetailDueDateRow,
+      en.taskDetailRowDue,
       en.taskDetailLabels,
       en.taskDetailAttachments,
       'receipt.pdf',
@@ -139,24 +139,25 @@ void main() {
     }
     final headings = inCard(find.byType(DetailSectionHeader));
     expect(headings, findsNWidgets(3));
-    // A line between the set properties, the add rows after them and the
-    // attachments' heading after those, without a gap.
-    final addRows = find.descendant(
-      of: inCard(find.byType(AddAttributeLine)),
-      matching: find.byType(DetailPageRow),
-    );
-    Finder attribute(String name) => find.ancestor(
-      of: inCard(find.text(name)),
-      matching: find.byWidgetPredicate(
-        (widget) => widget.runtimeType.toString() == '_Attribute',
+    // A line between every two property rows, set or not, in one order
+    // (this fork, #48), and the attachments' heading after them, without a
+    // gap.
+    final propertyRows = inCard(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AddAttributeRow ||
+            widget.runtimeType.toString() == '_Attribute',
       ),
     );
-    expectLinesBetween(tester, [
-      attribute(en.taskDetailDueDateRow),
-      attribute(en.taskDetailLabels),
-      for (var i = 0; i < addRows.evaluate().length; i++) addRows.at(i),
-      headings.first,
-    ]);
+    final ordered =
+        [
+          for (var i = 0; i < propertyRows.evaluate().length; i++)
+            propertyRows.at(i),
+        ]..sort(
+          (a, b) => tester.getTopLeft(a).dy.compareTo(tester.getTopLeft(b).dy),
+        );
+    expect(ordered.length, greaterThan(3));
+    expectLinesBetween(tester, [...ordered, headings.first]);
   });
 
   testWidgets('no pen under the star: the title is the way to Edit, '

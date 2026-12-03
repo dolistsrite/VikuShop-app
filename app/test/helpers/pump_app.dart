@@ -8,6 +8,7 @@ import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/app/vikunja_app.dart';
 import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
+import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
@@ -68,6 +69,7 @@ List<Override> appOverrides({
   SyncFakes? sync,
   NotificationFakes? notifications,
   bool searchShowsDone = true,
+  bool autoEndOnSunday = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -76,6 +78,9 @@ List<Override> appOverrides({
   ),
   // This fork hides done tasks in the search; upstream tests expect them.
   searchShowsDoneByDefaultProvider.overrideWithValue(searchShowsDone),
+  // This fork ends a new start on a Sunday; upstream tests set the start
+  // alone.
+  autoEndOnSundayInEffectProvider.overrideWithValue(autoEndOnSunday),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -97,6 +102,7 @@ Future<void> pumpVikunjaApp(
   bool oneSubtaskLevel = false,
   bool settle = true,
   bool searchShowsDone = true,
+  bool autoEndOnSunday = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -108,6 +114,7 @@ Future<void> pumpVikunjaApp(
           sync: sync,
           notifications: notifications,
           searchShowsDone: searchShowsDone,
+          autoEndOnSunday: autoEndOnSunday,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -184,6 +191,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool simpleDetailPage = false,
   bool oneSubtaskLevel = false,
   bool searchShowsDone = true,
+  bool autoEndOnSunday = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -203,6 +211,7 @@ Future<AuthFakes> pumpSignedInApp(
     simpleDetailPage: simpleDetailPage,
     oneSubtaskLevel: oneSubtaskLevel,
     searchShowsDone: searchShowsDone,
+    autoEndOnSunday: autoEndOnSunday,
   );
   return fakes;
 }
