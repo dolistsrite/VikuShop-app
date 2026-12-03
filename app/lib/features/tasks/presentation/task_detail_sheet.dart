@@ -1425,42 +1425,30 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         Expanded(
                           child: TaskDetailTitle(
                             task: task,
-                            onEdit: changer == null
+                            // This fork: plain text where it is locked.
+                            onEdit: changer == null || locked
                                 ? null
                                 : () => unawaited(_edit(task)),
                           ),
                         ),
-                        // This fork, on a page of its own: the star and
-                        // Edit beside the title, as in MS To Do, in place
-                        // of the header's.
-                        if (simplePage)
-                          Column(
-                            children: [
-                              if (!guest)
-                                FavouriteButton(
-                                  isFavorite: task.isFavorite,
-                                  onChanged: changer == null
-                                      ? null
-                                      : (favorite) => unawaited(
-                                          _save(
-                                            'Changing a favorite',
-                                            () => writeTaskFavorite(
-                                              changer,
-                                              task,
-                                              favorite: favorite,
-                                            ),
-                                          ),
-                                        ),
-                                ),
-                              if (!locked)
-                                IconButton(
-                                  onPressed: changer == null
-                                      ? null
-                                      : () => unawaited(_edit(task)),
-                                  tooltip: l10n.taskEdit,
-                                  icon: const Icon(Icons.edit_outlined),
-                                ),
-                            ],
+                        // This fork, on a page of its own: the star beside
+                        // the title, as in MS To Do. No pen under it: the
+                        // title opens the edit page.
+                        if (simplePage && !guest)
+                          FavouriteButton(
+                            isFavorite: task.isFavorite,
+                            onChanged: changer == null
+                                ? null
+                                : (favorite) => unawaited(
+                                    _save(
+                                      'Changing a favorite',
+                                      () => writeTaskFavorite(
+                                        changer,
+                                        task,
+                                        favorite: favorite,
+                                      ),
+                                    ),
+                                  ),
                           ),
                       ],
                     ),

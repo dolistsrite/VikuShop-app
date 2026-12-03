@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 
+import '../../a11y/sweep_harness.dart' show routerOf;
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_data.dart';
 import '../../helpers/sync_fakes.dart';
@@ -154,5 +157,26 @@ void main() {
       for (var i = 0; i < addRows.evaluate().length; i++) addRows.at(i),
       headings.first,
     ]);
+  });
+
+  testWidgets('no pen under the star: the title is the way to Edit, '
+      'announced as a button with the hint', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openDetail(tester, 'Bare task');
+
+    expect(inSheet(find.byTooltip(en.taskEdit)), findsNothing);
+    expect(inSheet(find.byIcon(Icons.edit_outlined)), findsNothing);
+    expect(inSheet(find.byType(FavouriteButton)), findsOneWidget);
+    final node = tester.getSemantics(inSheet(find.text('Bare task')));
+    expect(node.hint, en.taskEdit);
+    expect(node.flagsCollection.isButton, isTrue);
+
+    await tester.tap(inSheet(find.text('Bare task')));
+    await tester.pumpAndSettle();
+    expect(
+      routerOf(tester).routerDelegate.state.matchedLocation,
+      AppRoutes.taskEdit(1),
+    );
+    semantics.dispose();
   });
 }

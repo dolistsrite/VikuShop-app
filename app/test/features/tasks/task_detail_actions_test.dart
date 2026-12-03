@@ -907,14 +907,14 @@ void main() {
   });
 
   testWidgets("this fork's simple page: the list's name at the top, the "
-      'star and Edit beside the title, following as a row, no menu', (
+      'star beside the title and no pen, following as a row, no menu', (
     tester,
   ) async {
     await openDetail(tester, 'Bare task', simpleDetailPage: true);
 
     expect(inSheet(find.byKey(const ValueKey('detail-list-name'))), findsOne);
     expect(inSheet(find.byTooltip(en.moreActions)), findsNothing);
-    expect(inSheet(find.byTooltip(en.taskEdit)), findsOneWidget);
+    expect(inSheet(find.byTooltip(en.taskEdit)), findsNothing);
     expect(inSheet(find.byType(FavouriteButton)), findsOneWidget);
     final follow = inSheet(find.byKey(const ValueKey('detail-follow-row')));
     await tester.ensureVisible(follow);
