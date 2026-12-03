@@ -22,6 +22,7 @@ class RichHtml extends ConsumerStatefulWidget {
     this.replyAuthorOf,
     this.attachments,
     this.textInset = 0,
+    this.endGap,
     super.key,
   });
 
@@ -42,6 +43,9 @@ class RichHtml extends ConsumerStatefulWidget {
 
   /// This fork: see [RichTextView.textInset].
   final double textInset;
+
+  /// This fork: see [RichTextView.endGap].
+  final ({double text, double checklist})? endGap;
 
   @override
   ConsumerState<RichHtml> createState() => _RichHtmlState();
@@ -85,6 +89,7 @@ class _RichHtmlState extends ConsumerState<RichHtml> {
       replyAuthorOf: widget.replyAuthorOf,
       attachments: widget.attachments,
       textInset: widget.textInset,
+      endGap: widget.endGap,
     );
   }
 }

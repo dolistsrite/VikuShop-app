@@ -191,9 +191,11 @@ void main() {
   ) async {
     await openDetail(tester, 'Coffee');
     final (iconEdge, _) = rowEdges(tester);
+    // 1 dp further in than the icons' boxes: a title's ink starts about
+    // 1 dp into its box, the icons' 2 dp into theirs (#55).
     expect(
       tester.getTopLeft(inSheet(find.text(en.taskDetailSubtasks))).dx,
-      iconEdge,
+      iconEdge + 1,
     );
 
     await tester.tap(inSheet(find.text('Offer')));
@@ -204,7 +206,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(inSheet(find.text(en.taskDetailParentTask))).dx,
-      glyphLeft(tester, parent),
+      glyphLeft(tester, parent) + 1,
     );
     expect(glyphLeft(tester, parent), iconEdge);
   });

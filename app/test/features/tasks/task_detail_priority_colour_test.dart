@@ -30,8 +30,8 @@ void main() {
   Finder inSheet(Finder matching) =>
       find.descendant(of: find.byType(TaskDetailSheet), matching: matching);
 
-  testWidgets("the sheet draws urgent as the task's row does, and keeps the "
-      'error red for the overdue due date', (tester) async {
+  testWidgets("the sheet draws urgent's flag as the task's row does, and "
+      'keeps the error red for the overdue due date', (tester) async {
     usePhoneSurface(tester, logicalSize: const Size(400, 1800));
     await pumpSignedInApp(tester, sync: data, now: now);
     final context = containerOf(tester)
@@ -45,10 +45,8 @@ void main() {
     final name = inSheet(find.text(en.priorityUrgent));
     final colors = Theme.of(tester.element(name)).colorScheme;
     final flag = tester.widget<Icon>(inSheet(find.byIcon(Icons.flag)));
-    expect(
-      tester.widget<Text>(name).style?.color,
-      urgentPriorityColor(tester.element(name), text: true),
-    );
+    // This fork: the name in the values' style, the flag alone coloured.
+    expect(tester.widget<Text>(name).style?.color, isNull);
     expect(flag.color, urgentPriorityColor(tester.element(name)));
     expect(flag.color, isNot(colors.error));
     expect(

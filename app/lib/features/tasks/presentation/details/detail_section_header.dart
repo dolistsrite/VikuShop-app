@@ -41,9 +41,13 @@ class DetailSectionHeader extends StatelessWidget {
           ? EdgeInsetsDirectional.only(start: 4, end: actions.isEmpty ? 16 : 4)
           : inCard
           ? EdgeInsetsDirectional.fromSTEB(16, 8, actions.isEmpty ? 16 : 4, 8)
-          // This fork: over a card at the start of its rows' icons (the
-          // card 16 dp in, the icon 16 dp into it), not 20 dp in.
-          : EdgeInsetsDirectional.fromSTEB(32, 16, actions.isEmpty ? 20 : 8, 4),
+          // This fork: over a card at the start of its rows' icons, not
+          // 20 dp in: the card 16 dp in, the icon box 16 dp into it, and
+          // 1 dp more, so that the title's ink (about 1 dp into its box)
+          // meets the icons' (2 dp into theirs, as a calendar's or the done
+          // circle's). A count at the end of the rows' values, 16 dp into
+          // the card.
+          : EdgeInsetsDirectional.fromSTEB(33, 16, actions.isEmpty ? 32 : 8, 4),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: icon != null ? kMinInteractiveDimension : 32,

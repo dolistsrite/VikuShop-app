@@ -95,8 +95,9 @@ List<Widget> attributeSection(
         semanticsText: dueTone == DueTone.overdue
             ? l10n.taskOverdueSemantics(formatter.spokenAbsolute(dueDate))
             : null,
+        // This fork: in the values' plain weight; the colour alone signals,
+        // today's as the list's due badge.
         style: TextStyle(
-          fontWeight: FontWeight.w500,
           color: switch (dueTone) {
             DueTone.overdue => colors.error,
             DueTone.today => colors.primary,
@@ -463,7 +464,8 @@ class _Attribute extends StatelessWidget {
 }
 
 /// The priority with its flag, coloured as in the task rows: urgent and up
-/// in [urgentPriorityColor], amber for high, muted below.
+/// in [urgentPriorityColor], amber for high, muted below. This fork: the
+/// text in the values' style, not coloured.
 class _PriorityValue extends StatelessWidget {
   const new({required this.priority});
 
@@ -472,7 +474,6 @@ class _PriorityValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final urgent = priority.value >= 4;
     final (icon, color) = switch (priority.value) {
       >= 4 => (Icons.flag, urgentPriorityColor(context)),
       3 => (Icons.flag, HighlightColors.of(context).highlight),
@@ -483,14 +484,8 @@ class _PriorityValue extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            priorityLabel(context.l10n, priority),
-            style: urgent
-                ? TextStyle(color: urgentPriorityColor(context, text: true))
-                : null,
-          ),
-        ),
+        // This fork: the text as every value's, the flag alone coloured.
+        Flexible(child: Text(priorityLabel(context.l10n, priority))),
       ],
     );
   }

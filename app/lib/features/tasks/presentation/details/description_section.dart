@@ -134,8 +134,9 @@ class _DescriptionState extends State<_Description> {
     if (!hasDescription(task)) return empty;
     return Padding(
       // This fork: the text at the card's text edge (56 dp, as its rows'),
-      // a checklist's boxes in the icon column before it, 4 dp in.
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 16, 16),
+      // a checklist's boxes in the icon column before it, 4 dp in; the gap
+      // under it in the text, 8 dp under a closing checklist.
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 16, 0),
       child: SelectionArea(
         key: _selectionArea,
         onSelectionChanged: (content) =>
@@ -155,7 +156,11 @@ class _DescriptionState extends State<_Description> {
             projectId: task.projectId,
             attachments: widget.attachments,
             textInset: kMinInteractiveDimension + 4,
-            empty: empty,
+            endGap: (text: 16, checklist: 8),
+            empty: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: empty,
+            ),
           ),
         ),
       ),

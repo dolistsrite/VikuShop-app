@@ -50,6 +50,7 @@ class RichTextView extends ConsumerStatefulWidget {
     this.replyAuthorOf,
     this.attachments,
     this.textInset = 0,
+    this.endGap,
     super.key,
   });
 
@@ -82,6 +83,12 @@ class RichTextView extends ConsumerStatefulWidget {
   /// starts after it, but a top-level checklist's boxes stand in it, 48 dp
   /// at its start, so that the items' text starts at the same edge.
   final double textInset;
+
+  /// This fork, with [textInset]: the gap under the text, the checklist
+  /// one under a closing checklist, whose last row then ends at its text
+  /// (the box's 48 dp tap target reaching past it), so that what follows
+  /// comes close under the last line. Null for none.
+  final ({double text, double checklist})? endGap;
 
   @override
   ConsumerState<RichTextView> createState() => _RichTextViewState();
@@ -211,13 +218,30 @@ class _RichTextViewState extends ConsumerState<RichTextView> {
         spacing: 8,
       );
     }
-    // This fork: see [RichTextView.textInset].
-    return renderer.column([
-      for (final block in widget.document.blocks)
+    // This fork: see [RichTextView.textInset] and [RichTextView.endGap].
+    final blocks = widget.document.blocks;
+    final endGap = widget.endGap;
+    final closing = blocks.lastOrNull;
+    final endsWithChecklist =
+        endGap != null &&
+        closing is RichTaskList &&
+        closing.items.isNotEmpty &&
+        closing.items.last.blocks.every((block) => !_Renderer._isList(block));
+    final view = renderer.column([
+      for (final block in blocks)
         if (block is RichTaskList)
           renderer.column([
             for (final item in block.items)
-              renderer.taskItem(item, style, 0, gutter: inset),
+              renderer.taskItem(
+                item,
+                style,
+                0,
+                gutter: inset,
+                flush:
+                    endsWithChecklist &&
+                    identical(block, closing) &&
+                    identical(item, block.items.last),
+              ),
           ])
         else
           Padding(
@@ -225,6 +249,13 @@ class _RichTextViewState extends ConsumerState<RichTextView> {
             child: renderer.block(block, style, 0),
           ),
     ], spacing: 8);
+    if (endGap == null) return view;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: endsWithChecklist ? endGap.checklist : endGap.text,
+      ),
+      child: view,
+    );
   }
 }
 
@@ -529,12 +560,15 @@ final class _Renderer {
   /// apart.
   ///
   /// This fork: with a [gutter] the box stands in a column that wide, 48 dp
-  /// at its start, and the text and a nested list start after it.
+  /// at its start, and the text and a nested list start after it. [flush]
+  /// ends the row at its text's bottom, the box's tap target reaching past
+  /// it, see [RichTextView.endGap].
   Widget taskItem(
     RichTaskItem item,
     _BlockStyle style,
     int listDepth, {
     double gutter = 0,
+    bool flush = false,
   }) {
     final own = item.blocks.where((block) => !_isList(block)).toList();
     final nested = item.blocks.where(_isList).toList();
@@ -593,33 +627,51 @@ final class _Renderer {
       final besideGap = gutter > _checkboxTapTarget
           ? SizedBox(width: gutter - _checkboxTapTarget)
           : null;
-      row = _hasTapTargets(own)
-          ? Row(
+      Widget beside(Widget box) => flush
+          // This fork: the text alone sizes the row; the box stands over
+          // its start at its full size.
+          ? Stack(
+              fit: StackFit.passthrough,
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: math.max(gutter, _checkboxTapTarget),
+                  ),
+                  child: textBeside,
+                ),
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  width: _checkboxTapTarget,
+                  height: _checkboxTapTarget,
+                  child: box,
+                ),
+              ],
+            )
+          : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  container: true,
-                  checked: item.checked,
-                  label: checklistItemText(item),
-                  onTap: toggle,
-                  child: checkbox,
-                ),
+                box,
                 ?besideGap,
                 Expanded(child: textBeside),
               ],
+            );
+      row = _hasTapTargets(own)
+          ? beside(
+              Semantics(
+                container: true,
+                checked: item.checked,
+                label: checklistItemText(item),
+                onTap: toggle,
+                child: checkbox,
+              ),
             )
           : MergeSemantics(
               child: Semantics(
                 checked: item.checked,
                 onTap: toggle,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    checkbox,
-                    ?besideGap,
-                    Expanded(child: textBeside),
-                  ],
-                ),
+                child: beside(checkbox),
               ),
             );
     }
