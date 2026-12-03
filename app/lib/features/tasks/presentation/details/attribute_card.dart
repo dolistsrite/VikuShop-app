@@ -79,7 +79,7 @@ List<Widget> attributeSection(
     // The start before the due date, as on a calendar.
     if (task.startDate case final startDate?)
       dateAttribute(
-        Icons.play_arrow_outlined,
+        Icons.event_available_outlined,
         l10n.taskDetailStartDate,
         startDate,
         onTap: changeStartDate,
@@ -110,7 +110,7 @@ List<Widget> attributeSection(
       ),
     if (task.endDate case final endDate?)
       dateAttribute(
-        Icons.stop_outlined,
+        Icons.event_busy_outlined,
         l10n.taskDetailEndDate,
         endDate,
         onTap: changeEndDate,

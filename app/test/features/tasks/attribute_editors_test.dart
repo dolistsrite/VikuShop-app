@@ -1379,7 +1379,7 @@ void main() {
       ];
       const icons = [
         Icons.calendar_today_outlined,
-        Icons.play_arrow_outlined,
+        Icons.event_available_outlined,
         Icons.label_outline,
         Icons.flag_outlined,
         Icons.alarm_outlined,

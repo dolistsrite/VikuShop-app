@@ -844,7 +844,7 @@ class AddAttributeLine extends StatelessWidget {
       if (onStartDate case final onPressed?)
         row(
           onPressed,
-          Icons.play_arrow_outlined,
+          Icons.event_available_outlined,
           l10n.taskDetailStartDate,
           l10n.taskDetailAddStartDate,
         ),
