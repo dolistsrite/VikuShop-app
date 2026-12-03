@@ -397,14 +397,22 @@ Future<void> editTaskDate(
           ),
   );
   if (!queued) return;
-  String changed(String when) =>
-      start ? l10n.taskStartDateChanged(when) : l10n.taskEndDateChanged(when);
+  // This fork (#68): a start that ended the task too names both.
+  String changed(DateTime moment, String Function(DateTime) format) =>
+      switch (autoEnd) {
+        final end? => l10n.taskStartAndEndDateChanged(
+          format(moment),
+          format(end.toLocal()),
+        ),
+        null when start => l10n.taskStartDateChanged(format(moment)),
+        null => l10n.taskEndDateChanged(format(moment)),
+      };
   final removed = start
       ? l10n.taskDetailStartDateRemoved
       : l10n.taskDetailEndDateRemoved;
   if (messenger == null || !messenger.mounted) {
     announcer.say(
-      moment == null ? removed : changed(formatter.spokenAbsolute(moment)),
+      moment == null ? removed : changed(moment, formatter.spokenAbsolute),
     );
     return;
   }
@@ -416,8 +424,8 @@ Future<void> editTaskDate(
         content: moment == null
             ? Text(removed)
             : Text(
-                changed(formatter.absolute(moment)),
-                semanticsLabel: changed(formatter.spokenAbsolute(moment)),
+                changed(moment, formatter.absolute),
+                semanticsLabel: changed(moment, formatter.spokenAbsolute),
               ),
         duration: markedDoneSnackBarDuration,
         persist: persist,
@@ -911,7 +919,7 @@ class AddAttributeLine extends StatelessWidget {
           onPressed,
           Icons.calendar_today_outlined,
           l10n.taskDetailRowDue,
-          l10n.taskDetailAddDueDate,
+          l10n.taskDetailSetDueDate,
         ),
       if (onEndDate case final onPressed?)
         AttributeSlot.end: row(
@@ -925,7 +933,7 @@ class AddAttributeLine extends StatelessWidget {
           onPressed,
           Icons.label_outline,
           l10n.taskDetailLabels,
-          l10n.taskEditAddLabel,
+          l10n.taskDetailSetLabel,
         ),
       if (onPriority case final onPressed?)
         AttributeSlot.priority: row(
@@ -939,14 +947,14 @@ class AddAttributeLine extends StatelessWidget {
           onPressed,
           Icons.alarm_outlined,
           l10n.taskDetailRowReminder,
-          l10n.taskEditAddReminder,
+          l10n.taskDetailSetReminder,
         ),
       if (onAssignees case final onPressed?)
         AttributeSlot.assignees: row(
           onPressed,
           Icons.person_add_outlined,
           l10n.taskDetailRowAssign,
-          l10n.taskEditAssign,
+          l10n.taskDetailSetAssignee,
         ),
     };
   }

@@ -10281,7 +10281,11 @@
   "taskDetailRowEnd": "Ende",
   "taskDetailRowReminder": "Erinnerung",
   "taskDetailRowAssign": "Zuweisen",
-  "taskDetailAddEndDate": "Enddatum festlegen",
+  "taskDetailAddEndDate": "Ende festlegen",
+  "taskDetailSetDueDate": "Fälligkeitsdatum festlegen",
+  "taskDetailSetLabel": "Labels festlegen",
+  "taskDetailSetReminder": "Erinnerung festlegen",
+  "taskDetailSetAssignee": "Person zuweisen",
   "taskDetailAddStartDate": "Startdatum festlegen",
   "@taskDetailAddStartDate": {
     "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailStartDate."
@@ -10427,7 +10431,7 @@
   "subtaskDisplayDetail": "Nur auf der Detailseite",
   "shareDoneButton": "Fertig",
   "shareSavedAtOnceNote": "Jede hinzugefügte Person, jedes Team und jeder Link ist sofort gespeichert.",
-  "autoEndOnSundayTitle": "Ende automatisch auf Sonntag setzen",
+  "autoEndOnSundayTitle": "Ende automatisch auf Sonntag",
   "autoEndOnSundayHelp": "Ein neues Startdatum setzt ein leeres Enddatum auf den folgenden Sonntag, 23:59",
   "shrinkPhotosTitle": "Fotos verkleinern",
   "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server",
@@ -10459,6 +10463,7 @@
   "@taskDetailEndDateRemoved": {
     "description": "Snackbar after Clear end date (taskEditClearEndDate) in the end-date choices of the task page removed a task's end date, with an Undo action; where no snackbar can show, screen readers say it."
   },
+  "taskStartAndEndDateChanged": "Beginnt am {start}, endet am {end}",
   "taskStartDateChanged": "Beginnt am {when}",
   "@taskStartDateChanged": {
     "description": "Snackbar after the start date of a task was changed from its task page, with an Undo action; when is the new start date as the task page shows it, for example Nov 22, 2026 9:00 AM. Screen readers hear when as a spoken date.",

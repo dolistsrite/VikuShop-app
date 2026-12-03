@@ -92,6 +92,16 @@ void main() {
       ),
     ]);
     expect(addRow(en.taskDetailRowEnd), findsNothing);
+    // This fork (#68): the snackbar names both.
+    expect(
+      find.text(
+        en.taskStartAndEndDateChanged(
+          'Oct 10, 2026 12:00 PM',
+          'Oct 11, 2026 11:59 PM',
+        ),
+      ),
+      findsOneWidget,
+    );
 
     await tap(tester, find.text(en.undo));
     expect(data.tasks.updates.last, (
@@ -125,5 +135,9 @@ void main() {
     expect(data.tasks.updates, [
       (1, TaskChanges(startDate: DateChange.set(now.toUtc()))),
     ]);
+    expect(
+      find.text(en.taskStartDateChanged('Oct 10, 2026 12:00 PM')),
+      findsOneWidget,
+    );
   });
 }

@@ -9656,7 +9656,7 @@
   "@subtaskDisplayDetail": {
     "description": "Option of the subtask setting (subtaskDisplayTitle): a project's List view shows only the top-level tasks, each with its number of subtasks; the subtasks show once the task is opened."
   },
-  "autoEndOnSundayTitle": "End on Sunday automatically",
+  "autoEndOnSundayTitle": "Auto end on Sunday",
   "@autoEndOnSundayTitle": {
     "description": "Switch in the Account tab's Appearance section: setting a start date on the task page also sets an empty end date to the following Sunday. A setting of this device."
   },
@@ -10473,11 +10473,27 @@
   "@taskDetailRowAssign": {
     "description": "Short name of the assignees row on the task page, set or not."
   },
-  "taskDetailAddEndDate": "Add end date",
+  "taskDetailAddEndDate": "Set end date",
   "@taskDetailAddEndDate": {
     "description": "Screen reader label of the task page's row that sets the end date while there is none."
   },
-  "taskDetailAddStartDate": "Add start date",
+  "taskDetailSetDueDate": "Set due date",
+  "@taskDetailSetDueDate": {
+    "description": "Screen reader: spoken label of the unset due-date row on the task page, which shows taskDetailRowDue; one pattern with the other unset rows (Set …)."
+  },
+  "taskDetailSetLabel": "Set labels",
+  "@taskDetailSetLabel": {
+    "description": "Screen reader: spoken label of the unset labels row on the task page, which shows taskDetailLabels."
+  },
+  "taskDetailSetReminder": "Set reminder",
+  "@taskDetailSetReminder": {
+    "description": "Screen reader: spoken label of the unset reminder row on the task page, which shows taskDetailRowReminder."
+  },
+  "taskDetailSetAssignee": "Set assignee",
+  "@taskDetailSetAssignee": {
+    "description": "Screen reader: spoken label of the unset assignee row on the task page, which shows taskDetailRowAssign."
+  },
+  "taskDetailAddStartDate": "Set start date",
   "@taskDetailAddStartDate": {
     "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailRowStart."
   },
@@ -10622,6 +10638,18 @@
   "taskDetailEndDateRemoved": "End date removed",
   "@taskDetailEndDateRemoved": {
     "description": "Snackbar after Clear end date (taskEditClearEndDate) in the end-date choices of the task page removed a task's end date, with an Undo action; where no snackbar can show, screen readers say it."
+  },
+  "taskStartAndEndDateChanged": "Starts {start}, ends {end}",
+  "@taskStartAndEndDateChanged": {
+    "description": "Snackbar after a start date set on the task page also set the empty end date (to the following Sunday), with an Undo action for both; start and end as the task page shows them. Screen readers hear them as spoken dates.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   },
   "taskStartDateChanged": "Start {when}",
   "@taskStartDateChanged": {

@@ -1374,13 +1374,14 @@ void main() {
         en.taskDetailPriority,
         en.taskDetailRowReminder,
       ];
+      // This fork (#69): one pattern, "Set …".
       final spoken = [
         en.taskDetailAddStartDate,
-        en.taskDetailAddDueDate,
+        en.taskDetailSetDueDate,
         en.taskDetailAddEndDate,
-        en.taskEditAddLabel,
+        en.taskDetailSetLabel,
         en.taskDetailAddPriority,
-        en.taskEditAddReminder,
+        en.taskDetailSetReminder,
       ];
       const icons = [
         Icons.event_available_outlined,
@@ -1458,19 +1459,40 @@ void main() {
       }
     });
 
+    // This fork: the short names (#48) in spoken labels of one pattern
+    // (#69), each still holding the name it shows, for voice control.
     test('each spoken label holds the text it shows', () {
       for (final l10n in [en, de]) {
         for (final (shown, spoken) in [
-          (l10n.taskDetailDueDate, l10n.taskDetailAddDueDate),
-          (l10n.taskDetailStartDate, l10n.taskDetailAddStartDate),
+          (l10n.taskDetailRowStart, l10n.taskDetailAddStartDate),
+          (l10n.taskDetailRowDue, l10n.taskDetailSetDueDate),
+          (l10n.taskDetailRowEnd, l10n.taskDetailAddEndDate),
+          (l10n.taskDetailLabels, l10n.taskDetailSetLabel),
           (l10n.taskDetailPriority, l10n.taskDetailAddPriority),
-          (l10n.taskDetailAddLineReminder, l10n.taskEditAddReminder),
-          (l10n.taskDetailAddLineLabel, l10n.taskEditAddLabel),
+          (l10n.taskDetailRowReminder, l10n.taskDetailSetReminder),
+          (l10n.taskDetailRowAssign, l10n.taskDetailSetAssignee),
         ]) {
           expect(
             spoken.toLowerCase(),
             contains(shown.toLowerCase()),
-            reason: l10n.localeName,
+            reason: '${l10n.localeName}: $spoken',
+          );
+        }
+        // One pattern.
+        for (final spoken in [
+          l10n.taskDetailAddStartDate,
+          l10n.taskDetailSetDueDate,
+          l10n.taskDetailAddEndDate,
+          l10n.taskDetailSetLabel,
+          l10n.taskDetailAddPriority,
+          l10n.taskDetailSetReminder,
+        ]) {
+          expect(
+            l10n.localeName == 'de'
+                ? spoken.endsWith(' festlegen')
+                : spoken.startsWith('Set '),
+            isTrue,
+            reason: spoken,
           );
         }
       }

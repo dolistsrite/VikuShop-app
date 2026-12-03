@@ -221,7 +221,8 @@ List<Widget> attributeSection(
       (
         AttributeSlot.assignees,
         _Attribute(
-          icon: Icons.people_outline,
+          // This fork (#70): the unset row's icon, set or not.
+          icon: Icons.person_add_outlined,
           label: l10n.taskDetailRowAssign,
           onTap: changeAssignees,
           tapHint: l10n.taskDetailChangeAssignees,

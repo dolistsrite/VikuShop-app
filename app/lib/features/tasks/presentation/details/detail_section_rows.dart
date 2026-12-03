@@ -100,7 +100,10 @@ class DetailPageRow extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    // This fork: as a set property's value, so that a row
+                    // is as high set or not where its text grows; at the
+                    // usual size the 48 dp minimum holds either.
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
                       label,
                       semanticsLabel: semanticsLabel,
