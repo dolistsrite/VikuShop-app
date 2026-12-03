@@ -38,6 +38,7 @@ import 'package:vikunja_mobile/features/projects/application/board_moves.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
+import 'package:vikunja_mobile/features/quick_add/application/quick_add_service_provider.dart';
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
 import 'package:vikunja_mobile/features/sync/application/outbox_providers.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_banner.dart';
@@ -984,11 +985,19 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     String title,
   ) async {
     final l10n = context.l10n;
+    // This fork: the title read as New task reads it, so that "*aldi" sets
+    // the label (and leaves the title); with magic off it stays as typed.
+    final quickAdd = ref.read(quickAddServiceProvider);
     final int id;
     try {
-      id = await repository.createTask(
-        NewTask(projectId: parent.projectId, title: title),
-      );
+      id = quickAdd == null
+          ? await repository.createTask(
+              NewTask(projectId: parent.projectId, title: title),
+            )
+          : (await quickAdd.submit(
+              title,
+              fallbackProjectId: parent.projectId,
+            )).createdTaskIds.single;
     } on Object catch (error) {
       _log.warning('Adding a subtask failed: ${error.runtimeType}');
       if (mounted) _showMessage(l10n.taskDetailAddSubtaskFailed);

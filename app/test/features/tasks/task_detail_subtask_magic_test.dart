@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+
+import '../../helpers/pump_app.dart';
+import '../../helpers/sample_data.dart';
+import '../../helpers/sync_fakes.dart';
+
+/// This fork (#63): the detail page's Add subtask reads its title as New
+/// task does, so "*aldi" gives the subtask that label and leaves the
+/// title; with quick add magic off the title stays as typed.
+void main() {
+  final now = DateTime(2026, 10, 10, 12);
+  late SyncFakes data;
+
+  setUp(() {
+    data = SyncFakes(now: now);
+    data.projects.all = [sampleProject(id: 1, title: 'Shopping')];
+    data.tasks.all = [sampleTask(id: 1, title: 'Coffee')];
+  });
+
+  Future<void> addSubtask(WidgetTester tester, String title) async {
+    usePhoneSurface(tester, logicalSize: const Size(360, 2000));
+    await pumpSignedInApp(tester, sync: data, now: now);
+    await tester.tap(find.text('Coffee').first);
+    await tester.pumpAndSettle();
+    final field = find.descendant(
+      of: find.byType(TaskDetailSheet),
+      matching: find.widgetWithText(TextField, en.taskDetailAddSubtask),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, title);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('"*aldi" sets the label and leaves the title', (tester) async {
+    await addSubtask(tester, '1,49 € *aldi');
+
+    expect(
+      data.tasks.creates.single,
+      const NewTask(projectId: 1, title: '1,49 €'),
+    );
+    expect(data.shared.labels.created.single.title, 'aldi');
+    expect(data.tasks.updates, [
+      (-1, const TaskChanges(labels: IdSetChange(added: {500}))),
+      (
+        -1,
+        TaskChanges(
+          relations: RelationChange(
+            added: {const TaskRelationRef(TaskRelationKind.parentTask, 1)},
+          ),
+        ),
+      ),
+    ]);
+  });
+
+  testWidgets('with magic off the title stays as typed', (tester) async {
+    data.shared.settings = const UserSettings(
+      quickAddMagicMode: QuickAddMagicMode.disabled,
+    );
+    await addSubtask(tester, '1,49 € *aldi');
+
+    expect(
+      data.tasks.creates.single,
+      const NewTask(projectId: 1, title: '1,49 € *aldi'),
+    );
+    expect(data.shared.labels.created, isEmpty);
+    expect(data.tasks.updates.single.$2.labels, isNull);
+  });
+}
