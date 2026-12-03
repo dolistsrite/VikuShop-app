@@ -1615,6 +1615,14 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       (editor) =>
                           editLabels(context, repository: editor, task: task),
                     ),
+                    // This fork: the assignees in place too.
+                    onChangeAssignees: inPlace(
+                      (editor) => editAssignees(
+                        context,
+                        repository: editor,
+                        task: task,
+                      ),
+                    ),
                     onAddReminder: inPlace(
                       (editor) => addReminder(
                         context,

@@ -10,7 +10,9 @@ import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/comment_composer.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/edit/task_edit_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/pickers/assignee_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
@@ -35,6 +37,8 @@ void main() {
   final now = DateTime(2026, 10, 10, 12);
   final errand = sampleLabel(id: 1, title: 'Errand');
   final finance = sampleLabel(id: 2, title: 'Finance');
+  const sam = User(id: 7, username: 'sam', name: 'Sam Shopper');
+  const kim = User(id: 8, username: 'kim', name: 'Kim Cook');
   const dayBefore = TaskReminder(
     relativePeriod: Duration(days: -1),
     relativeTo: ReminderRelativeTo.dueDate,
@@ -103,6 +107,7 @@ void main() {
       sampleTask(id: 7, title: 'Work sub'),
     ];
     data.tasks.knownLabels[finance.id] = finance;
+    data.tasks.knownUsers.addAll({sam.id: sam, kim.id: kim});
   });
 
   Future<void> pumpApp(
@@ -117,6 +122,13 @@ void main() {
       overrides: [
         labelRepositoryProvider.overrideWithValue(
           FakeLabelRepository(labels: [errand, finance]),
+        ),
+        userRepositoryProvider.overrideWithValue(
+          FakeUserRepository(
+            projectUsers: {
+              1: const [sam, kim],
+            },
+          ),
         ),
       ],
     );
@@ -280,6 +292,73 @@ void main() {
           endDate: DateChange.set(DateTime(2026, 10, 14, 17).toUtc()),
         ),
       ));
+    });
+
+    // This fork: the assignees change in place, as the labels.
+    testWidgets('the assign plus opens the assignee picker, which queues one '
+        'change and leaves the sheet open; the assignees row changes them '
+        'again', (tester) async {
+      await pumpApp(tester);
+      await openStored(tester, 2);
+
+      Finder inPicker(Finder finder) =>
+          find.descendant(of: find.byType(AssigneePicker), matching: finder);
+
+      await tap(tester, addButton(en.taskEditAssign));
+      expect(find.byType(AssigneePicker), findsOneWidget);
+      expect(find.byType(TaskEditPage), findsNothing);
+      await tap(
+        tester,
+        inPicker(find.widgetWithText(CheckboxListTile, 'Sam Shopper')),
+      );
+      await tap(tester, inPicker(find.text(en.pickerDone)));
+      expect(data.tasks.updates, [
+        (2, const TaskChanges(assignees: IdSetChange(added: {7}))),
+      ]);
+      expect(said(tester), contains(en.taskDetailAssigneesChanged));
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
+      expect(addButton(en.taskEditAssign), findsNothing);
+
+      await tap(tester, inSheet(find.text(en.taskDetailAssignees)));
+      expect(find.byType(AssigneePicker), findsOneWidget);
+      expect(find.byType(TaskEditPage), findsNothing);
+      await tap(
+        tester,
+        inPicker(find.widgetWithText(CheckboxListTile, 'Sam Shopper')),
+      );
+      await tap(
+        tester,
+        inPicker(find.widgetWithText(CheckboxListTile, 'Kim Cook')),
+      );
+      await tap(tester, inPicker(find.text(en.pickerDone)));
+      expect(data.tasks.updates, hasLength(2));
+      expect(data.tasks.updates.last, (
+        2,
+        const TaskChanges(
+          assignees: IdSetChange(added: {8}, removed: {7}),
+        ),
+      ));
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('the assignee picker dismissed or left as it was queues '
+        'nothing', (tester) async {
+      data.tasks.all = [
+        sampleTask(id: 1, title: 'Report', assignees: const [sam]),
+      ];
+      await pumpApp(tester);
+      await openStored(tester, 1);
+
+      await tap(tester, inSheet(find.text(en.taskDetailAssignees)));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(AssigneePicker),
+          matching: find.text(en.pickerDone),
+        ),
+      );
+      expect(data.tasks.updates, isEmpty);
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
     });
 
     testWidgets('a bare task gets a card of its own with a plus for each '

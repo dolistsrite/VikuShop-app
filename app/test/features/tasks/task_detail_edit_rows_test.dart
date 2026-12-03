@@ -90,13 +90,9 @@ void main() {
     semantics.dispose();
   });
 
-  // This fork: the start and end date change in place, as the due date
-  // (task_detail_in_place_test.dart).
-  final pageFields = {
-    TaskEditField.progress,
-    TaskEditField.repeat,
-    TaskEditField.assignees,
-  };
+  // This fork: the start and end date change in place, as the due date,
+  // and the assignees, as the labels (task_detail_in_place_test.dart).
+  final pageFields = {TaskEditField.progress, TaskEditField.repeat};
   for (final (name, _, field) in rows.where(
     (row) => pageFields.contains(row.$3),
   )) {

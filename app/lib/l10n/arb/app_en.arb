@@ -10455,7 +10455,7 @@
   },
   "taskDetailChangeAssignees": "Change assignees",
   "@taskDetailChangeAssignees": {
-    "description": "Screen reader: the tap hint of the assignees row in the task sheet, which opens the edit page at the assignees. Screen readers say it after 'Double tap to'."
+    "description": "Screen reader: the tap hint of the assignees row in the task sheet, which changes them in place. Screen readers say it after 'Double tap to'."
   },
   "quickAddHintEnglishDates": "Quick Add Magic only knows English date words, for example “{example}”.",
   "@quickAddHintEnglishDates": {
@@ -10608,5 +10608,9 @@
   "taskDetailDateNotChanged": "Date not changed: some reminders would fall at the same moment",
   "@taskDetailDateNotChanged": {
     "description": "Screen reader: said when a start or end date chosen on the task page would put reminders at the same moment, but the question taskDetailDateCoincideTitle cannot be asked because the screen that opened the choices is gone. Nothing is saved; choosing again asks the question."
+  },
+  "taskDetailAssigneesChanged": "Assignees changed",
+  "@taskDetailAssigneesChanged": {
+    "description": "Screen reader: said after Done in the assignee picker opened from the task sheet changed the task's assignees."
   }
 }

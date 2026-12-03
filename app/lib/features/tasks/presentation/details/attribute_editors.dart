@@ -21,6 +21,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/details/detail_sectio
 import 'package:vikunja_mobile/features/tasks/presentation/edit/reminders_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/shortcut_chips.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/pickers/assignee_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/date_time_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
@@ -497,6 +498,35 @@ Future<void> editLabels(
   } finally {
     remaps.close();
   }
+});
+
+/// This fork: changes [task]'s assignees in the assignee picker, in place
+/// as [editLabels] does the labels: Done sends the people assigned and
+/// unassigned against the ones it opened with.
+Future<void> editAssignees(
+  BuildContext context, {
+  required TaskRepository repository,
+  required Task task,
+}) => _withLatest(context, task, (latest) async {
+  final l10n = context.l10n;
+  final announcer = Announcer.of(context);
+  final write = _writer(context, repository, action: 'Changing assignees');
+  final picked = await pickAssignees(
+    context,
+    projectId: task.projectId,
+    selected: task.assignees,
+  );
+  final row = latest();
+  if (picked == null || row == null) return;
+  final before = {for (final user in task.assignees) user.id};
+  final after = {for (final user in picked) user.id};
+  final change = IdSetChange(
+    added: after.difference(before),
+    removed: before.difference(after),
+  );
+  if (change.isEmpty) return;
+  if (!await write(row.id, TaskChanges(assignees: change))) return;
+  announcer.say(l10n.taskDetailAssigneesChanged);
 });
 
 /// Adds a reminder to [task]'s row as it is once picked; [showMessage] says

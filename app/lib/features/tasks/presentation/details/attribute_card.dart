@@ -23,7 +23,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 /// [onOpenLabel]. [remindersNote] goes under the reminders row.
 ///
 /// This fork: [onChangeStartDate] and [onChangeEndDate], where set, change
-/// those dates in place instead, as [onChangeDueDate] does the due date.
+/// those dates in place instead, as [onChangeDueDate] does the due date;
+/// [onChangeAssignees], where set, the assignees, as [onChangeLabels] does
+/// the labels.
 List<Widget> attributeSection(
   BuildContext context, {
   required Task task,
@@ -39,6 +41,7 @@ List<Widget> attributeSection(
   Widget? remindersNote,
   VoidCallback? onChangeStartDate,
   VoidCallback? onChangeEndDate,
+  VoidCallback? onChangeAssignees,
 }) {
   final l10n = context.l10n;
   final colors = Theme.of(context).colorScheme;
@@ -69,6 +72,8 @@ List<Widget> attributeSection(
   // This fork: the start and end date in place where they may be.
   final changeStartDate = onChangeStartDate ?? edit(TaskEditField.startDate);
   final changeEndDate = onChangeEndDate ?? edit(TaskEditField.endDate);
+  // This fork: the assignees in place too.
+  final changeAssignees = onChangeAssignees ?? edit(TaskEditField.assignees);
   final attributes = [
     // The start before the due date, as on a calendar.
     if (task.startDate case final startDate?)
@@ -184,7 +189,7 @@ List<Widget> attributeSection(
       _Attribute(
         icon: Icons.people_outline,
         label: l10n.taskDetailAssignees,
-        onTap: edit(TaskEditField.assignees),
+        onTap: changeAssignees,
         tapHint: l10n.taskDetailChangeAssignees,
         value: (alignment) => Wrap(
           alignment: alignment,
@@ -201,9 +206,7 @@ List<Widget> attributeSection(
       : null;
   final addFirstReminder = task.reminders.isEmpty ? onAddReminder : null;
   final addLabel = task.labels.isEmpty ? onChangeLabels : null;
-  final addAssignees = task.assignees.isEmpty
-      ? edit(TaskEditField.assignees)
-      : null;
+  final addAssignees = task.assignees.isEmpty ? changeAssignees : null;
   final footer =
       addDueDate == null &&
           addStartDate == null &&
