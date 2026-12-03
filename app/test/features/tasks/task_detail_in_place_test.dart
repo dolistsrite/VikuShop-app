@@ -192,7 +192,7 @@ void main() {
       expect(data.tasks.updates.last.$1, 1);
       expect(data.tasks.updates.last.$2.reminders, isEmpty);
 
-      await tap(tester, inSheet(find.byTooltip(en.taskDetailChangeLabels)));
+      await tap(tester, inSheet(find.text(en.taskDetailLabels)));
       expect(find.byType(LabelPicker), findsOneWidget);
       await tap(
         tester,
@@ -315,8 +315,8 @@ void main() {
     });
 
     testWidgets('the due date, priority and reminder rows are buttons with '
-        'their hints, the start date opens the edit page, labels have a '
-        'button of their own', (tester) async {
+        'their hints, the start date opens the edit page; this fork: so is '
+        'the labels row', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester);
       await openStored(tester, 1);
@@ -326,6 +326,7 @@ void main() {
         (en.taskDetailStartDate, en.taskDetailChangeStartDate),
         (en.taskDetailPriority, en.taskDetailChangePriority),
         (en.taskDetailReminders, en.taskDetailEditReminders),
+        (en.taskDetailLabels, en.taskDetailChangeLabels),
       ]) {
         final row = tester.getSemantics(inSheet(find.text(name)));
         expect(row.label, contains(name), reason: name);
@@ -335,30 +336,6 @@ void main() {
           reason: name,
         );
       }
-      final changeLabels = inSheet(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is IconButton &&
-              widget.tooltip == en.taskDetailChangeLabels,
-        ),
-      );
-      expect(changeLabels, findsOneWidget);
-      // Not the pencil of the header's Edit task.
-      expect(
-        tester.widget<IconButton>(changeLabels).icon,
-        isA<Icon>().having(
-          (icon) => icon.icon,
-          'icon',
-          Icons.new_label_outlined,
-        ),
-      );
-      final size = tester.getSize(changeLabels);
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
-      expect(
-        tester.getRect(inSheet(find.byType(LabelPill))).center.dy,
-        moreOrLessEquals(tester.getRect(changeLabels).center.dy, epsilon: 0.5),
-      );
       // The pill still opens the label's tasks.
       expect(
         tester.widget<LabelPill>(inSheet(find.byType(LabelPill))).onTap,
@@ -502,7 +479,10 @@ void main() {
       );
     }
     expect(addLine(), findsNothing);
-    expect(inSheet(find.byTooltip(en.taskDetailChangeLabels)), findsNothing);
+    expect(
+      tester.getSemantics(inSheet(find.text(en.taskDetailLabels))),
+      isSemantics(isButton: false, hasTapAction: false),
+    );
 
     await tester.tap(inSheet(find.text(en.taskDetailPriority)));
     await tester.pumpAndSettle();
@@ -587,7 +567,10 @@ void main() {
 
     expect(inSheet(find.text('From the server')), findsWidgets);
     expect(addLine(), findsNothing);
-    expect(inSheet(find.byTooltip(en.taskDetailChangeLabels)), findsNothing);
+    expect(
+      tester.getSemantics(inSheet(find.text(en.taskDetailLabels))),
+      isSemantics(isButton: false, hasTapAction: false),
+    );
     expect(
       tester.getSemantics(inSheet(find.text(en.taskDetailPriority))),
       isSemantics(isButton: false, hasTapAction: false),

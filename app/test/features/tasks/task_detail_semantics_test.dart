@@ -69,11 +69,14 @@ void main() {
       inSheet(find.text(en.taskDetailPriority)),
     );
     expect(rows.indexOf(labels), greaterThan(rows.indexOf(priority)));
+    // This fork: the row itself changes the labels.
     expect(
-      tester
-          .getSemantics(inSheet(find.byTooltip(en.taskDetailChangeLabels)))
-          .parent,
-      same(labels),
+      labels,
+      isSemantics(
+        isButton: true,
+        hasTapAction: true,
+        onTapHint: en.taskDetailChangeLabels,
+      ),
     );
     semantics.dispose();
   });

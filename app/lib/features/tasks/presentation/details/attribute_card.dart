@@ -150,22 +150,20 @@ List<Widget> attributeSection(
         icon: Icons.label_outline,
         label: l10n.taskDetailLabels,
         merge: false,
+        // This fork: the row changes the labels, the pills open their
+        // labels' tasks.
+        onTap: onChangeLabels,
+        tapHint: l10n.taskDetailChangeLabels,
         value: (alignment) => Wrap(
           alignment: alignment,
           spacing: 4,
+          runSpacing: 4,
           children: [
             for (final label in rowLabels(task.labels))
               LabelPill(
                 label: label,
                 onTap: () => onOpenLabel(label),
                 compact: true,
-              ),
-            // The pills open their labels' tasks.
-            if (onChangeLabels != null)
-              IconButton(
-                onPressed: onChangeLabels,
-                tooltip: l10n.taskDetailChangeLabels,
-                icon: const Icon(Icons.new_label_outlined),
               ),
           ],
         ),
@@ -326,8 +324,9 @@ class _Attribute extends StatelessWidget {
   /// that the card measures what is drawn.
   static TextStyle? nameStyle(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+    // This fork: as the text of the rows below the card's.
+    final style = theme.textTheme.bodyLarge?.copyWith(
+      color: theme.colorScheme.primary,
     );
     return MediaQuery.boldTextOf(context)
         ? style?.merge(const TextStyle(fontWeight: FontWeight.bold))
@@ -342,32 +341,44 @@ class _Attribute extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<_NameColumn>()!
         .width;
     final name = Text(label, style: nameStyle(context));
-    final glyph = Icon(icon, size: 20, color: colors.onSurfaceVariant);
+    // This fork: the icon in a box as wide as the rows' below the card,
+    // so that all of the page's texts begin at one edge.
+    final glyph = SizedBox.square(
+      dimension: kMinInteractiveDimension,
+      child: Icon(icon, color: colors.primary),
+    );
+    const gap = 4.0;
     final padded = DefaultTextStyle.merge(
-      style: theme.textTheme.bodyMedium,
+      style: theme.textTheme.bodyLarge,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsetsDirectional.only(start: 4, end: 16),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final sideBySide =
-                  constraints.maxWidth - 20 - 16 - labelWidth - 16 >=
+                  constraints.maxWidth -
+                      kMinInteractiveDimension -
+                      gap -
+                      labelWidth -
+                      16 >=
                   _minValueWidth;
               if (!sideBySide) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: glyph,
-                    ),
-                    const SizedBox(width: 16),
+                    glyph,
+                    const SizedBox(width: gap),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4,
-                        children: [name, value(WrapAlignment.start)],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [name, value(WrapAlignment.start)],
+                        ),
                       ),
                     ),
                   ],
@@ -376,7 +387,7 @@ class _Attribute extends StatelessWidget {
               return Row(
                 children: [
                   glyph,
-                  const SizedBox(width: 16),
+                  const SizedBox(width: gap),
                   // At least the column: a name a fraction wider than
                   // measured takes from the value instead of wrapping.
                   ConstrainedBox(
@@ -385,9 +396,12 @@ class _Attribute extends StatelessWidget {
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: value(WrapAlignment.end),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: value(WrapAlignment.end),
+                      ),
                     ),
                   ),
                 ],
