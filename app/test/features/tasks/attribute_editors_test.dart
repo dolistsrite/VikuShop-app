@@ -12,6 +12,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_edi
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 
 import '../../helpers/label_user_fakes.dart';
 import '../../helpers/pump_app.dart';
@@ -280,7 +281,9 @@ void main() {
       await open(tester, 2);
       await tapIn(tester, find.byType(Dialog), en.shortcutToday);
       expect(find.byType(SnackBar), findsOneWidget);
-      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(
+        detailUndoSnackBarDuration + const Duration(seconds: 1),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsNothing);
     });

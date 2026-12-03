@@ -104,6 +104,26 @@ void main() {
     expect(find.text(en.taskMarkedDone), findsNothing);
   });
 
+  // This fork (#75): time to read and reach Undo on the task page.
+  testWidgets("the task page's Undo stays about 8 s, longer than a list's", (
+    tester,
+  ) async {
+    await openDetail(tester, 'Bare task');
+    await tester.tap(inSheet(find.byKey(const ValueKey('detail-done-circle'))));
+    await tester.pumpAndSettle();
+
+    final snackBar = tester.widget<SnackBar>(inSheet(find.byType(SnackBar)));
+    expect(snackBar.duration, detailUndoSnackBarDuration);
+    expect(detailUndoSnackBarDuration, const Duration(seconds: 8));
+    expect(markedDoneSnackBarDuration, const Duration(seconds: 3));
+
+    await tester.pump(const Duration(seconds: 7));
+    expect(inSheet(find.text(en.undo)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(en.taskMarkedDone), findsNothing);
+  });
+
   testWidgets('Undo in the sheet gives a repeating task the dates and '
       'reminders it had before the server moved them on', (tester) async {
     final due = DateTime.utc(2026, 10, 10, 18);
@@ -184,7 +204,7 @@ void main() {
 
     await tester.tap(markDone());
     await tester.pumpAndSettle();
-    await tester.pump(markedDoneSnackBarDuration);
+    await tester.pump(detailUndoSnackBarDuration);
     await tester.pumpAndSettle();
     expect(find.text(en.taskMarkedDone), findsNothing);
     await tester.tap(markNotDone());
@@ -220,7 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bare task'));
     await tester.pumpAndSettle();
-    await markDoneAndClose(wait: markedDoneSnackBarDuration);
+    await markDoneAndClose(wait: detailUndoSnackBarDuration);
 
     expect(find.text(en.taskMarkedDone), findsNothing);
   });

@@ -158,7 +158,13 @@ final class TaskDetailActions extends ChangeNotifier {
     );
     _undoTask = task;
     _handOverUndo = _place().paneDeleted == null ? _undoBelow(undo) : null;
-    await showMarkedDoneSnackBar(_context, messenger: messenger, onUndo: undo);
+    await showMarkedDoneSnackBar(
+      _context,
+      messenger: messenger,
+      onUndo: undo,
+      // This fork (#75).
+      duration: detailUndoSnackBarDuration,
+    );
     if (_undoTask?.id == task.id) {
       _undoTask = null;
       _handOverUndo = null;
@@ -185,6 +191,8 @@ final class TaskDetailActions extends ChangeNotifier {
           l10n: l10n,
           persist: persist,
           onUndo: onUndo,
+          // This fork (#75).
+          duration: detailUndoSnackBarDuration,
         ),
       );
     };

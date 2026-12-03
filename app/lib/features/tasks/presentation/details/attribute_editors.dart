@@ -233,7 +233,8 @@ Future<void> editDueDate(
                   formatter.spokenAbsolute(moment),
                 ),
               ),
-        duration: markedDoneSnackBarDuration,
+        // This fork (#75): time to read the date and reach Undo.
+        duration: detailUndoSnackBarDuration,
         // Under a screen reader it stays until dismissed, so Undo can be
         // reached.
         persist: persist,
@@ -427,7 +428,8 @@ Future<void> editTaskDate(
                 changed(moment, formatter.absolute),
                 semanticsLabel: changed(moment, formatter.spokenAbsolute),
               ),
-        duration: markedDoneSnackBarDuration,
+        // This fork (#75): time to read the date and reach Undo.
+        duration: detailUndoSnackBarDuration,
         persist: persist,
         action: SnackBarAction(
           label: l10n.undo,

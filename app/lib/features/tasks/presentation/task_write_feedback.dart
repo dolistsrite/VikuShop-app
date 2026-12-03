@@ -8,6 +8,10 @@ import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 
 const markedDoneSnackBarDuration = Duration(seconds: 3);
 
+/// This fork (#75): an Undo on the task page, where a change is read
+/// before Undo is reached, stays longer than a list's.
+const detailUndoSnackBarDuration = Duration(seconds: 8);
+
 /// The done toggle's write with its haptic.
 Future<void> writeTaskDone(
   TaskRepository repository,
@@ -36,16 +40,18 @@ Future<void> writeTaskFavorite(
 
 /// "Marked as done · Undo" in [messenger], else in the one of [context],
 /// replacing a snackbar still up. Completes with how it closed; [onUndo]
-/// runs when Undo is tapped.
+/// runs when Undo is tapped. It goes after [duration].
 Future<SnackBarClosedReason> showMarkedDoneSnackBar(
   BuildContext context, {
   required VoidCallback onUndo,
   ScaffoldMessengerState? messenger,
+  Duration duration = markedDoneSnackBarDuration,
 }) => showMarkedDoneSnackBarIn(
   messenger ?? ScaffoldMessenger.of(context),
   l10n: context.l10n,
   persist: MediaQuery.accessibleNavigationOf(context),
   onUndo: onUndo,
+  duration: duration,
 );
 
 /// [showMarkedDoneSnackBar] without a context, e.g. from a sheet that is
@@ -55,12 +61,13 @@ Future<SnackBarClosedReason> showMarkedDoneSnackBarIn(
   required AppLocalizations l10n,
   required bool persist,
   required VoidCallback onUndo,
+  Duration duration = markedDoneSnackBarDuration,
 }) {
   messenger.hideCurrentSnackBar();
   final controller = messenger.showSnackBar(
     SnackBar(
       content: Text(l10n.taskMarkedDone),
-      duration: markedDoneSnackBarDuration,
+      duration: duration,
       // With an action a snackbar persists by default; this one goes after
       // its duration, except under a screen reader, whose user needs the
       // time to reach Undo.

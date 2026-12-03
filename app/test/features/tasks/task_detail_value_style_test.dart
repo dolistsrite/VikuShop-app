@@ -132,6 +132,26 @@ void main() {
         'due today' => colors.primary,
         _ => colors.onSurfaceVariant,
       });
+      // This fork (#76): an overdue date's icon in its red too, the
+      // others' in the names' primary.
+      final icon = tester.widget<Icon>(
+        find
+            .descendant(
+              of: find
+                  .ancestor(
+                    of: inSheet(find.text(en.taskDetailRowDue)),
+                    matching: find.byType(Row),
+                  )
+                  .first,
+              matching: find.byType(Icon),
+            )
+            .first,
+      );
+      expect(
+        icon.icon,
+        tone == 'overdue' ? Icons.error_outline : Icons.calendar_today_outlined,
+      );
+      expect(icon.color, tone == 'overdue' ? colors.error : colors.primary);
     });
   }
 

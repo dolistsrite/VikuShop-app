@@ -125,6 +125,11 @@ class _SubtasksSectionState extends State<SubtasksSection> {
                     child: TextField(
                       controller: _title,
                       focusNode: _focus,
+                      // This fork (#72): not while a page or picker covers
+                      // the page, so that coming back does not hand the
+                      // field its focus and the keyboard again; a tap or
+                      // the next subtask still focuses it.
+                      canRequestFocus: ModalRoute.isCurrentOf(context) ?? true,
                       textInputAction: TextInputAction.done,
                       textCapitalization: TextCapitalization.sentences,
                       inputFormatters: [

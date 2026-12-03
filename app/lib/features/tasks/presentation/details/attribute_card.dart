@@ -55,10 +55,12 @@ List<Widget> attributeSection(
     DateTime moment, {
     String? semanticsText,
     TextStyle? style,
+    Color? iconColor,
     VoidCallback? onTap,
     String? tapHint,
   }) => _Attribute.text(
     icon: icon,
+    iconColor: iconColor,
     label: label,
     text: formatter.absolute(moment),
     semanticsText: semanticsText ?? formatter.semanticsLabel(moment),
@@ -112,6 +114,8 @@ List<Widget> attributeSection(
               DueTone.done => colors.onSurfaceVariant,
             },
           ),
+          // This fork (#76): an overdue date's icon in its text's red.
+          iconColor: dueTone == DueTone.overdue ? colors.error : null,
           onTap: onChangeDueDate,
           tapHint: l10n.taskDetailChangeDueDate,
         ),
@@ -339,6 +343,7 @@ class _Attribute extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.iconColor,
     this.merge = true,
     this.valuePadding = const EdgeInsets.symmetric(vertical: 8),
     this.onTap,
@@ -352,11 +357,13 @@ class _Attribute extends StatelessWidget {
     required String text,
     String? semanticsText,
     TextStyle? style,
+    Color? iconColor,
     VoidCallback? onTap,
     String? tapHint,
     Widget? note,
   }) => _Attribute(
     icon: icon,
+    iconColor: iconColor,
     label: label,
     onTap: onTap,
     tapHint: tapHint,
@@ -372,6 +379,9 @@ class _Attribute extends StatelessWidget {
   );
 
   final IconData icon;
+
+  /// The [icon]'s colour, primary when null.
+  final Color? iconColor;
   final String label;
   final Widget Function(WrapAlignment alignment) value;
 
@@ -413,7 +423,7 @@ class _Attribute extends StatelessWidget {
     // so that all of the page's texts begin at one edge.
     final glyph = SizedBox.square(
       dimension: kMinInteractiveDimension,
-      child: Icon(icon, color: colors.primary),
+      child: Icon(icon, color: iconColor ?? colors.primary),
     );
     const gap = 4.0;
     final padded = DefaultTextStyle.merge(
