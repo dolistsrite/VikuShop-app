@@ -3119,11 +3119,11 @@
   "addRelationNoMatches": "No matching tasks",
   "addRelationNoSubtask": "One level only: no subtask possible.",
   "@addRelationNoSubtask": {
-    "description": "Grey hint on the add-relation sheet when the kind Subtask is not offered because the task is a subtask itself."
+    "description": "Gray hint on the add-relation sheet when the kind Subtask is not offered because the task is a subtask itself."
   },
   "addRelationNoParent": "One level only: no parent task possible.",
   "@addRelationNoParent": {
-    "description": "Grey hint on the add-relation sheet when the kind Parent task is not offered because the task has subtasks."
+    "description": "Gray hint on the add-relation sheet when the kind Parent task is not offered because the task has subtasks."
   },
   "taskDuplicate": "Duplicate",
   "taskDuplicated": "Duplicated",

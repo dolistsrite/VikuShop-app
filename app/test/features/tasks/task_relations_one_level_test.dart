@@ -12,7 +12,7 @@ import '../../helpers/sync_fakes.dart';
 
 /// This fork: no relation makes a second level of subtasks. A subtask
 /// offers no Subtask kind, a task with subtasks no Parent task kind, and
-/// the search offers no task that would end up two levels deep. A grey
+/// the search offers no task that would end up two levels deep. A gray
 /// line names a kind left out.
 void main() {
   final now = DateTime(2026, 10, 10, 12);
@@ -131,7 +131,7 @@ void main() {
     expect(addRow('relations-add-parent'), findsOneWidget);
 
     await openPicker(tester);
-    // A grey line says why.
+    // A gray line says why.
     expect(inPicker(find.text(en.addRelationNoSubtask)), findsOneWidget);
     expect(inPicker(find.text(en.addRelationNoParent)), findsNothing);
     final kinds = await offeredKinds(tester);
