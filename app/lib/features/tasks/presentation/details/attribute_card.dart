@@ -152,11 +152,7 @@ List<Widget> attributeSection(
             runSpacing: 4,
             children: [
               for (final label in rowLabels(task.labels))
-                LabelPill(
-                  label: label,
-                  onTap: () => onOpenLabel(label),
-                  compact: true,
-                ),
+                LabelPill(label: label, onTap: () => onOpenLabel(label)),
             ],
           ),
         ),
