@@ -10,6 +10,7 @@ class DetailSectionHeader extends StatelessWidget {
     required this.title,
     this.trailing,
     this.actions = const [],
+    this.inCard = false,
     super.key,
   });
 
@@ -17,18 +18,19 @@ class DetailSectionHeader extends StatelessWidget {
   final Widget? trailing;
   final List<Widget> actions;
 
+  /// This fork: a row of the task page's single card, at the card's
+  /// dividers' inset instead of over a card.
+  final bool inCard;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final trailing = this.trailing;
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        20,
-        16,
-        actions.isEmpty ? 20 : 8,
-        4,
-      ),
+      padding: inCard
+          ? EdgeInsetsDirectional.fromSTEB(16, 8, actions.isEmpty ? 16 : 4, 8)
+          : EdgeInsetsDirectional.fromSTEB(20, 16, actions.isEmpty ? 20 : 8, 4),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 32),
         child: Row(

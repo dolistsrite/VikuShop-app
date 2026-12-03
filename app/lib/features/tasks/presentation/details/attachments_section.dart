@@ -41,7 +41,10 @@ enum _Busy { downloading, deleting, saving }
 /// added through the card's last row, alone while there is none, and
 /// attachments made the cover, offline too, or deleted, which [offline]
 /// shows disabled; opening, sharing and saving work for everyone. Nothing
-/// shows while there is nothing to list or add.
+/// shows while there is nothing to list or add, see [taskAttachmentsShown].
+///
+/// This fork: no card of its own, but one row of the task page's single
+/// card, its heading and rows divided as the card's.
 class TaskAttachmentsSection extends ConsumerStatefulWidget {
   const new({
     required this.task,
@@ -386,7 +389,12 @@ class _TaskAttachmentsSectionState
         const <PendingUpload>[];
     final listed = widget.details?.attachments ?? const <TaskAttachment>[];
     final canChange = widget.writable && (attachments?.uploadsEnabled ?? false);
-    if (!canChange && pending.isEmpty && listed.isEmpty) {
+    if (!taskAttachmentsShown(
+      ref,
+      taskId: widget.task.id,
+      details: widget.details,
+      writable: widget.writable,
+    )) {
       return const SizedBox.shrink();
     }
     // The server keeps the id of a deleted cover.
@@ -451,12 +459,15 @@ class _TaskAttachmentsSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // This fork: the heading only over attachments; without any the
-          // card with Add attachment stands alone.
-          if (rows.isNotEmpty)
-            DetailSectionHeader(title: l10n.taskDetailAttachments),
-          SectionCard(
+          // This fork: the heading only over attachments; without any Add
+          // attachment stands alone. All of them rows of the page's card.
+          SectionCardRows(
             children: [
+              if (rows.isNotEmpty)
+                DetailSectionHeader(
+                  title: l10n.taskDetailAttachments,
+                  inCard: true,
+                ),
               ...rows,
               if (canChange)
                 Builder(
@@ -474,7 +485,7 @@ class _TaskAttachmentsSectionState
           ),
           if (_queueing)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Semantics(
                 label: l10n.attachmentAdd,
                 child: const LinearProgressIndicator(),
@@ -484,4 +495,22 @@ class _TaskAttachmentsSectionState
       ),
     );
   }
+}
+
+/// This fork: whether [TaskAttachmentsSection] shows anything, for the
+/// task page's card, which leaves out the row it would take otherwise:
+/// queued uploads, listed attachments, or Add attachment where [writable]
+/// and the server takes attachments.
+bool taskAttachmentsShown(
+  WidgetRef ref, {
+  required int taskId,
+  required TaskDetails? details,
+  required bool writable,
+}) {
+  final pending = ref.watch(pendingUploadsProvider(taskId)).value;
+  final listed = details?.attachments;
+  return (writable &&
+          (ref.watch(attachmentRepositoryProvider)?.uploadsEnabled ?? false)) ||
+      (pending?.isNotEmpty ?? false) ||
+      (listed?.isNotEmpty ?? false);
 }

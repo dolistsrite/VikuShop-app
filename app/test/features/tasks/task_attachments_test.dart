@@ -8,7 +8,8 @@ import 'package:vikunja_mobile/core/attachments/pending_upload.dart';
 import 'package:vikunja_mobile/core/files/file_actions.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/attachments/application/attachment_picker.dart';
-import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/attachments_section.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/attachment_image_viewer.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -173,29 +174,41 @@ void main() {
       expect(find.text(en.attachmentsQueued(2)), findsOneWidget);
     });
 
-    testWidgets('without attachments the card holds only its last row, Add '
-        'attachment, as the other sections add', (tester) async {
+    testWidgets('without attachments the section holds only its last row, '
+        'Add attachment, as the other sections add', (tester) async {
       data.details.detailsByTask[4] = const TaskDetails();
       picker.photos = const [PickedFile(path: '/cache/p.jpg', name: 'p.jpg')];
       await openDetail(tester, data.tasks.find(4)!);
-      Finder card() => find.ancestor(
-        of: inSheet(
-          find.descendant(
-            of: find.byKey(const ValueKey('add attachment')),
-            matching: find.byType(DetailPageRow),
-          ),
-        ),
-        matching: find.byType(SectionCardItem),
+      // This fork: the section is rows of the page's single card.
+      Finder section() => inSheet(find.byType(TaskAttachmentsSection));
+      Finder addRow() => find.descendant(
+        of: find.byKey(const ValueKey('add attachment')),
+        matching: find.byType(DetailPageRow),
       );
-      expect(card(), findsOneWidget);
-      expect(tester.widget<SectionCardItem>(card()).first, isTrue);
+      expect(find.descendant(of: section(), matching: addRow()), findsOne);
+      expect(
+        find.descendant(
+          of: section(),
+          matching: find.byType(DetailSectionHeader),
+        ),
+        findsNothing,
+      );
       expect(inSheet(find.widgetWithIcon(IconButton, Icons.add)), findsNothing);
 
       await add(tester, en.attachmentSourcePhotos);
 
       expect(inSheet(find.text('p.jpg')), findsOneWidget);
-      expect(tester.widget<SectionCardItem>(card()).first, isFalse);
-      expect(tester.widget<SectionCardItem>(card()).last, isTrue);
+      expect(
+        find.descendant(
+          of: section(),
+          matching: find.byType(DetailSectionHeader),
+        ),
+        findsOne,
+      );
+      expect(
+        tester.getTopLeft(inSheet(find.text('p.jpg'))).dy,
+        lessThan(tester.getTopLeft(inSheet(addRow())).dy),
+      );
     });
 
     testWidgets('Photos and the camera use their pickers', (tester) async {

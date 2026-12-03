@@ -12,7 +12,10 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart'
 /// The relations other than subtasks and parents, grouped by kind, and
 /// the card that adds one, alone while there is none. Without [onAdd] (no
 /// account) that card is left out, and the section too when there is
-/// nothing to show.
+/// nothing to show, see [shows].
+///
+/// This fork: no cards of its own, but one row of the task page's single
+/// card, its heading, kinds and rows divided as the card's.
 class RelatedTasksSection extends StatelessWidget {
   const new({
     required this.task,
@@ -30,28 +33,38 @@ class RelatedTasksSection extends StatelessWidget {
 
   final String? Function(Task other)? projectTitleOf;
 
+  /// This fork: whether the section shows anything, for the task page's
+  /// card, which leaves out the row it would take otherwise.
+  static bool shows(Task task, {required bool canAdd}) =>
+      canAdd || _groups(task).isNotEmpty;
+
+  static List<(TaskRelationKind, List<Task>)> _groups(Task task) => [
+    for (final kind in otherRelationKinds)
+      if (task.relatedTasks[kind] case final others? when others.isNotEmpty)
+        (kind, inCreationOrder(others)),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final groups = [
-      for (final kind in otherRelationKinds)
-        if (task.relatedTasks[kind] case final others? when others.isNotEmpty)
-          (kind, inCreationOrder(others)),
-    ];
+    final groups = _groups(task);
     final onRemove = this.onRemove;
-    if (groups.isEmpty && onAdd == null) return const SizedBox.shrink();
+    if (!shows(task, canAdd: onAdd != null)) return const SizedBox.shrink();
     return SectionSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: SectionCardRows(
         children: [
           // This fork: the heading only over relations; without any the
-          // card with Add relation stands alone.
+          // row with Add relation stands alone.
           if (groups.isNotEmpty)
-            DetailSectionHeader(title: l10n.taskDetailRelatedTasks),
+            DetailSectionHeader(
+              title: l10n.taskDetailRelatedTasks,
+              inCard: true,
+            ),
           for (final (kind, others) in groups) ...[
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
+              key: ValueKey(('kind', kind)),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
               child: Text(
                 relationKindLabel(l10n, kind),
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -59,33 +72,22 @@ class RelatedTasksSection extends StatelessWidget {
                 ),
               ),
             ),
-            SectionCard(
-              children: [
-                for (final other in others)
-                  RelationRow(
-                    key: ValueKey((kind, other.id)),
-                    task: other,
-                    projectTitle: projectTitleOf?.call(other),
-                    onOpen: () => onOpen(other),
-                    onRemove: onRemove == null
-                        ? null
-                        : () => onRemove(kind, other),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
+            for (final other in others)
+              RelationRow(
+                key: ValueKey((kind, other.id)),
+                task: other,
+                projectTitle: projectTitleOf?.call(other),
+                onOpen: () => onOpen(other),
+                onRemove: onRemove == null ? null : () => onRemove(kind, other),
+              ),
           ],
           if (onAdd case final onAdd?)
-            SectionCard(
-              children: [
-                DetailAddRow(
-                  // This fork: the row's icon says it adds.
-                  key: const ValueKey('add-relation'),
-                  label: l10n.taskRelationsTitle,
-                  icon: Icons.account_tree_outlined,
-                  onPressed: onAdd,
-                ),
-              ],
+            DetailAddRow(
+              // This fork: the row's icon says it adds.
+              key: const ValueKey('add-relation'),
+              label: l10n.taskRelationsTitle,
+              icon: Icons.account_tree_outlined,
+              onPressed: onAdd,
             ),
         ],
       ),

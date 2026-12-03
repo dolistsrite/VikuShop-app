@@ -1564,169 +1564,194 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                           ? null
                           : (title) => _addSubtask(changer, task, title),
                     ),
-                  ...attributeSection(
-                    context,
-                    task: task,
-                    formatter: formatter,
-                    now: now,
-                    onOpenLabel: _openLabel,
-                    onChangeDueDate: inPlace(
-                      (editor) => editDueDate(
+                  const SizedBox(height: 20),
+                  // This fork: one card from the first property to the
+                  // comments, a line between every two of its rows; the
+                  // sections give their rows, not cards of their own.
+                  SectionCard(
+                    key: const ValueKey('detail-card'),
+                    children: _rowNodes([
+                      ...attributeSection(
                         context,
-                        repository: editor,
                         task: task,
-                        now: ref.read(clockProvider)(),
-                        display: ref.read(displaySettingsProvider),
+                        formatter: formatter,
+                        now: now,
+                        onOpenLabel: _openLabel,
+                        onChangeDueDate: inPlace(
+                          (editor) => editDueDate(
+                            context,
+                            repository: editor,
+                            task: task,
+                            now: ref.read(clockProvider)(),
+                            display: ref.read(displaySettingsProvider),
+                          ),
+                        ),
+                        // This fork: the start and end date in place too.
+                        onChangeStartDate: inPlace(
+                          (editor) => editTaskDate(
+                            context,
+                            repository: editor,
+                            task: task,
+                            field: TaskDateField.start,
+                            now: ref.read(clockProvider)(),
+                            display: ref.read(displaySettingsProvider),
+                          ),
+                        ),
+                        onChangeEndDate: inPlace(
+                          (editor) => editTaskDate(
+                            context,
+                            repository: editor,
+                            task: task,
+                            field: TaskDateField.end,
+                            now: ref.read(clockProvider)(),
+                            display: ref.read(displaySettingsProvider),
+                          ),
+                        ),
+                        onChangePriority: inPlace(
+                          (editor) => editPriority(
+                            context,
+                            repository: editor,
+                            task: task,
+                          ),
+                        ),
+                        onChangeReminders: inPlace(
+                          (editor) => editReminders(
+                            context,
+                            repository: editor,
+                            taskId: task.id,
+                          ),
+                        ),
+                        onChangeLabels: inPlace(
+                          (editor) => editLabels(
+                            context,
+                            repository: editor,
+                            task: task,
+                          ),
+                        ),
+                        // This fork: the assignees in place too.
+                        onChangeAssignees: inPlace(
+                          (editor) => editAssignees(
+                            context,
+                            repository: editor,
+                            task: task,
+                          ),
+                        ),
+                        onAddReminder: inPlace(
+                          (editor) => addReminder(
+                            context,
+                            repository: editor,
+                            task: task,
+                            now: ref.read(clockProvider)(),
+                            showMessage: _showMessage,
+                          ),
+                        ),
+                        onEditField: changer == null
+                            ? null
+                            : (field) => unawaited(_edit(task, field: field)),
+                        remindersNote:
+                            remindersNeedFollow &&
+                                !guest &&
+                                !task.done &&
+                                task.id > 0
+                            ? UnfollowedRemindersNote(
+                                follow: _actions.follow,
+                                onFollow: () => unawaited(
+                                  _actions.toggleFollow(task, projectTitles),
+                                ),
+                              )
+                            : null,
                       ),
-                    ),
-                    // This fork: the start and end date in place too.
-                    onChangeStartDate: inPlace(
-                      (editor) => editTaskDate(
-                        context,
-                        repository: editor,
-                        task: task,
-                        field: TaskDateField.start,
-                        now: ref.read(clockProvider)(),
-                        display: ref.read(displaySettingsProvider),
-                      ),
-                    ),
-                    onChangeEndDate: inPlace(
-                      (editor) => editTaskDate(
-                        context,
-                        repository: editor,
-                        task: task,
-                        field: TaskDateField.end,
-                        now: ref.read(clockProvider)(),
-                        display: ref.read(displaySettingsProvider),
-                      ),
-                    ),
-                    onChangePriority: inPlace(
-                      (editor) =>
-                          editPriority(context, repository: editor, task: task),
-                    ),
-                    onChangeReminders: inPlace(
-                      (editor) => editReminders(
-                        context,
-                        repository: editor,
+                      // This fork: attachments before the description, by use.
+                      if (taskAttachmentsShown(
+                        ref,
                         taskId: task.id,
-                      ),
-                    ),
-                    onChangeLabels: inPlace(
-                      (editor) =>
-                          editLabels(context, repository: editor, task: task),
-                    ),
-                    // This fork: the assignees in place too.
-                    onChangeAssignees: inPlace(
-                      (editor) => editAssignees(
-                        context,
-                        repository: editor,
+                        details: details,
+                        writable: descriptionWriter != null && !readOnly,
+                      ))
+                        TaskAttachmentsSection(
+                          key: const ValueKey('detail-attachments'),
+                          task: task,
+                          details: details,
+                          controller: _details,
+                          writable: descriptionWriter != null && !readOnly,
+                          offline: offline,
+                          onMessage: _showMessage,
+                          onMessageAfterClose: _showMessageBelow,
+                        ),
+                      ...descriptionSection(
                         task: task,
+                        onLink: _openLink,
+                        onTaskLink: (taskId) =>
+                            unawaited(_openLinkedTask(taskId)),
+                        onEdit: descriptionWriter == null || readOnly
+                            ? null
+                            : () => unawaited(_editDescription(task)),
+                        onToggleTaskItem: descriptionWriter == null || readOnly
+                            ? null
+                            : (html, item) => unawaited(
+                                _toggleChecklistItem(
+                                  descriptionWriter,
+                                  task,
+                                  html,
+                                  item,
+                                ),
+                              ),
+                        attachments: details?.attachments,
                       ),
-                    ),
-                    onAddReminder: inPlace(
-                      (editor) => addReminder(
-                        context,
-                        repository: editor,
-                        task: task,
-                        now: ref.read(clockProvider)(),
-                        showMessage: _showMessage,
-                      ),
-                    ),
-                    onEditField: changer == null
-                        ? null
-                        : (field) => unawaited(_edit(task, field: field)),
-                    remindersNote:
-                        remindersNeedFollow &&
-                            !guest &&
-                            !task.done &&
-                            task.id > 0
-                        ? UnfollowedRemindersNote(
-                            follow: _actions.follow,
-                            onFollow: () => unawaited(
-                              _actions.toggleFollow(task, projectTitles),
-                            ),
-                          )
-                        : null,
-                  ),
-                  // This fork: attachments before the description, by use.
-                  TaskAttachmentsSection(
-                    task: task,
-                    details: details,
-                    controller: _details,
-                    writable: descriptionWriter != null && !readOnly,
-                    offline: offline,
-                    onMessage: _showMessage,
-                    onMessageAfterClose: _showMessageBelow,
-                  ),
-                  ...descriptionSection(
-                    task: task,
-                    onLink: _openLink,
-                    onTaskLink: (taskId) => unawaited(_openLinkedTask(taskId)),
-                    onEdit: descriptionWriter == null || readOnly
-                        ? null
-                        : () => unawaited(_editDescription(task)),
-                    onToggleTaskItem: descriptionWriter == null || readOnly
-                        ? null
-                        : (html, item) => unawaited(
-                            _toggleChecklistItem(
-                              descriptionWriter,
-                              task,
-                              html,
-                              item,
-                            ),
+                      if (_details.value case TaskDetailsFailed(:final failure)
+                          when task.id > 0)
+                        Padding(
+                          padding: _cardRowPadding,
+                          child: DetailsNotice(
+                            text: (l10n) => failedOnTheNetwork(failure)
+                                ? l10n.taskDetailDetailsOffline
+                                : l10n.taskDetailDetailsFailed,
+                            onRetry: () => _retryDetails(task.id),
                           ),
-                    attachments: details?.attachments,
-                  ),
-                  if (_details.value case TaskDetailsFailed(:final failure)
-                      when task.id > 0)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: DetailsNotice(
-                        text: (l10n) => failedOnTheNetwork(failure)
-                            ? l10n.taskDetailDetailsOffline
-                            : l10n.taskDetailDetailsFailed,
-                        onRetry: () => _retryDetails(task.id),
-                      ),
-                    )
-                  else if (loaded case TaskDetailsLoaded(
-                    storedAt: final at?,
-                    :final failure?,
-                  ))
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: DetailsNotice(
-                        text: (l10n) {
-                          final when = storedWhen(l10n, at, now: now);
-                          return failedOnTheNetwork(failure)
-                              ? l10n.taskDetailDetailsStored(when)
-                              : l10n.taskDetailDetailsStoredFailed(when);
-                        },
-                        onRetry: () => _retryDetails(task.id),
-                      ),
-                    ),
-                  RelatedTasksSection(
-                    task: task,
-                    projectTitleOf: otherProjectTitle,
-                    onOpen: _open,
-                    onRemove: changer == null
-                        ? null
-                        : (kind, other) => unawaited(
-                            _removeRelation(changer, task, kind, other),
+                        )
+                      else if (loaded case TaskDetailsLoaded(
+                        storedAt: final at?,
+                        :final failure?,
+                      ))
+                        Padding(
+                          padding: _cardRowPadding,
+                          child: DetailsNotice(
+                            text: (l10n) {
+                              final when = storedWhen(l10n, at, now: now);
+                              return failedOnTheNetwork(failure)
+                                  ? l10n.taskDetailDetailsStored(when)
+                                  : l10n.taskDetailDetailsStoredFailed(when);
+                            },
+                            onRetry: () => _retryDetails(task.id),
                           ),
-                    // This fork's page: one row to the relations page.
+                        ),
+                      if (RelatedTasksSection.shows(
+                        task,
+                        canAdd: simplePage || changer != null,
+                      ))
+                        RelatedTasksSection(
+                          key: const ValueKey('detail-relations'),
+                          task: task,
+                          projectTitleOf: otherProjectTitle,
+                          onOpen: _open,
+                          onRemove: changer == null
+                              ? null
+                              : (kind, other) => unawaited(
+                                  _removeRelation(changer, task, kind, other),
+                                ),
+                          // This fork's page: one row to the relations page.
 
-                    onAdd: simplePage
-                        ? () => _openRelations(changer, task)
-                        : changer == null
-                        ? null
-                        : () => unawaited(_addRelation(changer, task)),
-                  ),
-                  // This fork, on a page of its own: following is a row of
-                  // the page, not a bell in the header.
-                  if (simplePage && !guest)
-                    SectionCard(
-                      children: [
+                          onAdd: simplePage
+                              ? () => _openRelations(changer, task)
+                              : changer == null
+                              ? null
+                              : () => unawaited(_addRelation(changer, task)),
+                        ),
+                      // This fork, on a page of its own: following is a row of
+                      // the page, not a bell in the header.
+                      if (simplePage && !guest)
                         ValueListenableBuilder(
+                          key: const ValueKey('detail-follow'),
                           valueListenable: _actions.follow,
                           builder: (context, state, _) {
                             final following = switch (state) {
@@ -1754,14 +1779,10 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                             );
                           },
                         ),
-                      ],
-                    ),
-                  if (details != null &&
-                      (commentsOffered || details.commentCount > 0) &&
-                      !_commentsOpen &&
-                      !composerWaiting)
-                    SectionCard(
-                      children: [
+                      if (details != null &&
+                          (commentsOffered || details.commentCount > 0) &&
+                          !_commentsOpen &&
+                          !composerWaiting)
                         DetailPageRow(
                           key: const ValueKey('open-comments'),
                           icon: Icons.chat_bubble_outline,
@@ -1769,33 +1790,33 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => setState(() => _commentsOpen = true),
                         ),
-                      ],
-                    ),
-                  if (details != null &&
-                      (commentsOffered || details.commentCount > 0) &&
-                      (_commentsOpen || composerWaiting))
-                    ...commentsSection(
-                      count: details.commentCount,
-                      state: _comments.value,
-                      now: now,
-                      controller: _comments,
-                      onLink: _openLink,
-                      onTaskLink: (taskId) =>
-                          unawaited(_openLinkedTask(taskId)),
-                      projectId: task.projectId,
-                      actions: _commentActions(
-                        task,
-                        me: me,
-                        offline: offline,
-                        linkBases: linkBases,
-                        canComment: canComment,
-                        mayReact: mayReact,
-                      ),
-                      attachments: details.attachments,
-                      headerKey: _commentsHeader,
-                      keyOf: _commentKey,
-                      highlighted: _highlighted,
-                    ),
+                      if (details != null &&
+                          (commentsOffered || details.commentCount > 0) &&
+                          (_commentsOpen || composerWaiting))
+                        ...commentsSection(
+                          count: details.commentCount,
+                          state: _comments.value,
+                          now: now,
+                          controller: _comments,
+                          onLink: _openLink,
+                          onTaskLink: (taskId) =>
+                              unawaited(_openLinkedTask(taskId)),
+                          projectId: task.projectId,
+                          actions: _commentActions(
+                            task,
+                            me: me,
+                            offline: offline,
+                            linkBases: linkBases,
+                            canComment: canComment,
+                            mayReact: mayReact,
+                          ),
+                          attachments: details.attachments,
+                          headerKey: _commentsHeader,
+                          keyOf: _commentKey,
+                          highlighted: _highlighted,
+                        ),
+                    ]),
+                  ),
                   if (commentsNote != null)
                     _Inset(child: CommentsNote(text: commentsNote)),
                   const SizedBox(height: 16),
@@ -1854,6 +1875,21 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
   }
 }
+
+/// This fork: each row of the page's card a node of its own for screen
+/// readers, as each was an item of the page's list before; its key stays
+/// with it.
+List<Widget> _rowNodes(List<Widget> rows) => [
+  for (final row in rows)
+    Semantics(
+      key: row.key is LocalKey ? row.key : null,
+      container: true,
+      child: row,
+    ),
+];
+
+/// This fork: a notice among the rows of the page's card.
+const _cardRowPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
 
 class _Inset extends StatelessWidget {
   const new({required this.child});

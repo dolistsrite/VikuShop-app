@@ -6,7 +6,6 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/auth/failed_without_token.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
-import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/user_avatar.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/comments_controller.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_header.dart';
@@ -58,6 +57,9 @@ final class CommentActions {
 /// page that failed follow a note of when they were read ([now] for "ago").
 /// [keyOf] gives a comment's row the key the sheet scrolls to it by;
 /// [highlighted] is tinted for a moment.
+///
+/// This fork: no card of their own, but rows of the task page's single
+/// card, each comment one.
 List<Widget> commentsSection({
   required int count,
   required CommentsState state,
@@ -89,7 +91,7 @@ List<Widget> commentsSection({
       const _Inset(child: _NoComments())
     else if (!state.shown)
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: _ShowCommentsButton(
@@ -105,24 +107,19 @@ List<Widget> commentsSection({
           onRetry: () => unawaited(controller.retry()),
         ),
       ),
-    for (final (index, comment) in comments.indexed)
-      Padding(
+    for (final comment in comments)
+      KeyedSubtree(
         key: ValueKey(('comment', comment.id)),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SectionCardItem(
-          first: index == 0,
-          last: index == comments.length - 1,
-          child: CommentTile(
-            key: keyOf?.call(comment.id),
-            comment: comment,
-            onLink: onLink,
-            onTaskLink: onTaskLink,
-            projectId: projectId,
-            replyAuthorOf: (id) => authors[id],
-            actions: actions,
-            attachments: attachments,
-            highlighted: comment.id == highlighted,
-          ),
+        child: CommentTile(
+          key: keyOf?.call(comment.id),
+          comment: comment,
+          onLink: onLink,
+          onTaskLink: onTaskLink,
+          projectId: projectId,
+          replyAuthorOf: (id) => authors[id],
+          actions: actions,
+          attachments: attachments,
+          highlighted: comment.id == highlighted,
         ),
       ),
     if (state.shown && state.loading && !state.hasMore)
@@ -136,7 +133,7 @@ List<Widget> commentsSection({
       ),
     if (state.shown && state.failure == null && state.hasMore)
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: _MoreCommentsButton(
@@ -152,9 +149,10 @@ class _Inset extends StatelessWidget {
 
   final Widget child;
 
+  // This fork: inside the page's card, as far in as its dividers.
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     child: child,
   );
 }
@@ -247,6 +245,7 @@ class _CommentsHeader extends StatelessWidget {
     final l10n = context.l10n;
     return DetailSectionHeader(
       title: count > 0 ? l10n.taskDetailComments(count) : l10n.commentsHeading,
+      inCard: true,
       trailing: state.shown && state.comments.isNotEmpty
           ? Semantics(
               hint: l10n.commentsChangeOrder,
@@ -319,7 +318,7 @@ class _NoComments extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         context.l10n.commentsEmpty,
         style: theme.textTheme.bodyMedium?.copyWith(

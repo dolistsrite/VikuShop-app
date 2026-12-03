@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/relation_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
@@ -423,44 +425,36 @@ void main() {
   });
 
   group('related tasks', () {
-    testWidgets('Add relation is the last row of a card of its own, alone '
-        'in the section while there is none', (tester) async {
+    testWidgets('Add relation is the last row of the section, alone in it '
+        'while there is none', (tester) async {
       await openDetail(tester, 'Buy sunscreen');
-      Finder addCard() => find.ancestor(
-        of: inSheet(
-          find.descendant(
-            of: find.byKey(const ValueKey('add-relation')),
-            matching: find.byType(DetailPageRow),
-          ),
-        ),
-        matching: find.byType(SectionCard),
+      // This fork: the section is rows of the page's single card.
+      Finder section() => inSheet(find.byType(RelatedTasksSection));
+      Finder addRow() => find.descendant(
+        of: find.byKey(const ValueKey('add-relation')),
+        matching: find.byType(DetailPageRow),
       );
-      expect(addCard(), findsOneWidget);
+      expect(find.descendant(of: section(), matching: addRow()), findsOne);
       expect(
-        find.descendant(of: addCard(), matching: find.byType(RelationRow)),
+        find.descendant(of: section(), matching: find.byType(RelationRow)),
         findsNothing,
       );
-      expect(inSheet(find.byType(RelationRow)), findsNothing);
+      expect(
+        find.descendant(
+          of: section(),
+          matching: find.byType(DetailSectionHeader),
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.byTooltip(en.taskDetailClose));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan the trip').first);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        inSheet(
-          find.descendant(
-            of: find.byKey(const ValueKey('add-relation')),
-            matching: find.byType(DetailPageRow),
-          ),
-        ),
-      );
-      expect(
-        find.descendant(of: addCard(), matching: find.byType(RelationRow)),
-        findsNothing,
-      );
+      await tester.ensureVisible(inSheet(addRow()));
       expect(
         tester.getTopLeft(rowOf('Get a visa')).dy,
-        lessThan(tester.getTopLeft(addCard()).dy),
+        lessThan(tester.getTopLeft(inSheet(addRow())).dy),
       );
     });
 

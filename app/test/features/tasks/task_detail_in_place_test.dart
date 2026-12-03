@@ -673,11 +673,9 @@ void main() {
     );
     expect(control.onChanged, isNull);
     expect(control.readOnly, isTrue);
-    final related = tester.widget<RelatedTasksSection>(
-      inSheet(find.byType(RelatedTasksSection)),
-    );
-    expect(related.onAdd, isNull);
-    expect(related.onRemove, isNull);
+    // This fork: with nothing to show or add, the page's card leaves the
+    // relations out.
+    expect(inSheet(find.byType(RelatedTasksSection)), findsNothing);
     semantics.dispose();
   });
 

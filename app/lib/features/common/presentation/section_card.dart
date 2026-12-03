@@ -174,17 +174,58 @@ class SectionCardItem extends StatelessWidget {
       // last keeps its place in the tree and so its state.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          child,
-          if (!last)
-            Divider(
-              height: 1,
-              indent: 16,
-              endIndent: 16,
-              color: sectionCardDividerColor(colors),
-            ),
-        ],
+        children: [child, if (!last) const SectionCardDivider()],
       ),
     );
   }
+}
+
+/// The thin line between a section card's rows.
+class SectionCardDivider extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    indent: 16,
+    endIndent: 16,
+    color: sectionCardDividerColor(Theme.of(context).colorScheme),
+  );
+}
+
+/// This fork: a group of rows that takes one row of a [SectionCard], such
+/// as a section with its heading on the task page's single card: the
+/// card's dividers between them, its background and corners from the
+/// card's row around it. A row's own key keeps its place, as in the card.
+class SectionCardRows extends StatelessWidget {
+  const new({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i++)
+        _GroupRow(
+          key: _slotKey(children[i]),
+          last: i == children.length - 1,
+          child: children[i],
+        ),
+    ],
+  );
+}
+
+class _GroupRow extends StatelessWidget {
+  const new({required this.child, required this.last, super.key});
+
+  final Widget child;
+  final bool last;
+
+  // Also around the last row, as in [SectionCardItem].
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [child, if (!last) const SectionCardDivider()],
+  );
 }

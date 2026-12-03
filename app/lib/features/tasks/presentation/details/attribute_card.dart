@@ -14,7 +14,8 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart'
 import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// The attribute card's rows for the sheet's list, none when the card
-/// would be empty: a gap, then the card with the task's dates, priority,
+/// would be empty. This fork: no gap and no card of its own, but the
+/// first row of the task page's single card, with the task's dates, priority,
 /// progress, repeat, reminders, labels and assignees, and last the
 /// [AddAttributeLine] for what is unset and has its callback. The due date,
 /// priority and reminder rows are buttons where their callback is set; the
@@ -225,8 +226,11 @@ List<Widget> attributeSection(
         );
   if (attributes.isEmpty && footer == null) return const [];
   return [
-    const SizedBox(height: 20),
-    _AttributeCard(attributes: attributes, footer: footer),
+    _AttributeCard(
+      key: const ValueKey('attributes'),
+      attributes: attributes,
+      footer: footer,
+    ),
   ];
 }
 
@@ -234,7 +238,7 @@ List<Widget> attributeSection(
 /// wide as the widest name on one line, so that they line up and go from
 /// side by side to stacked together; [footer] is its last row.
 class _AttributeCard extends StatelessWidget {
-  const new({required this.attributes, this.footer});
+  const new({required this.attributes, this.footer, super.key});
 
   final List<_Attribute> attributes;
   final Widget? footer;
@@ -268,7 +272,8 @@ class _AttributeCard extends StatelessWidget {
         .ceilToDouble();
     return _NameColumn(
       width: width,
-      child: SectionCard(children: [...attributes, ?footer]),
+      // This fork: rows of the page's card, see above.
+      child: SectionCardRows(children: [...attributes, ?footer]),
     );
   }
 }

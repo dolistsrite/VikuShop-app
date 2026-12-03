@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
-import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_row_content.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_header.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
@@ -13,6 +12,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_row_parts.dart';
 /// checklist's progress and, once there is a description, Edit; then the
 /// card with the description, or Add description. [onEdit] opens the
 /// editor; null where the description may not be changed.
+///
+/// This fork: no card of their own, but rows of the task page's single
+/// card.
 List<Widget> descriptionSection({
   required Task task,
   required ValueChanged<String> onLink,
@@ -23,23 +25,26 @@ List<Widget> descriptionSection({
 }) => [
   // This fork: the heading only over a description; without one the card
   // with Add description stands alone, as MS To Do's note row.
-  if (hasDescription(task)) _DescriptionHeader(task: task, onEdit: onEdit),
-  SectionCard(
-    children: [
-      _Description(
-        task: task,
-        onLink: onLink,
-        onTaskLink: onTaskLink,
-        onAdd: onEdit,
-        onToggleTaskItem: onToggleTaskItem,
-        attachments: attachments,
-      ),
-    ],
+  if (hasDescription(task))
+    _DescriptionHeader(
+      key: const ValueKey('description-heading'),
+      task: task,
+      onEdit: onEdit,
+    ),
+  // This fork: keeps its place among the card's rows, whose number changes.
+  _Description(
+    key: const ValueKey('description'),
+    task: task,
+    onLink: onLink,
+    onTaskLink: onTaskLink,
+    onAdd: onEdit,
+    onToggleTaskItem: onToggleTaskItem,
+    attachments: attachments,
   ),
 ];
 
 class _DescriptionHeader extends StatelessWidget {
-  const new({required this.task, required this.onEdit});
+  const new({required this.task, required this.onEdit, super.key});
 
   final Task task;
   final VoidCallback? onEdit;
@@ -51,6 +56,7 @@ class _DescriptionHeader extends StatelessWidget {
     final onEdit = this.onEdit;
     return DetailSectionHeader(
       title: l10n.taskDetailDescription,
+      inCard: true,
       trailing: checklist.total > 0
           ? ChecklistSummary(statistics: checklist, style: null)
           : null,
@@ -79,6 +85,7 @@ class _Description extends StatefulWidget {
     required this.onAdd,
     required this.onToggleTaskItem,
     required this.attachments,
+    super.key,
   });
 
   final Task task;
