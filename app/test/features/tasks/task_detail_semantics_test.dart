@@ -48,7 +48,7 @@ void main() {
       node.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder);
 
   testWidgets('the attribute card starts with the due date, and Labels is a '
-      'node of its own after the rows above it, holding its buttons', (
+      'node of its own before the priority, holding its buttons', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -68,7 +68,8 @@ void main() {
     final priority = tester.getSemantics(
       inSheet(find.text(en.taskDetailPriority)),
     );
-    expect(rows.indexOf(labels), greaterThan(rows.indexOf(priority)));
+    // This fork: labels come before the priority, by use.
+    expect(rows.indexOf(labels), lessThan(rows.indexOf(priority)));
     // This fork: the row itself changes the labels.
     expect(
       labels,

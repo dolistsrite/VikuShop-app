@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/widgets/adaptive_navigation_bar.dart';
 import 'package:vikunja_mobile/features/projects/presentation/projects_screen.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/attachments_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attribute_editors.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -159,6 +160,35 @@ void main() {
         reason: name,
       );
     }
+  });
+
+  testWidgets('a bare task lists its add rows by use: due date, start date, '
+      'label, priority, and the attachments above the description', (
+    tester,
+  ) async {
+    await openDetail(tester, 'Bare task');
+
+    final sheet = find.byType(TaskDetailSheet);
+    double top(Finder row) => tester.getTopLeft(row.first).dy;
+    Finder addRow(String name) => find.descendant(
+      of: find.descendant(of: sheet, matching: find.byType(AddAttributeLine)),
+      matching: find.widgetWithText(DetailPageRow, name),
+    );
+    final tops = [
+      for (final name in [
+        en.taskDetailDueDate,
+        en.taskDetailStartDate,
+        en.taskDetailAddLineLabel,
+        en.taskDetailPriority,
+      ])
+        top(addRow(name)),
+    ];
+    expect([...tops]..sort(), tops);
+    expect(tops.toSet(), hasLength(4));
+    expect(
+      top(find.byType(TaskAttachmentsSection)),
+      lessThan(top(find.byKey(const ValueKey('add-description')))),
+    );
   });
 
   testWidgets('the close button dismisses the sheet', (tester) async {

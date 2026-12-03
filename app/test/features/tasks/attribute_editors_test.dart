@@ -1352,6 +1352,7 @@ void main() {
 
     AddAttributeLine all() => AddAttributeLine(
       onDueDate: () => tapped.add('due'),
+      onStartDate: () => tapped.add('start'),
       onPriority: () => tapped.add('priority'),
       onReminder: () => tapped.add('reminder'),
       onLabel: () => tapped.add('label'),
@@ -1364,25 +1365,28 @@ void main() {
 
       final shown = [
         en.taskDetailDueDate,
+        en.taskDetailStartDate,
+        en.taskDetailAddLineLabel,
         en.taskDetailPriority,
         en.taskDetailAddLineReminder,
-        en.taskDetailAddLineLabel,
       ];
       final spoken = [
         en.taskDetailAddDueDate,
+        en.taskDetailAddStartDate,
+        en.taskEditAddLabel,
         en.taskDetailAddPriority,
         en.taskEditAddReminder,
-        en.taskEditAddLabel,
       ];
       const icons = [
         Icons.calendar_today_outlined,
+        Icons.play_arrow_outlined,
+        Icons.label_outline,
         Icons.flag_outlined,
         Icons.alarm_outlined,
-        Icons.label_outline,
       ];
       final buttons = find.byType(DetailPageRow);
-      expect(buttons, findsNWidgets(4));
-      for (var i = 0; i < 4; i++) {
+      expect(buttons, findsNWidgets(5));
+      for (var i = 0; i < 5; i++) {
         final button = buttons.at(i);
         expect(
           find.descendant(of: button, matching: find.text(shown[i])),
@@ -1400,7 +1404,7 @@ void main() {
         expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
         await tester.tap(button);
       }
-      expect(tapped, ['due', 'priority', 'reminder', 'label']);
+      expect(tapped, ['due', 'start', 'label', 'priority', 'reminder']);
       semantics.dispose();
     });
 
@@ -1452,6 +1456,7 @@ void main() {
       for (final l10n in [en, de]) {
         for (final (shown, spoken) in [
           (l10n.taskDetailDueDate, l10n.taskDetailAddDueDate),
+          (l10n.taskDetailStartDate, l10n.taskDetailAddStartDate),
           (l10n.taskDetailPriority, l10n.taskDetailAddPriority),
           (l10n.taskDetailAddLineReminder, l10n.taskEditAddReminder),
           (l10n.taskDetailAddLineLabel, l10n.taskEditAddLabel),

@@ -10437,6 +10437,10 @@
   "@taskDetailChangeStartDate": {
     "description": "Screen reader: the tap hint of the start-date row in the task sheet, which opens the edit page at the start date. Screen readers say it after 'Double tap to'."
   },
+  "taskDetailAddStartDate": "Add start date",
+  "@taskDetailAddStartDate": {
+    "description": "Screen reader: spoken label of the start-date button in the add rows of the task page, which shows taskDetailStartDate."
+  },
   "taskDetailChangeEndDate": "Change end date",
   "@taskDetailChangeEndDate": {
     "description": "Screen reader: the tap hint of the end-date row in the task sheet, which opens the edit page at the end date. Screen readers say it after 'Double tap to'."

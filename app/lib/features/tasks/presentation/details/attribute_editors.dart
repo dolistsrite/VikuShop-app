@@ -594,6 +594,7 @@ class _TaskRemindersSheetState extends ConsumerState<TaskRemindersSheet> {
 class AddAttributeLine extends StatelessWidget {
   const new({
     this.onDueDate,
+    this.onStartDate,
     this.onPriority,
     this.onReminder,
     this.onLabel,
@@ -602,6 +603,9 @@ class AddAttributeLine extends StatelessWidget {
   });
 
   final VoidCallback? onDueDate;
+
+  /// This fork: setting the start date, opening the edit page at it.
+  final VoidCallback? onStartDate;
   final VoidCallback? onPriority;
   final VoidCallback? onReminder;
   final VoidCallback? onLabel;
@@ -634,6 +638,21 @@ class AddAttributeLine extends StatelessWidget {
           l10n.taskDetailDueDate,
           l10n.taskDetailAddDueDate,
         ),
+      // This fork: ordered by how often they are used.
+      if (onStartDate case final onPressed?)
+        row(
+          onPressed,
+          Icons.play_arrow_outlined,
+          l10n.taskDetailStartDate,
+          l10n.taskDetailAddStartDate,
+        ),
+      if (onLabel case final onPressed?)
+        row(
+          onPressed,
+          Icons.label_outline,
+          l10n.taskDetailAddLineLabel,
+          l10n.taskEditAddLabel,
+        ),
       if (onPriority case final onPressed?)
         row(
           onPressed,
@@ -647,13 +666,6 @@ class AddAttributeLine extends StatelessWidget {
           Icons.alarm_outlined,
           l10n.taskDetailAddLineReminder,
           l10n.taskEditAddReminder,
-        ),
-      if (onLabel case final onPressed?)
-        row(
-          onPressed,
-          Icons.label_outline,
-          l10n.taskDetailAddLineLabel,
-          l10n.taskEditAddLabel,
         ),
       if (onAssignees case final onPressed?)
         row(

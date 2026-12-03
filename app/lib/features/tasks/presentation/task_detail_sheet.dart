@@ -1619,6 +1619,16 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                           )
                         : null,
                   ),
+                  // This fork: attachments before the description, by use.
+                  TaskAttachmentsSection(
+                    task: task,
+                    details: details,
+                    controller: _details,
+                    writable: descriptionWriter != null && !readOnly,
+                    offline: offline,
+                    onMessage: _showMessage,
+                    onMessageAfterClose: _showMessageBelow,
+                  ),
                   ...descriptionSection(
                     task: task,
                     onLink: _openLink,
@@ -1665,15 +1675,6 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         onRetry: () => _retryDetails(task.id),
                       ),
                     ),
-                  TaskAttachmentsSection(
-                    task: task,
-                    details: details,
-                    controller: _details,
-                    writable: descriptionWriter != null && !readOnly,
-                    offline: offline,
-                    onMessage: _showMessage,
-                    onMessageAfterClose: _showMessageBelow,
-                  ),
                   RelatedTasksSection(
                     task: task,
                     projectTitleOf: otherProjectTitle,

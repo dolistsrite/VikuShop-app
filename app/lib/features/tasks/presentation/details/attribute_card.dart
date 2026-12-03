@@ -101,6 +101,30 @@ List<Widget> attributeSection(
         onTap: edit(TaskEditField.endDate),
         tapHint: l10n.taskDetailChangeEndDate,
       ),
+    // This fork: by how often they are used, labels before priority.
+    if (task.labels.isNotEmpty)
+      _Attribute(
+        icon: Icons.label_outline,
+        label: l10n.taskDetailLabels,
+        merge: false,
+        // This fork: the row changes the labels, the pills open their
+        // labels' tasks.
+        onTap: onChangeLabels,
+        tapHint: l10n.taskDetailChangeLabels,
+        value: (alignment) => Wrap(
+          alignment: alignment,
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final label in rowLabels(task.labels))
+              LabelPill(
+                label: label,
+                onTap: () => onOpenLabel(label),
+                compact: true,
+              ),
+          ],
+        ),
+      ),
     if (task.priority != TaskPriority.unset)
       _Attribute(
         icon: Icons.flag_outlined,
@@ -145,29 +169,6 @@ List<Widget> attributeSection(
         tapHint: l10n.taskDetailEditReminders,
         note: remindersNote,
       ),
-    if (task.labels.isNotEmpty)
-      _Attribute(
-        icon: Icons.label_outline,
-        label: l10n.taskDetailLabels,
-        merge: false,
-        // This fork: the row changes the labels, the pills open their
-        // labels' tasks.
-        onTap: onChangeLabels,
-        tapHint: l10n.taskDetailChangeLabels,
-        value: (alignment) => Wrap(
-          alignment: alignment,
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (final label in rowLabels(task.labels))
-              LabelPill(
-                label: label,
-                onTap: () => onOpenLabel(label),
-                compact: true,
-              ),
-          ],
-        ),
-      ),
     if (task.assignees.isNotEmpty)
       _Attribute(
         icon: Icons.people_outline,
@@ -183,6 +184,9 @@ List<Widget> attributeSection(
       ),
   ];
   final addDueDate = task.dueDate == null ? onChangeDueDate : null;
+  final addStartDate = task.startDate == null
+      ? edit(TaskEditField.startDate)
+      : null;
   final addPriority = task.priority == TaskPriority.unset
       ? onChangePriority
       : null;
@@ -193,6 +197,7 @@ List<Widget> attributeSection(
       : null;
   final footer =
       addDueDate == null &&
+          addStartDate == null &&
           addPriority == null &&
           addFirstReminder == null &&
           addLabel == null &&
@@ -200,6 +205,7 @@ List<Widget> attributeSection(
       ? null
       : AddAttributeLine(
           onDueDate: addDueDate,
+          onStartDate: addStartDate,
           onPriority: addPriority,
           onReminder: addFirstReminder,
           onLabel: addLabel,
