@@ -11,7 +11,6 @@ import 'package:vikunja_mobile/features/tasks/application/default_project.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_write_access.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/create/new_task_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/attachments_section.dart';
-import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/relation_row.dart';
@@ -210,20 +209,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(sheetWidget<FavouriteButton>(tester).onChanged, isNull);
-      await scrollSheetTo(tester, inSheet(find.byType(RelatedTasksSection)));
-      final related = sheetWidget<RelatedTasksSection>(tester);
-      expect(related.onAdd, isNull);
-      expect(related.onRemove, isNull);
-      expect(
-        inSheet(
-          find.descendant(
-            of: find.byKey(const ValueKey('add-relation')),
-            matching: find.byType(DetailPageRow),
-          ),
-        ),
-        findsNothing,
-      );
-      expect(sheetWidget<TaskAttachmentsSection>(tester).writable, isFalse);
+      // This fork (since the one-card page): a read-only task without
+      // relations or attachments has nothing to show and nothing to add
+      // there, so the page leaves both sections out instead of building
+      // them empty. Absent sections offer nothing.
+      await scrollSheetTo(tester, find.text(en.commentsReadOnlyNote));
+      expect(inSheet(find.byType(RelatedTasksSection)), findsNothing);
+      expect(inSheet(find.byKey(const ValueKey('add-relation'))), findsNothing);
+      expect(inSheet(find.byType(TaskAttachmentsSection)), findsNothing);
     });
 
     testWidgets('the task sheet follows the stored permission over what an '
