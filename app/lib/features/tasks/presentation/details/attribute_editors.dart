@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -368,8 +369,20 @@ Future<void> editTaskDate(
     (true, final moment?, null, final endFor?) => endFor(moment).toUtc(),
     _ => null,
   };
+  // This fork (#73): a start removed takes along an end still on the
+  // Sunday after it, as #65 sets it; an end set by hand stays.
+  final endGoes = switch ((start, moment, row.startDate, row.endDate)) {
+    (true, null, final oldStart?, final end?) => toTheMinute(
+      end,
+    )!.isAtSameMomentAs(sundayAfter(oldStart)),
+    _ => false,
+  };
   final after = start
-      ? (due: row.dueDate, start: utc, end: autoEnd ?? row.endDate)
+      ? (
+          due: row.dueDate,
+          start: utc,
+          end: endGoes ? null : autoEnd ?? row.endDate,
+        )
       : (due: row.dueDate, start: row.startDate, end: utc);
   final merges =
       remindersCoincide(row.reminders, after) &&
@@ -390,7 +403,7 @@ Future<void> editTaskDate(
   }
   final queued = await write(
     row.id,
-    autoEnd == null
+    autoEnd == null && !endGoes
         ? changeTo(utc)
         : TaskChanges(
             startDate: _dateChange(utc),
@@ -408,7 +421,9 @@ Future<void> editTaskDate(
         null when start => l10n.taskStartDateChanged(format(moment)),
         null => l10n.taskEndDateChanged(format(moment)),
       };
-  final removed = start
+  final removed = endGoes
+      ? l10n.taskDetailStartAndEndDateRemoved
+      : start
       ? l10n.taskDetailStartDateRemoved
       : l10n.taskDetailEndDateRemoved;
   if (messenger == null || !messenger.mounted) {
@@ -435,11 +450,13 @@ Future<void> editTaskDate(
           label: l10n.undo,
           onPressed: () {
             unawaited(HapticFeedback.selectionClick());
-            final undo = autoEnd == null
+            final undo = autoEnd == null && !endGoes
                 ? changeTo(dateOf(before))
                 : TaskChanges(
                     startDate: _dateChange(before.startDate),
-                    endDate: _dateChange(null),
+                    // Back to none after an auto end, to the one taken
+                    // along after #73.
+                    endDate: _dateChange(before.endDate),
                   );
             unawaited(
               saveLocalChangeIn(

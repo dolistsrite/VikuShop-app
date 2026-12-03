@@ -10631,6 +10631,10 @@
       }
     }
   },
+  "taskDetailStartAndEndDateRemoved": "Start and end removed",
+  "@taskDetailStartAndEndDateRemoved": {
+    "description": "Snackbar after Clear start date on the task page removed the start date and with it the end date that was still the automatic one (the Sunday after the start, 23:59), with an Undo action that restores both; where no snackbar can show, screen readers say it."
+  },
   "taskDetailStartDateRemoved": "Start date removed",
   "@taskDetailStartDateRemoved": {
     "description": "Snackbar after Clear start date (taskEditClearStartDate) in the start-date choices of the task page removed a task's start date, with an Undo action; where no snackbar can show, screen readers say it."

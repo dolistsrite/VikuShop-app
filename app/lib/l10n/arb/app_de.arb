@@ -10455,6 +10455,7 @@
   "storeViewValidToday": "Gültig heute",
   "smartListAllOpen": "Alle offenen",
   "smartListAssignedToMe": "Mir zugewiesen",
+  "taskDetailStartAndEndDateRemoved": "Start und Ende entfernt",
   "taskDetailStartDateRemoved": "Startdatum entfernt",
   "@taskDetailStartDateRemoved": {
     "description": "Snackbar after Clear start date (taskEditClearStartDate) in the start-date choices of the task page removed a task's start date, with an Undo action; where no snackbar can show, screen readers say it."
