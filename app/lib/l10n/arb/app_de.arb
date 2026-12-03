@@ -10494,5 +10494,13 @@
   "taskDetailAssigneesChanged": "Zuweisungen geändert",
   "@taskDetailAssigneesChanged": {
     "description": "Screen reader: said after Done in the assignee picker opened from the task sheet changed the task's assignees."
-  }
+  },
+  "relationRowActions": "Aktionen für {title}",
+  "subtaskMenuDelete": "Löschen",
+  "subtaskMenuStart": "Start setzen",
+  "subtaskMenuEnd": "Ende setzen",
+  "subtaskMenuLabels": "Labels ändern",
+  "subtaskMenuMove": "Zu anderer Hauptaufgabe verschieben",
+  "subtaskMenuDetach": "Als eigene Aufgabe lösen",
+  "subtaskMoveTitle": "Verschieben zu"
 }

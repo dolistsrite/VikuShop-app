@@ -103,6 +103,7 @@ class ParentTasksBlock extends StatelessWidget {
     required this.parents,
     required this.onOpen,
     this.onRemove,
+    this.actionsOf,
     this.projectTitleOf,
     super.key,
   });
@@ -110,6 +111,10 @@ class ParentTasksBlock extends StatelessWidget {
   final List<Task> parents;
   final ValueChanged<Task> onOpen;
   final ValueChanged<Task>? onRemove;
+
+  /// This fork (#83): the parent row's ⋮ menu, in place of [onRemove]'s
+  /// button.
+  final List<RelationRowAction> Function(Task parent)? actionsOf;
   final String? Function(Task parent)? projectTitleOf;
 
   @override
@@ -130,6 +135,7 @@ class ParentTasksBlock extends StatelessWidget {
                   projectTitle: projectTitleOf?.call(parent),
                   onOpen: () => onOpen(parent),
                   onRemove: onRemove == null ? null : () => onRemove(parent),
+                  actions: actionsOf?.call(parent),
                   // This fork: an icon in a 48 dp box, as the page's other
                   // rows, so that the title begins at their text edge.
                   leading: SizedBox.square(

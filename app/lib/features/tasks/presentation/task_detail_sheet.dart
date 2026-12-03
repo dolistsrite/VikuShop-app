@@ -80,6 +80,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/related_tasks_section.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/relations/relation_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/subtasks_section.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/task_relations_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/rich_text/rich_link_actions.dart';
@@ -1073,6 +1074,102 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     );
   }
 
+  /// This fork (#83): a subtask row's ⋮ menu, in the order the user asked
+  /// for. A subtask the user may not change offers only to let it go,
+  /// which changes [task]. Its done control and its opening stay on the row.
+  List<RelationRowAction> _subtaskActions(
+    TaskRepository changer,
+    Task task,
+    Task subtask, {
+    required bool readOnly,
+  }) {
+    final l10n = context.l10n;
+    void inPlace(Future<void> Function() edit) => unawaited(_editInPlace(edit));
+    void editDate(TaskDateField field) => inPlace(
+      () => editTaskDate(
+        context,
+        repository: changer,
+        task: subtask,
+        field: field,
+        now: ref.read(clockProvider)(),
+        display: ref.read(displaySettingsProvider),
+        // As on the task page (#65).
+        endAfterStart:
+            field == TaskDateField.start &&
+                ref.read(autoEndOnSundayInEffectProvider)
+            ? sundayAfter
+            : null,
+      ),
+    );
+    return [
+      if (!readOnly) ...[
+        (
+          label: l10n.subtaskMenuDelete,
+          icon: Icons.delete_outline,
+          onSelected: () =>
+              unawaited(_actions.delete(changer, subtask, subtask: true)),
+        ),
+        (
+          label: l10n.subtaskMenuStart,
+          icon: Icons.event_available_outlined,
+          onSelected: () => editDate(TaskDateField.start),
+        ),
+        (
+          label: l10n.subtaskMenuEnd,
+          icon: Icons.event_busy_outlined,
+          onSelected: () => editDate(TaskDateField.end),
+        ),
+        (
+          label: l10n.subtaskMenuLabels,
+          icon: Icons.label_outline,
+          onSelected: () => inPlace(
+            () => editLabels(context, repository: changer, task: subtask),
+          ),
+        ),
+        (
+          label: l10n.subtaskMenuMove,
+          icon: Icons.drive_file_move_outline,
+          onSelected: () => unawaited(_moveSubtask(changer, task, subtask)),
+        ),
+      ],
+      (
+        label: l10n.subtaskMenuDetach,
+        icon: Icons.link_off,
+        onSelected: () => unawaited(
+          _removeRelation(changer, task, TaskRelationKind.subtask, subtask),
+        ),
+      ),
+    ];
+  }
+
+  /// This fork (#83): [subtask] from [parent] to another task that is no
+  /// subtask itself, in one write of the subtask's relations.
+  Future<void> _moveSubtask(
+    TaskRepository repository,
+    Task parent,
+    Task subtask,
+  ) async {
+    await _dropFieldFocus();
+    if (!mounted) return;
+    final newParent = await pickNewParent(
+      context,
+      subtask: ref.read(taskByIdProvider(subtask.id)).value ?? subtask,
+    );
+    if (newParent == null || newParent == parent.id || !mounted) return;
+    await _save(
+      'Moving a subtask',
+      () => repository.updateTask(
+        subtask.id,
+        TaskChanges(
+          relations: RelationChange(
+            removed: {TaskRelationRef(TaskRelationKind.parentTask, parent.id)},
+            added: {TaskRelationRef(TaskRelationKind.parentTask, newParent)},
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The server removes both directions of the relation.
   Future<void> _removeRelation(
     TaskRepository repository,
@@ -1526,16 +1623,23 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       parents: inCreationOrder(task.parentTasks),
                       projectTitleOf: otherProjectTitle,
                       onOpen: _open,
-                      onRemove: changer == null
+                      // This fork (#83): a menu of one, as the subtasks'.
+                      actionsOf: changer == null
                           ? null
-                          : (parent) => unawaited(
-                              _removeRelation(
-                                changer,
-                                task,
-                                TaskRelationKind.parentTask,
-                                parent,
+                          : (parent) => [
+                              (
+                                label: l10n.subtaskMenuDetach,
+                                icon: Icons.link_off,
+                                onSelected: () => unawaited(
+                                  _removeRelation(
+                                    changer,
+                                    task,
+                                    TaskRelationKind.parentTask,
+                                    parent,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                     ),
                   if (task.subtasks.isNotEmpty ||
                       (changer != null && !isSubtask))
@@ -1562,15 +1666,14 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                               ),
                             ),
                       isReadOnly: subtaskReadOnly,
-                      onRemove: changer == null
+                      // This fork (#83): a menu in place of the bare remove.
+                      actionsOf: changer == null
                           ? null
-                          : (subtask) => unawaited(
-                              _removeRelation(
-                                changer,
-                                task,
-                                TaskRelationKind.subtask,
-                                subtask,
-                              ),
+                          : (subtask) => _subtaskActions(
+                              changer,
+                              task,
+                              subtask,
+                              readOnly: subtaskReadOnly(subtask),
                             ),
                       onAdd: changer == null || isSubtask
                           ? null

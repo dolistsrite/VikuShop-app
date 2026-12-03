@@ -10684,5 +10684,21 @@
   "taskDetailAssigneesChanged": "Assignees changed",
   "@taskDetailAssigneesChanged": {
     "description": "Screen reader: said after Done in the assignee picker opened from the task sheet changed the task's assignees."
-  }
+  },
+  "relationRowActions": "Actions for {title}",
+  "@relationRowActions": {"description": "Screen reader and tooltip: the ⋮ button of a subtask or parent-task row on the task page, which opens a drop-down menu of actions for that task.", "placeholders": {"title": {"type": "String"}}},
+  "subtaskMenuDelete": "Delete",
+  "@subtaskMenuDelete": {"description": "Entry of a subtask row's ⋮ menu on the task page: deletes the subtask, after a confirmation, with Undo."},
+  "subtaskMenuStart": "Set start",
+  "@subtaskMenuStart": {"description": "Entry of a subtask row's ⋮ menu on the task page: opens the start-date choices for the subtask."},
+  "subtaskMenuEnd": "Set end",
+  "@subtaskMenuEnd": {"description": "Entry of a subtask row's ⋮ menu on the task page: opens the end-date choices for the subtask."},
+  "subtaskMenuLabels": "Change labels",
+  "@subtaskMenuLabels": {"description": "Entry of a subtask row's ⋮ menu on the task page: opens the label picker for the subtask."},
+  "subtaskMenuMove": "Move to another task",
+  "@subtaskMenuMove": {"description": "Entry of a subtask row's ⋮ menu on the task page: picks another parent task for the subtask."},
+  "subtaskMenuDetach": "Make it a task of its own",
+  "@subtaskMenuDetach": {"description": "Entry of the ⋮ menu of a subtask row (and of the parent-task row on a subtask's page): removes the parent-subtask relation, after a confirmation, so the task stands alone."},
+  "subtaskMoveTitle": "Move to",
+  "@subtaskMoveTitle": {"description": "Title of the page that picks a new parent task for a subtask (subtaskMenuMove)."}
 }

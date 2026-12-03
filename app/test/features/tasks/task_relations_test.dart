@@ -573,13 +573,16 @@ void main() {
     ) async {
       await openDetail(tester, 'Plan the trip');
 
+      // This fork (#83): through the row's menu.
       await tapVisible(
         tester,
         find.descendant(
           of: rowOf('Book flights'),
-          matching: find.byTooltip(en.taskRelationRemove),
+          matching: find.byTooltip(en.relationRowActions('Book flights')),
         ),
       );
+      await tester.tap(find.text(en.subtaskMenuDetach));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(en.taskRelationRemoveConfirm));
       await tester.pumpAndSettle();
 
