@@ -60,6 +60,8 @@ class RelatedTasksSection extends StatelessWidget {
             DetailSectionHeader(
               title: l10n.taskDetailRelatedTasks,
               inCard: true,
+              // This fork: as the Add relation row below.
+              icon: Icons.account_tree_outlined,
             ),
           for (final (kind, others) in groups) ...[
             Padding(

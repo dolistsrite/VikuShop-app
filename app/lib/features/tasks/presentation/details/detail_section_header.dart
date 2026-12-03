@@ -11,6 +11,7 @@ class DetailSectionHeader extends StatelessWidget {
     this.trailing,
     this.actions = const [],
     this.inCard = false,
+    this.icon,
     super.key,
   });
 
@@ -22,19 +23,40 @@ class DetailSectionHeader extends StatelessWidget {
   /// dividers' inset instead of over a card.
   final bool inCard;
 
+  /// This fork: in the card, the section's icon, as its add row shows it.
+  /// With it the heading keeps that row's look (`DetailPageRow`: the icon
+  /// in a 48 dp box, the name in its font at the text edge), so the row
+  /// does not change its look when the first item comes.
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final trailing = this.trailing;
+    final icon = inCard ? this.icon : null;
     return Padding(
-      padding: inCard
+      padding: icon != null
+          // This fork: as a DetailPageRow.
+          ? EdgeInsetsDirectional.only(start: 4, end: actions.isEmpty ? 16 : 4)
+          : inCard
           ? EdgeInsetsDirectional.fromSTEB(16, 8, actions.isEmpty ? 16 : 4, 8)
-          : EdgeInsetsDirectional.fromSTEB(20, 16, actions.isEmpty ? 20 : 8, 4),
+          // This fork: over a card at the start of its rows' icons (the
+          // card 16 dp in, the icon 16 dp into it), not 20 dp in.
+          : EdgeInsetsDirectional.fromSTEB(32, 16, actions.isEmpty ? 20 : 8, 4),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 32),
+        constraints: BoxConstraints(
+          minHeight: icon != null ? kMinInteractiveDimension : 32,
+        ),
         child: Row(
           children: [
+            if (icon != null) ...[
+              SizedBox.square(
+                dimension: kMinInteractiveDimension,
+                child: Icon(icon, color: colors.primary),
+              ),
+              const SizedBox(width: 4),
+            ],
             Expanded(
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -45,10 +67,17 @@ class DetailSectionHeader extends StatelessWidget {
                     container: true,
                     header: true,
                     headingLevel: 2,
-                    child: Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: colors.primary,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: icon != null ? 4 : 0,
+                      ),
+                      child: Text(
+                        title,
+                        style:
+                            (icon != null
+                                    ? theme.textTheme.bodyLarge
+                                    : theme.textTheme.titleSmall)
+                                ?.copyWith(color: colors.primary),
                       ),
                     ),
                   ),

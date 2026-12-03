@@ -467,6 +467,8 @@ class _TaskAttachmentsSectionState
                 DetailSectionHeader(
                   title: l10n.taskDetailAttachments,
                   inCard: true,
+                  // This fork: as the Add attachment row below.
+                  icon: Icons.attach_file,
                 ),
               ...rows,
               if (canChange)

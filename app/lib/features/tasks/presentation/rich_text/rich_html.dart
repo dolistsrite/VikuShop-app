@@ -21,6 +21,7 @@ class RichHtml extends ConsumerStatefulWidget {
     this.projectId,
     this.replyAuthorOf,
     this.attachments,
+    this.textInset = 0,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class RichHtml extends ConsumerStatefulWidget {
   /// for a small image named here, and a file named here as something
   /// other than an image is never asked for.
   final List<TaskAttachment>? attachments;
+
+  /// This fork: see [RichTextView.textInset].
+  final double textInset;
 
   @override
   ConsumerState<RichHtml> createState() => _RichHtmlState();
@@ -80,6 +84,7 @@ class _RichHtmlState extends ConsumerState<RichHtml> {
       projectId: widget.projectId,
       replyAuthorOf: widget.replyAuthorOf,
       attachments: widget.attachments,
+      textInset: widget.textInset,
     );
   }
 }

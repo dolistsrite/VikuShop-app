@@ -57,6 +57,8 @@ class _DescriptionHeader extends StatelessWidget {
     return DetailSectionHeader(
       title: l10n.taskDetailDescription,
       inCard: true,
+      // This fork: as the Add description row it replaces.
+      icon: Icons.notes,
       trailing: checklist.total > 0
           ? ChecklistSummary(statistics: checklist, style: null)
           : null,
@@ -131,7 +133,9 @@ class _DescriptionState extends State<_Description> {
           );
     if (!hasDescription(task)) return empty;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      // This fork: the text at the card's text edge (56 dp, as its rows'),
+      // a checklist's boxes in the icon column before it, 4 dp in.
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 16, 16),
       child: SelectionArea(
         key: _selectionArea,
         onSelectionChanged: (content) =>
@@ -150,6 +154,7 @@ class _DescriptionState extends State<_Description> {
             style: theme.textTheme.bodyLarge,
             projectId: task.projectId,
             attachments: widget.attachments,
+            textInset: kMinInteractiveDimension + 4,
             empty: empty,
           ),
         ),

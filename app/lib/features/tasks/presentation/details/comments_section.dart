@@ -246,6 +246,8 @@ class _CommentsHeader extends StatelessWidget {
     return DetailSectionHeader(
       title: count > 0 ? l10n.taskDetailComments(count) : l10n.commentsHeading,
       inCard: true,
+      // This fork: as the comments' row it replaces.
+      icon: Icons.chat_bubble_outline,
       trailing: state.shown && state.comments.isNotEmpty
           ? Semantics(
               hint: l10n.commentsChangeOrder,

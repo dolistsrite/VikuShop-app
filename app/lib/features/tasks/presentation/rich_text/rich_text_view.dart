@@ -49,6 +49,7 @@ class RichTextView extends ConsumerStatefulWidget {
     this.projectId,
     this.replyAuthorOf,
     this.attachments,
+    this.textInset = 0,
     super.key,
   });
 
@@ -76,6 +77,11 @@ class RichTextView extends ConsumerStatefulWidget {
   /// for a small image named here, and a file named here as something
   /// other than an image is never asked for.
   final List<TaskAttachment>? attachments;
+
+  /// This fork: an icon column before the text. Every top-level block
+  /// starts after it, but a top-level checklist's boxes stand in it, 48 dp
+  /// at its start, so that the items' text starts at the same edge.
+  final double textInset;
 
   @override
   ConsumerState<RichTextView> createState() => _RichTextViewState();
@@ -195,13 +201,30 @@ class _RichTextViewState extends ConsumerState<RichTextView> {
       listed: _listed,
       automatic: _automatic,
     );
-    return renderer.column(
-      renderer.blocks(
-        widget.document.blocks,
-        _BlockStyle(text: widget.style ?? theme.textTheme.bodyMedium!),
-      ),
-      spacing: 8,
+    final style = _BlockStyle(
+      text: widget.style ?? theme.textTheme.bodyMedium!,
     );
+    final inset = widget.textInset;
+    if (inset <= 0) {
+      return renderer.column(
+        renderer.blocks(widget.document.blocks, style),
+        spacing: 8,
+      );
+    }
+    // This fork: see [RichTextView.textInset].
+    return renderer.column([
+      for (final block in widget.document.blocks)
+        if (block is RichTaskList)
+          renderer.column([
+            for (final item in block.items)
+              renderer.taskItem(item, style, 0, gutter: inset),
+          ])
+        else
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: inset),
+            child: renderer.block(block, style, 0),
+          ),
+    ], spacing: 8);
   }
 }
 
@@ -504,7 +527,15 @@ final class _Renderer {
   /// follows on its own. When the text holds something else to tap, the
   /// checkbox is a node of its own, named by the text, so the two taps stay
   /// apart.
-  Widget taskItem(RichTaskItem item, _BlockStyle style, int listDepth) {
+  ///
+  /// This fork: with a [gutter] the box stands in a column that wide, 48 dp
+  /// at its start, and the text and a nested list start after it.
+  Widget taskItem(
+    RichTaskItem item,
+    _BlockStyle style,
+    int listDepth, {
+    double gutter = 0,
+  }) {
     final own = item.blocks.where((block) => !_isList(block)).toList();
     final nested = item.blocks.where(_isList).toList();
     final itemStyle = style.copyWith(struck: item.checked || style.struck);
@@ -527,11 +558,15 @@ final class _Renderer {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 20,
+                width: gutter > 0 ? _checkboxTapTarget : 20,
                 height: lineHeight,
                 child: ExcludeSemantics(child: icon),
               ),
-              const SizedBox(width: 6),
+              SizedBox(
+                width: gutter > 0
+                    ? math.max(0, gutter - _checkboxTapTarget)
+                    : 6,
+              ),
               Expanded(child: text),
             ],
           ),
@@ -555,6 +590,9 @@ final class _Renderer {
         ),
         child: text,
       );
+      final besideGap = gutter > _checkboxTapTarget
+          ? SizedBox(width: gutter - _checkboxTapTarget)
+          : null;
       row = _hasTapTargets(own)
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -566,6 +604,7 @@ final class _Renderer {
                   onTap: toggle,
                   child: checkbox,
                 ),
+                ?besideGap,
                 Expanded(child: textBeside),
               ],
             )
@@ -577,6 +616,7 @@ final class _Renderer {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     checkbox,
+                    ?besideGap,
                     Expanded(child: textBeside),
                   ],
                 ),
@@ -587,7 +627,7 @@ final class _Renderer {
       row,
       if (nested.isNotEmpty)
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 26),
+          padding: EdgeInsetsDirectional.only(start: gutter > 0 ? gutter : 26),
           child: column(blocks(nested, style, listDepth: listDepth + 1)),
         ),
     ]);
