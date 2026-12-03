@@ -141,7 +141,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
               ])
                 if (!_kinds.contains(kind))
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                     child: Text(
                       hint,
                       style: theme.textTheme.bodySmall?.copyWith(

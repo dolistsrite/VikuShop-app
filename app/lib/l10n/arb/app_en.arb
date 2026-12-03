@@ -3117,11 +3117,11 @@
     "description": "Switch on the add-relation sheet that also lists done tasks."
   },
   "addRelationNoMatches": "No matching tasks",
-  "addRelationNoSubtask": "One level of subtasks only: this task cannot get a subtask.",
+  "addRelationNoSubtask": "One level only: no subtask possible.",
   "@addRelationNoSubtask": {
     "description": "Grey hint on the add-relation sheet when the kind Subtask is not offered because the task is a subtask itself."
   },
-  "addRelationNoParent": "One level of subtasks only: this task cannot get a parent task.",
+  "addRelationNoParent": "One level only: no parent task possible.",
   "@addRelationNoParent": {
     "description": "Grey hint on the add-relation sheet when the kind Parent task is not offered because the task has subtasks."
   },
