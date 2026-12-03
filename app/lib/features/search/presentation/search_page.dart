@@ -246,7 +246,6 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 label: Text(context.l10n.projectShowDoneChip),
                 selected: _showDone,
                 // The chip's fill says whether it is on.
-                showCheckmark: false,
                 onSelected: (selected) => setState(() => _showDone = selected),
               ),
             ),

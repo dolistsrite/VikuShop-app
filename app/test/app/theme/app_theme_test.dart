@@ -18,6 +18,11 @@ int _distance(Color a, Color b) => [
 ].reduce((x, y) => x > y ? x : y);
 
 void main() {
+  test('this fork: chips show no checkmark; a selected one shows by its '
+      'fill', () {
+    expect(AppTheme.light().chipTheme.showCheckmark, isFalse);
+  });
+
   group('brand scheme', () {
     final light = AppTheme.brandScheme(Brightness.light);
 

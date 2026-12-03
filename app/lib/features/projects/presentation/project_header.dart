@@ -420,7 +420,6 @@ Widget _viewControls(
             visualDensity: compactChipDensity,
             labelPadding: compactChipLabelPadding,
             selected: favoritesFirst || hideNotStarted,
-            showCheckmark: false,
             onSelected: (_) => unawaited(
               _chooseOption(
                 context,

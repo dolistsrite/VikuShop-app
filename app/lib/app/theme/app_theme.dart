@@ -138,6 +138,8 @@ abstract final class AppTheme {
       ),
       // Colour and shape stay with the variant: Card.filled and
       // Card.outlined bring their own.
+      // This fork's chips are plain: a selected one shows by its fill.
+      chipTheme: const ChipThemeData(showCheckmark: false),
       cardTheme: const CardThemeData(margin: EdgeInsets.zero, elevation: 0),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceContainer,

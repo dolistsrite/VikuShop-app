@@ -96,7 +96,6 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
             key: const ValueKey('filter-valid-today'),
             label: Text(l10n.storeViewValidToday),
             selected: _validToday,
-            showCheckmark: false,
             onSelected: (value) => setState(() => _validToday = value),
           ),
           for (final user in people)
@@ -104,7 +103,6 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
               key: ValueKey(('filter-person', user.id)),
               label: Text(user.displayName),
               selected: _person == user.id,
-              showCheckmark: false,
               onSelected: (value) => setState(() {
                 _personChosen = true;
                 _chosenPerson = value ? user.id : null;
