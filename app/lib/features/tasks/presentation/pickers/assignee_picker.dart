@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/features/common/presentation/initials_avatar.dart
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
 import 'package:vikunja_mobile/features/tasks/application/people_search.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/pickers/stable_row_order.dart';
 
 /// Lets the user tick the people of [projectId] to assign, found on the
 /// server or, without a connection, among the people this device knows; a
@@ -72,6 +73,12 @@ class _AssigneePickerState extends ConsumerState<AssigneePicker> {
   /// Set while the last search failed.
   String? _fallbackNotice;
 
+  /// This fork: the rows stay where they first showed, and everyone ticked
+  /// or unticked here stays listed until the query changes, so that a tap
+  /// moves no row.
+  final _order = StableRowOrder<int>();
+  List<User> _touched = const [];
+
   @override
   void initState() {
     super.initState();
@@ -99,7 +106,8 @@ class _AssigneePickerState extends ConsumerState<AssigneePicker> {
   void _onQueryChanged(String query) {
     _debounce?.cancel();
     _debounce = Timer(AssigneePicker.debounce, () => unawaited(_search(query)));
-    setState(() {});
+    // This fork: a new query may hide whom the last one showed.
+    setState(() => _touched = const []);
   }
 
   Future<void> _search(String query) async {
@@ -163,6 +171,7 @@ class _AssigneePickerState extends ConsumerState<AssigneePicker> {
   bool _isSelected(User user) => _selected.any((s) => s.id == user.id);
 
   void _toggle(User user) => setState(() {
+    _touched = _merged(_touched, [user]);
     if (_isSelected(user)) {
       _selected.removeWhere((s) => s.id == user.id);
     } else {
@@ -186,17 +195,21 @@ class _AssigneePickerState extends ConsumerState<AssigneePicker> {
         outage;
     final notice =
         _fallbackNotice ?? (outage ? l10n.assigneePickerOffline : null);
-    final rows = peoplePickerRows(
-      assigned: widget.selected,
-      selected: _selected,
-      found: switch ((answered, offersKnown)) {
-        (true, _) => _merged(_found, filterUsers(_projectPeople, query)),
-        (false, true) => filterUsers(_known, query),
-        // Not everyone this device knows: the server refuses an assignee
-        // without access to the project, and only after Save, as a sync
-        // problem.
-        (false, false) => filterUsers(_projectPeople, query),
-      },
+    // This fork: in a stable order, with whoever was ticked or unticked here.
+    final rows = _order.apply(
+      peoplePickerRows(
+        assigned: widget.selected,
+        selected: _merged(_selected, _touched),
+        found: switch ((answered, offersKnown)) {
+          (true, _) => _merged(_found, filterUsers(_projectPeople, query)),
+          (false, true) => filterUsers(_known, query),
+          // Not everyone this device knows: the server refuses an assignee
+          // without access to the project, and only after Save, as a sync
+          // problem.
+          (false, false) => filterUsers(_projectPeople, query),
+        },
+      ),
+      (user) => user.id,
     );
 
     // Everything under the header scrolls: with the keyboard up, in

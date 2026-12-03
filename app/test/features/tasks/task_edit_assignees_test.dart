@@ -500,8 +500,78 @@ void main() {
       await tester.pump(AssigneePicker.debounce);
       await tester.pumpAndSettle();
 
-      expect(rowNames(tester), ['Carol Writer', 'bob', 'Alice Example']);
+      // This fork: where bob showed before the search, not pinned on top.
+      expect(rowNames(tester), ['Carol Writer', 'Alice Example', 'bob']);
       expect(ticked(tester, 'bob'), isTrue);
+    });
+
+    // This fork: a tap moves no row, so the next tap lands where the finger
+    // expects it.
+    testWidgets('unticking someone the query hides keeps every row in '
+        'place', (tester) async {
+      await openPage(tester);
+      await openPicker(tester);
+
+      await tester.tap(row('bob'));
+      await tester.enterText(searchField(), 'alice');
+      await tester.pump(AssigneePicker.debounce);
+      await tester.pumpAndSettle();
+      final before = rowNames(tester);
+      final aliceAt = tester.getCenter(row('Alice Example'));
+
+      await tester.tap(row('bob'));
+      await tester.pumpAndSettle();
+
+      expect(rowNames(tester), before);
+      expect(ticked(tester, 'bob'), isFalse);
+      expect(tester.getCenter(row('Alice Example')), aliceAt);
+    });
+
+    // This fork.
+    testWidgets('ticking and unticking leave every row in place', (
+      tester,
+    ) async {
+      await openPage(tester);
+      await openPicker(tester);
+      final before = rowNames(tester);
+
+      for (final name in ['bob', 'Carol Writer', 'Alice Example', 'bob']) {
+        await tester.tap(row(name));
+        await tester.pumpAndSettle();
+        expect(rowNames(tester), before);
+      }
+      expect(ticked(tester, 'Carol Writer'), isFalse);
+      expect(ticked(tester, 'Alice Example'), isTrue);
+      expect(ticked(tester, 'bob'), isFalse);
+    });
+
+    // This fork.
+    testWidgets('a later answer keeps the rows already shown in place', (
+      tester,
+    ) async {
+      users = FakeUserRepository(
+        projectUsers: {
+          1: const [alice, bob, dave, carol],
+        },
+        known: const [carol, dave],
+      )..searchFailure = const NetworkFailure(NetworkProblem.unreachable);
+      await openPage(tester);
+      await openPicker(tester);
+      expect(rowNames(tester), ['Carol Writer', 'Dave Known']);
+      await tester.tap(row('Dave Known'));
+      await tester.pumpAndSettle();
+
+      users.searchFailure = null;
+      await tester.enterText(searchField(), ' ');
+      await tester.pump(AssigneePicker.debounce);
+      await tester.pumpAndSettle();
+
+      expect(rowNames(tester), [
+        'Carol Writer',
+        'Dave Known',
+        'Alice Example',
+        'bob',
+      ]);
     });
 
     testWidgets('searches the project the draft moved to and keeps the '

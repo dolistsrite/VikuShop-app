@@ -497,6 +497,31 @@ void main() {
     expect(ticked(tester, 'Finance'), isFalse);
   });
 
+  // This fork: a tap moves no row, so the next tap lands where the finger
+  // expects it.
+  testWidgets('unticking a label this device has no row for keeps every '
+      'row in place', (tester) async {
+    labels = FakeLabelRepository(labels: [finance, garden]);
+    await openPage(tester);
+    await openPicker(tester);
+    List<String> titles() => [
+      for (final tile in tester.widgetList<CheckboxListTile>(
+        inPicker(find.byType(CheckboxListTile)),
+      ))
+        (tile.title! as Text).data!,
+    ];
+    final before = titles();
+    expect(before, containsAll(['Errand', 'Finance', 'Garden']));
+
+    for (final title in ['Errand', 'Finance', 'Errand']) {
+      await tester.tap(row(title));
+      await tester.pumpAndSettle();
+      expect(titles(), before);
+    }
+    expect(ticked(tester, 'Errand'), isTrue);
+    expect(ticked(tester, 'Finance'), isTrue);
+  });
+
   testWidgets('the picker meets the tap target and label guidelines', (
     tester,
   ) async {

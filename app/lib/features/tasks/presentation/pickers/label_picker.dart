@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/label_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/label_search.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/pickers/stable_row_order.dart';
 
 final _log = Logger('LabelPicker');
 
@@ -65,6 +66,12 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
   bool _creating = false;
   String? _createError;
 
+  /// This fork: the rows stay where they first showed, and a label ticked
+  /// or unticked here stays listed until the query changes, so that a tap
+  /// moves no row.
+  final _order = StableRowOrder<int>();
+  List<Label> _touched = const [];
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +89,12 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
   /// A ticked label created here whose create was answered is the server's
   /// label from now on.
   void _followRemaps(Map<int, int> remaps) {
+    // This fork: keeps its place under the server's id.
+    remaps.forEach(_order.rename);
+    _touched = [
+      for (final label in _touched)
+        if (remaps[label.id] case final id?) _withId(label, id) else label,
+    ];
     if (!_selected.any((label) => remaps.containsKey(label.id))) return;
     final followed = <Label>[];
     for (final label in _selected) {
@@ -109,6 +122,7 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
   bool _isSelected(Label label) => _selected.any((s) => s.id == label.id);
 
   void _toggle(Label label) => setState(() {
+    _touched = [..._touched.where((t) => t.id != label.id), label];
     if (_isSelected(label)) {
       _selected.removeWhere((s) => s.id == label.id);
     } else {
@@ -155,12 +169,14 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
   }
 
   /// The stored labels and, so that it still shows, a label of the task
-  /// this device has no row for.
-  List<Label> _known(List<Label>? stored) => [
-    ...?stored,
-    for (final label in _selected)
-      if (!(stored ?? const []).any((s) => s.id == label.id)) label,
-  ];
+  /// this device has no row for; this fork: or one unticked here.
+  List<Label> _known(List<Label>? stored) {
+    final known = [...?stored];
+    for (final label in [..._selected, ..._touched]) {
+      if (!known.any((s) => s.id == label.id)) known.add(label);
+    }
+    return known;
+  }
 
   /// The keyboard action creates the offered label or ticks the only
   /// match; with nothing to do it closes the keyboard.
@@ -187,7 +203,8 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
     final stored = ref.watch(allLabelsProvider);
     final known = _known(stored.value);
     final query = _query.text;
-    final shown = filterLabels(known, query);
+    // This fork: in a stable order.
+    final shown = _order.apply(filterLabels(known, query), (label) => label.id);
     final guest = ref.watch(activeAccountIsGuestProvider);
     final createTitle = guest ? null : labelTitleToCreate(known, query);
     final tooLong =
@@ -223,7 +240,11 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
                     labelText: l10n.labelPickerSearch,
                     prefixIcon: const Icon(Icons.search),
                   ),
-                  onChanged: (_) => setState(() => _createError = null),
+                  onChanged: (_) => setState(() {
+                    _createError = null;
+                    // This fork: a new query may hide what the last showed.
+                    _touched = const [];
+                  }),
                   onEditingComplete: _submit,
                 ),
               ),
