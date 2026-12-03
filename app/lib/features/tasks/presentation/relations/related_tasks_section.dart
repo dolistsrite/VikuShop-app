@@ -126,6 +126,15 @@ class ParentTasksBlock extends StatelessWidget {
                   projectTitle: projectTitleOf?.call(parent),
                   onOpen: () => onOpen(parent),
                   onRemove: onRemove == null ? null : () => onRemove(parent),
+                  // This fork: an icon in a 48 dp box, as the page's other
+                  // rows, so that the title begins at their text edge.
+                  leading: SizedBox.square(
+                    dimension: kMinInteractiveDimension,
+                    child: Icon(
+                      Icons.subdirectory_arrow_left,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
                 ),
             ],
           ),

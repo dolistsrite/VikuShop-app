@@ -469,6 +469,37 @@ void main() {
     matching: find.text(text),
   );
 
+  testWidgets('this fork: a row of label pills is as high as the other '
+      'rows of the attribute card', (tester) async {
+    await openDetail(tester, 'Quarterly report', width: 480);
+
+    double rowHeight(String name) => tester
+        .getSize(
+          find
+              .ancestor(of: find.text(name), matching: find.byType(InkWell))
+              .first,
+        )
+        .height;
+    expect(rowHeight(en.taskDetailProgress), kMinInteractiveDimension);
+    expect(rowHeight(en.taskDetailLabels), kMinInteractiveDimension);
+  });
+
+  testWidgets('this fork: the values of the attribute card are in '
+      'onSurface under names in primary', (tester) async {
+    await openDetail(tester, 'Quarterly report', width: 480);
+
+    final colors = Theme.of(tester.element(find.byType(TaskDetailSheet)))
+        .colorScheme;
+    Color? colorOf(String text) => tester
+        .renderObject<RenderParagraph>(sheetText(text).first)
+        .text
+        .style
+        ?.color;
+    expect(colorOf(en.taskDetailProgress), colors.primary);
+    expect(colorOf(en.taskPercentDone(50)), colors.onSurface);
+    expect(colorOf(en.priorityHigh), colors.onSurface);
+  });
+
   bool onOneLine(WidgetTester tester, String text) {
     final paragraph = tester.renderObject<RenderParagraph>(sheetText(text));
     return paragraph.size.height ==

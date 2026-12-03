@@ -256,6 +256,16 @@ void main() {
       await openDetail(tester, 'Book flights');
 
       expect(inSheet(find.text(en.taskDetailParentTask)), findsOneWidget);
+      // This fork: the title at the text edge of the page's rows, after
+      // an icon box as theirs.
+      final rowText = find.descendant(
+        of: inSheet(find.byType(DetailPageRow)).first,
+        matching: find.byType(Text),
+      );
+      expect(
+        tester.getTopLeft(inSheet(find.text('Plan the trip'))).dx,
+        tester.getTopLeft(rowText).dx,
+      );
       await tapVisible(tester, inSheet(find.text('Plan the trip')));
 
       expect(find.byType(TaskDetailSheet), findsNWidgets(2));

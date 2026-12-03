@@ -107,6 +107,9 @@ List<Widget> attributeSection(
         icon: Icons.label_outline,
         label: l10n.taskDetailLabels,
         merge: false,
+        // This fork: the pills' tap targets are 48 dp high already, so one
+        // row of them is as high as the other rows.
+        valuePadding: EdgeInsets.zero,
         // This fork: the row changes the labels, the pills open their
         // labels' tasks.
         onTap: onChangeLabels,
@@ -282,6 +285,7 @@ class _Attribute extends StatelessWidget {
     required this.label,
     required this.value,
     this.merge = true,
+    this.valuePadding = const EdgeInsets.symmetric(vertical: 8),
     this.onTap,
     this.tapHint,
     this.note,
@@ -320,6 +324,9 @@ class _Attribute extends StatelessWidget {
   /// reach on its own.
   final bool merge;
 
+  /// Around [value] beside the name.
+  final EdgeInsetsGeometry valuePadding;
+
   final VoidCallback? onTap;
   final String? tapHint;
   final Widget? note;
@@ -355,7 +362,9 @@ class _Attribute extends StatelessWidget {
     );
     const gap = 4.0;
     final padded = DefaultTextStyle.merge(
-      style: theme.textTheme.bodyLarge,
+      // This fork: the values in onSurface, under the names in primary;
+      // a value's own style, as the due date's tone, still wins.
+      style: theme.textTheme.bodyLarge?.copyWith(color: colors.onSurface),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: 4, end: 16),
         child: ConstrainedBox(
@@ -403,7 +412,7 @@ class _Attribute extends StatelessWidget {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: valuePadding,
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: value(WrapAlignment.end),
