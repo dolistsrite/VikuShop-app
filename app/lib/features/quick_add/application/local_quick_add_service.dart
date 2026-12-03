@@ -73,6 +73,21 @@ final class LocalQuickAddService implements QuickAddService {
     int? fallbackProjectId,
     DateTime? fallbackDueDate,
     int? fallbackPriority,
+  }) => _plan(
+    line,
+    fallbackProjectId: fallbackProjectId,
+    fallbackDueDate: fallbackDueDate,
+    fallbackPriority: fallbackPriority,
+  );
+
+  /// This fork: [plan], with [projectFixed] in the fallback project, see
+  /// [submit].
+  QuickAddPlan _plan(
+    String line, {
+    int? fallbackProjectId,
+    DateTime? fallbackDueDate,
+    int? fallbackPriority,
+    bool projectFixed = false,
   }) {
     final settings = _snapshot.settings;
     final mode = settings.quickAddMagicMode;
@@ -106,11 +121,17 @@ final class LocalQuickAddService implements QuickAddService {
     }
 
     final named = switch (parsed.project) {
-      final name? => _projectsNamed(name, _selectableProjects),
-      null => const <Project>[],
+      // This fork: a fixed project reads a `+project` as nothing.
+      final name? when !projectFixed => _projectsNamed(
+        name,
+        _selectableProjects,
+      ),
+      _ => const <Project>[],
     };
     final project = named.firstOrNull;
-    final unmatchedProject = project == null ? parsed.project : null;
+    final unmatchedProject = project == null && !projectFixed
+        ? parsed.project
+        : null;
     final unmatchedReadOnly =
         unmatchedProject != null &&
         _projectsNamed(unmatchedProject, _unarchivedProjects).isNotEmpty;
@@ -187,6 +208,7 @@ final class LocalQuickAddService implements QuickAddService {
     DateTime? fallbackDueDate,
     int? fallbackPriority,
     QuickAddExtras extras = const QuickAddExtras(),
+    bool projectFixed = false,
   }) async {
     final lines = quickAddTaskLines(
       text,
@@ -195,11 +217,14 @@ final class LocalQuickAddService implements QuickAddService {
     );
     final plans = [
       for (final line in lines)
-        plan(
+        _plan(
           line.text,
-          fallbackProjectId: inheritedProjectId(line) ?? fallbackProjectId,
+          fallbackProjectId: projectFixed
+              ? fallbackProjectId
+              : inheritedProjectId(line) ?? fallbackProjectId,
           fallbackDueDate: fallbackDueDate,
           fallbackPriority: fallbackPriority,
+          projectFixed: projectFixed,
         ),
     ];
     if (plans.any((plan) => plan.project == null)) {

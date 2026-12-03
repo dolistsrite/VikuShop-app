@@ -9,14 +9,18 @@ import '../../helpers/sync_fakes.dart';
 
 /// This fork (#63): the detail page's Add subtask reads its title as New
 /// task does, so "*aldi" gives the subtask that label and leaves the
-/// title; with quick add magic off the title stays as typed.
+/// title; with quick add magic off the title stays as typed. A `+project`
+/// only leaves the title: the subtask stays in its parent's project.
 void main() {
   final now = DateTime(2026, 10, 10, 12);
   late SyncFakes data;
 
   setUp(() {
     data = SyncFakes(now: now);
-    data.projects.all = [sampleProject(id: 1, title: 'Shopping')];
+    data.projects.all = [
+      sampleProject(id: 1, title: 'Shopping'),
+      sampleProject(id: 2, title: 'Baumarkt'),
+    ];
     data.tasks.all = [sampleTask(id: 1, title: 'Coffee')];
   });
 
@@ -68,5 +72,20 @@ void main() {
     );
     expect(data.shared.labels.created, isEmpty);
     expect(data.tasks.updates.single.$2.labels, isNull);
+  });
+
+  testWidgets('"+Baumarkt" leaves the title, the subtask stays in the '
+      "parent's project", (tester) async {
+    await addSubtask(tester, 'Schrauben +Baumarkt *aldi');
+
+    expect(
+      data.tasks.creates.single,
+      const NewTask(projectId: 1, title: 'Schrauben'),
+    );
+    expect(data.shared.labels.created.single.title, 'aldi');
+    expect(data.tasks.updates.first, (
+      -1,
+      const TaskChanges(labels: IdSetChange(added: {500})),
+    ));
   });
 }

@@ -200,12 +200,17 @@ abstract interface class QuickAddService {
   /// [QuickAddNoProject] before creating anything when a line has no
   /// project, and [QuickAddPartlyFailed] when a line fails after earlier
   /// ones were created.
+  ///
+  /// This fork: with [projectFixed] every task goes to [fallbackProjectId]
+  /// and a `+project` only leaves the title, as for a subtask added under
+  /// its parent.
   Future<QuickAddResult> submit(
     String text, {
     int? fallbackProjectId,
     DateTime? fallbackDueDate,
     int? fallbackPriority,
     QuickAddExtras extras = const QuickAddExtras(),
+    bool projectFixed = false,
   });
 }
 

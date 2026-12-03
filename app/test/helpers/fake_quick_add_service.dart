@@ -93,6 +93,7 @@ final class FakeQuickAddService implements QuickAddService {
     DateTime? fallbackDueDate,
     int? fallbackPriority,
     QuickAddExtras extras = const QuickAddExtras(),
+    bool projectFixed = false,
   }) async {
     submits.add((
       text: text,

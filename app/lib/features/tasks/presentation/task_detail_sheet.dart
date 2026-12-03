@@ -987,6 +987,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
     final l10n = context.l10n;
     // This fork: the title read as New task reads it, so that "*aldi" sets
     // the label (and leaves the title); with magic off it stays as typed.
+    // A `+project` leaves the title too: the subtask stays in its parent's
+    // project.
     final quickAdd = ref.read(quickAddServiceProvider);
     final int id;
     try {
@@ -997,6 +999,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           : (await quickAdd.submit(
               title,
               fallbackProjectId: parent.projectId,
+              projectFixed: true,
             )).createdTaskIds.single;
     } on Object catch (error) {
       _log.warning('Adding a subtask failed: ${error.runtimeType}');
