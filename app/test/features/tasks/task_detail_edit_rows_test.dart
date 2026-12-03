@@ -90,7 +90,16 @@ void main() {
     semantics.dispose();
   });
 
-  for (final (name, _, field) in rows) {
+  // This fork: the start and end date change in place, as the due date
+  // (task_detail_in_place_test.dart).
+  final pageFields = {
+    TaskEditField.progress,
+    TaskEditField.repeat,
+    TaskEditField.assignees,
+  };
+  for (final (name, _, field) in rows.where(
+    (row) => pageFields.contains(row.$3),
+  )) {
     testWidgets('a tap on the $name row opens the edit page at it, and Back '
         'returns to the sheet', (tester) async {
       await openDetail(tester, 1);

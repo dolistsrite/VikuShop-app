@@ -21,6 +21,9 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 /// start and end date, progress, repeat and assignee rows open the edit
 /// page at their field through [onEditField]; the label pills open
 /// [onOpenLabel]. [remindersNote] goes under the reminders row.
+///
+/// This fork: [onChangeStartDate] and [onChangeEndDate], where set, change
+/// those dates in place instead, as [onChangeDueDate] does the due date.
 List<Widget> attributeSection(
   BuildContext context, {
   required Task task,
@@ -34,6 +37,8 @@ List<Widget> attributeSection(
   required VoidCallback? onAddReminder,
   ValueChanged<TaskEditField>? onEditField,
   Widget? remindersNote,
+  VoidCallback? onChangeStartDate,
+  VoidCallback? onChangeEndDate,
 }) {
   final l10n = context.l10n;
   final colors = Theme.of(context).colorScheme;
@@ -61,6 +66,9 @@ List<Widget> attributeSection(
     null => null,
   };
   final dueTone = DueTone.of(task, now: now);
+  // This fork: the start and end date in place where they may be.
+  final changeStartDate = onChangeStartDate ?? edit(TaskEditField.startDate);
+  final changeEndDate = onChangeEndDate ?? edit(TaskEditField.endDate);
   final attributes = [
     // The start before the due date, as on a calendar.
     if (task.startDate case final startDate?)
@@ -68,7 +76,7 @@ List<Widget> attributeSection(
         Icons.play_arrow_outlined,
         l10n.taskDetailStartDate,
         startDate,
-        onTap: edit(TaskEditField.startDate),
+        onTap: changeStartDate,
         tapHint: l10n.taskDetailChangeStartDate,
       ),
     if (task.dueDate case final dueDate?)
@@ -98,7 +106,7 @@ List<Widget> attributeSection(
         Icons.stop_outlined,
         l10n.taskDetailEndDate,
         endDate,
-        onTap: edit(TaskEditField.endDate),
+        onTap: changeEndDate,
         tapHint: l10n.taskDetailChangeEndDate,
       ),
     // This fork: by how often they are used, labels before priority.
@@ -187,9 +195,7 @@ List<Widget> attributeSection(
       ),
   ];
   final addDueDate = task.dueDate == null ? onChangeDueDate : null;
-  final addStartDate = task.startDate == null
-      ? edit(TaskEditField.startDate)
-      : null;
+  final addStartDate = task.startDate == null ? changeStartDate : null;
   final addPriority = task.priority == TaskPriority.unset
       ? onChangePriority
       : null;

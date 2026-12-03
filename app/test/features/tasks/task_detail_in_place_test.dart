@@ -223,6 +223,65 @@ void main() {
       expect(find.byType(TaskDetailSheet), findsOneWidget);
     });
 
+    // This fork: the start and end date change in place, as the due date.
+    testWidgets('the start date row opens its choices, which queue one '
+        'change and leave the sheet open; its plus then sets it again', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openStored(tester, 1);
+
+      await tap(tester, inSheet(find.text(en.taskDetailStartDate)));
+      expect(over(find.text(en.shortcutToday)), findsOneWidget);
+      await tap(tester, over(find.text(en.taskEditClearStartDate)));
+      expect(data.tasks.updates, [
+        (1, const TaskChanges(startDate: DateChange.clear())),
+      ]);
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
+      expect(find.text(en.taskDetailStartDateRemoved), findsOneWidget);
+
+      await tap(tester, addButton(en.taskDetailStartDate));
+      await tap(tester, over(find.text(en.shortcutToday)));
+      expect(data.tasks.updates, hasLength(2));
+      expect(data.tasks.updates.last, (
+        1,
+        TaskChanges(startDate: DateChange.set(now.toUtc())),
+      ));
+      expect(addButton(en.taskDetailStartDate), findsNothing);
+      expect(inSheet(find.text(en.taskDetailStartDate)), findsOneWidget);
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
+    });
+
+    testWidgets('the end date row opens its choices, which keep its time '
+        'and queue one change', (tester) async {
+      data.tasks.all = [
+        sampleTask(id: 1, title: 'Report', end: DateTime(2026, 10, 14, 17)),
+      ];
+      await pumpApp(tester);
+      await openStored(tester, 1);
+
+      await tap(tester, inSheet(find.text(en.taskDetailEndDate)));
+      expect(over(find.text(en.taskEditClearEndDate)), findsOneWidget);
+      await tap(tester, over(find.text(en.shortcutTomorrow)));
+      final end = DateTime(2026, 10, 11, 17);
+      expect(data.tasks.updates, [
+        (1, TaskChanges(endDate: DateChange.set(end.toUtc()))),
+      ]);
+      expect(find.byType(TaskDetailSheet), findsOneWidget);
+      expect(
+        find.text(en.taskEndDateChanged('Oct 11, 2026 5:00 PM')),
+        findsOneWidget,
+      );
+
+      await tap(tester, find.text(en.undo));
+      expect(data.tasks.updates.last, (
+        1,
+        TaskChanges(
+          endDate: DateChange.set(DateTime(2026, 10, 14, 17).toUtc()),
+        ),
+      ));
+    });
+
     testWidgets('a bare task gets a card of its own with a plus for each '
         'property, each of which sets it', (tester) async {
       await pumpApp(tester);
@@ -315,8 +374,9 @@ void main() {
     });
 
     testWidgets('the due date, priority and reminder rows are buttons with '
-        'their hints, the start date opens the edit page; this fork: so is '
-        'the labels row', (tester) async {
+        'their hints; this fork: so are the start date and labels rows', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await pumpApp(tester);
       await openStored(tester, 1);

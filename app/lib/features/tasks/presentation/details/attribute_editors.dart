@@ -264,6 +264,177 @@ Future<void> editDueDate(
 DateChange _dateChange(DateTime? date) =>
     date == null ? const DateChange.clear() : DateChange.set(date);
 
+/// This fork: the dates of a task besides the due date that its page
+/// changes in place, as it does the due date.
+enum TaskDateField { start, end }
+
+/// This fork: sets [task]'s start or end date, as [field] says, as
+/// [editDueDate] sets the due date: from Today, Tomorrow and Next week,
+/// each at the time the date already has (else the user's default due
+/// time), from the date picker, or clears it, with "Start …"/"End …" and
+/// Undo. A date that would put two reminders on one moment is asked about
+/// first, as the due date is.
+Future<void> editTaskDate(
+  BuildContext context, {
+  required TaskRepository repository,
+  required Task task,
+  required TaskDateField field,
+  required DateTime now,
+  required DisplaySettings display,
+}) => _withLatest(context, task, (latest) async {
+  final l10n = context.l10n;
+  final announcer = Announcer.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final persist = MediaQuery.accessibleNavigationOf(context);
+  final start = field == TaskDateField.start;
+  final write = _writer(
+    context,
+    repository,
+    action: start ? 'Changing a start date' : 'Changing an end date',
+  );
+  final formatter = MomentFormatter.of(context, display);
+  DateTime? dateOf(Task task) => start ? task.startDate : task.endDate;
+  TaskChanges changeTo(DateTime? date) => start
+      ? TaskChanges(startDate: _dateChange(date))
+      : TaskChanges(endDate: _dateChange(date));
+  final current = dateOf(task);
+  final local = current?.toLocal();
+  final currentDay = local == null
+      ? null
+      : DateTime(local.year, local.month, local.day);
+  final shortcuts = [
+    for (final option in buildDateShortcuts(now))
+      if (dueDateShortcuts.contains(option.shortcut))
+        (
+          option,
+          dayWithTime(
+            option.day,
+            current: current,
+            now: now,
+            defaultTime: display.defaultDueTime,
+          ),
+        ),
+  ];
+  final picked = await showOptionSheet<_DueChoice>(
+    context,
+    title: start ? l10n.taskDetailStartDate : l10n.taskDetailEndDate,
+    options: [
+      for (final (option, moment) in shortcuts)
+        SheetOption(
+          value: _DueAt(moment),
+          label: shortcutLabel(l10n, option.shortcut),
+          subtitle: formatter.absolute(moment),
+          subtitleSemanticsLabel: formatter.semanticsLabel(moment),
+          selected: option.day == currentDay,
+        ),
+      SheetOption(value: const _PickDue(), label: l10n.newTaskPickDate),
+      if (current != null)
+        SheetOption(
+          value: const _ClearDue(),
+          label: start
+              ? l10n.taskEditClearStartDate
+              : l10n.taskEditClearEndDate,
+        ),
+    ],
+  );
+  final DateTime? moment;
+  switch (picked) {
+    case null:
+      return;
+    case _DueAt(moment: final at):
+      moment = at;
+    case _PickDue():
+      if (!context.mounted) return;
+      final chosen = await pickDateTime(
+        context,
+        current: current,
+        now: now,
+        display: display,
+      );
+      if (chosen == null) return;
+      moment = chosen;
+    case _ClearDue():
+      moment = null;
+  }
+  var row = latest();
+  final utc = moment?.toUtc();
+  if (row == null || utc == toTheMinute(dateOf(row))?.toUtc()) return;
+  final after = start
+      ? (due: row.dueDate, start: utc, end: row.endDate)
+      : (due: row.dueDate, start: row.startDate, end: utc);
+  final merges =
+      remindersCoincide(row.reminders, after) &&
+      !remindersCoincide(row.reminders, _datesOf(row));
+  if (merges) {
+    if (!context.mounted) {
+      announcer.say(l10n.taskDetailDateNotChanged);
+      return;
+    }
+    final confirmed = await confirmAdaptive(
+      context,
+      title: l10n.taskDetailDateCoincideTitle,
+      body: l10n.taskDetailDueDateCoincideBody,
+      confirmLabel: l10n.taskDetailDueDateCoincideConfirm,
+    );
+    row = latest();
+    if (!confirmed || row == null) return;
+  }
+  final queued = await write(row.id, changeTo(utc));
+  if (!queued) return;
+  String changed(String when) =>
+      start ? l10n.taskStartDateChanged(when) : l10n.taskEndDateChanged(when);
+  final removed = start
+      ? l10n.taskDetailStartDateRemoved
+      : l10n.taskDetailEndDateRemoved;
+  if (messenger == null || !messenger.mounted) {
+    announcer.say(
+      moment == null ? removed : changed(formatter.spokenAbsolute(moment)),
+    );
+    return;
+  }
+  final before = row;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: moment == null
+            ? Text(removed)
+            : Text(
+                changed(formatter.absolute(moment)),
+                semanticsLabel: changed(formatter.spokenAbsolute(moment)),
+              ),
+        duration: markedDoneSnackBarDuration,
+        persist: persist,
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () {
+            unawaited(HapticFeedback.selectionClick());
+            final undo = changeTo(dateOf(before));
+            unawaited(
+              saveLocalChangeIn(
+                messenger,
+                l10n,
+                () => repository.updateTask(
+                  before.id,
+                  merges
+                      ? TaskChanges(
+                          startDate: undo.startDate,
+                          endDate: undo.endDate,
+                          reminders: before.reminders,
+                        )
+                      : undo,
+                ),
+                action: start
+                    ? 'Undoing a start date change'
+                    : 'Undoing an end date change',
+              ),
+            );
+          },
+        ),
+      ),
+    );
+});
+
 /// Sets [task]'s priority from the six levels, Unset included.
 Future<void> editPriority(
   BuildContext context, {
@@ -604,7 +775,7 @@ class AddAttributeLine extends StatelessWidget {
 
   final VoidCallback? onDueDate;
 
-  /// This fork: setting the start date, opening the edit page at it.
+  /// This fork: setting the start date, in place as the due date.
   final VoidCallback? onStartDate;
   final VoidCallback? onPriority;
   final VoidCallback? onReminder;

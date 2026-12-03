@@ -1579,6 +1579,27 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                         display: ref.read(displaySettingsProvider),
                       ),
                     ),
+                    // This fork: the start and end date in place too.
+                    onChangeStartDate: inPlace(
+                      (editor) => editTaskDate(
+                        context,
+                        repository: editor,
+                        task: task,
+                        field: TaskDateField.start,
+                        now: ref.read(clockProvider)(),
+                        display: ref.read(displaySettingsProvider),
+                      ),
+                    ),
+                    onChangeEndDate: inPlace(
+                      (editor) => editTaskDate(
+                        context,
+                        repository: editor,
+                        task: task,
+                        field: TaskDateField.end,
+                        now: ref.read(clockProvider)(),
+                        display: ref.read(displaySettingsProvider),
+                      ),
+                    ),
                     onChangePriority: inPlace(
                       (editor) =>
                           editPriority(context, repository: editor, task: task),

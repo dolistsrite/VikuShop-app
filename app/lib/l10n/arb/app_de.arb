@@ -10272,7 +10272,7 @@
   },
   "taskDetailChangeStartDate": "Startdatum ändern",
   "@taskDetailChangeStartDate": {
-    "description": "Screen reader: the tap hint of the start-date row in the task sheet, which opens the edit page at the start date. Screen readers say it after 'Double tap to'."
+    "description": "Screen reader: the tap hint of the start-date row in the task sheet, which changes it in place. Screen readers say it after 'Double tap to'."
   },
   "taskDetailAddStartDate": "Startdatum festlegen",
   "@taskDetailAddStartDate": {
@@ -10280,7 +10280,7 @@
   },
   "taskDetailChangeEndDate": "Enddatum ändern",
   "@taskDetailChangeEndDate": {
-    "description": "Screen reader: the tap hint of the end-date row in the task sheet, which opens the edit page at the end date. Screen readers say it after 'Double tap to'."
+    "description": "Screen reader: the tap hint of the end-date row in the task sheet, which changes it in place. Screen readers say it after 'Double tap to'."
   },
   "taskDetailChangeProgress": "Fortschritt ändern",
   "@taskDetailChangeProgress": {
@@ -10440,5 +10440,39 @@
   "taskRelationsMore": "Weitere Beziehungen",
   "storeViewValidToday": "Gültig heute",
   "smartListAllOpen": "Alle offenen",
-  "smartListAssignedToMe": "Mir zugewiesen"
+  "smartListAssignedToMe": "Mir zugewiesen",
+  "taskDetailStartDateRemoved": "Startdatum entfernt",
+  "@taskDetailStartDateRemoved": {
+    "description": "Snackbar after Clear start date (taskEditClearStartDate) in the start-date choices of the task page removed a task's start date, with an Undo action; where no snackbar can show, screen readers say it."
+  },
+  "taskDetailEndDateRemoved": "Enddatum entfernt",
+  "@taskDetailEndDateRemoved": {
+    "description": "Snackbar after Clear end date (taskEditClearEndDate) in the end-date choices of the task page removed a task's end date, with an Undo action; where no snackbar can show, screen readers say it."
+  },
+  "taskStartDateChanged": "Beginnt am {when}",
+  "@taskStartDateChanged": {
+    "description": "Snackbar after the start date of a task was changed from its task page, with an Undo action; when is the new start date as the task page shows it, for example Nov 22, 2026 9:00 AM. Screen readers hear when as a spoken date.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "taskEndDateChanged": "Endet am {when}",
+  "@taskEndDateChanged": {
+    "description": "Snackbar after the end date of a task was changed from its task page, with an Undo action; when is the new end date as the task page shows it, for example Nov 22, 2026 9:00 AM. Screen readers hear when as a spoken date.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDetailDateCoincideTitle": "Datum ändern?",
+  "@taskDetailDateCoincideTitle": {
+    "description": "Title of the question asked before a start or end date chosen on the task page is saved when it would make two of the task's reminders fall at the same moment: reminders relative to that date move with it. Its body is taskDetailDueDateCoincideBody, its button taskDetailDueDateCoincideConfirm. Cancel keeps the date as it was."
+  },
+  "taskDetailDateNotChanged": "Datum nicht geändert: Einige Erinnerungen würden auf denselben Zeitpunkt fallen",
+  "@taskDetailDateNotChanged": {
+    "description": "Screen reader: said when a start or end date chosen on the task page would put reminders at the same moment, but the question taskDetailDateCoincideTitle cannot be asked because the screen that opened the choices is gone. Nothing is saved; choosing again asks the question."
+  }
 }
