@@ -116,6 +116,27 @@ void main() {
   });
 
   group('picker', () {
+    // This fork.
+    for (final scale in [1.0, 2.0]) {
+      testWidgets("the search field's floating name shows whole at "
+          '${scale}x text', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openPage(tester);
+        await openPicker(tester);
+
+        // Floated, the name sits on the outline, half above the field.
+        final name = tester.getRect(
+          find.descendant(
+            of: searchField(),
+            matching: find.text(en.assigneePickerSearch),
+          ),
+        );
+        final list = tester.getRect(inPicker(find.byType(ListView)));
+        expect(name.top, greaterThanOrEqualTo(list.top));
+      });
+    }
+
     testWidgets("searches the draft's project at once, assignees first", (
       tester,
     ) async {

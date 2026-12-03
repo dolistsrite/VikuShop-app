@@ -3,6 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 
+/// This fork: the padding of an outlined field at the top of a picker's list.
+/// Its floating label sits on the outline, half above the field, and was cut
+/// off by the list's edge; room above, growing with the text size, keeps it
+/// whole.
+EdgeInsets pickerFieldPadding(BuildContext context) =>
+    EdgeInsets.fromLTRB(16, MediaQuery.textScalerOf(context).scale(8), 16, 8);
+
 /// A picker over the page: a Cupertino sheet on iOS, a modal bottom sheet
 /// elsewhere, both above the keyboard. With [heightFactor] the content gets
 /// that share of the room on Android and must fill it (a search field over

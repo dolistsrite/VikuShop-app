@@ -93,7 +93,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
             padding: const EdgeInsets.only(bottom: 16),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: pickerFieldPadding(context),
                 child: DropdownButtonFormField<TaskRelationKind>(
                   initialValue: _kind,
                   isExpanded: true,

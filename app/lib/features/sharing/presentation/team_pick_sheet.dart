@@ -119,7 +119,7 @@ class _TeamPickSheetState extends ConsumerState<TeamPickSheet>
                 LoadingPlaceholder(label: l10n.shareTeamsLoading),
               if (teams != null && teams.length > TeamPickSheet.filterFrom)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: pickerFieldPadding(context),
                   child: TextField(
                     controller: _filter,
                     textInputAction: TextInputAction.search,

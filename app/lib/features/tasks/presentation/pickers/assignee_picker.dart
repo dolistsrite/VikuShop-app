@@ -215,7 +215,7 @@ class _AssigneePickerState extends ConsumerState<AssigneePicker> {
             padding: const EdgeInsets.only(bottom: 16),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: pickerFieldPadding(context),
                 child: TextField(
                   controller: _query,
                   textInputAction: TextInputAction.search,

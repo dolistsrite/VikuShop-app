@@ -160,7 +160,7 @@ class _PersonSearchSheetState extends ConsumerState<PersonSearchSheet> {
             padding: const EdgeInsets.only(bottom: 16),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: pickerFieldPadding(context),
                 // Never off while offline: only a search finds out when the
                 // connection is back.
                 child: TextField(

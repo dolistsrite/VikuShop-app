@@ -112,7 +112,7 @@ class _SearchableOptionListState<T extends Object>
     ];
     final rows = <Widget Function()>[
       () => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: pickerFieldPadding(context),
         child: TextField(
           controller: _query,
           textInputAction: TextInputAction.search,
