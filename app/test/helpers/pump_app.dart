@@ -7,6 +7,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/app/vikunja_app.dart';
+import 'package:vikunja_mobile/app/widgets/chips_wrap.dart';
 import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
@@ -78,6 +79,7 @@ List<Override> appOverrides({
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool chipsWrap = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -101,6 +103,9 @@ List<Override> appOverrides({
   // This fork opens sheets as pages; the upstream tests are about the
   // sheets.
   sheetsAsPagesProvider.overrideWithValue(sheetsAsPages),
+  // This fork's chips of a field wrap; the upstream tests are about one
+  // line that scrolls.
+  chipsWrapProvider.overrideWithValue(chipsWrap),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -127,6 +132,7 @@ Future<void> pumpVikunjaApp(
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool chipsWrap = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -143,6 +149,7 @@ Future<void> pumpVikunjaApp(
           fullHeightTaskDetail: fullHeightTaskDetail,
           compactViewControls: compactViewControls,
           sheetsAsPages: sheetsAsPages,
+          chipsWrap: chipsWrap,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -224,6 +231,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool chipsWrap = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -248,6 +256,7 @@ Future<AuthFakes> pumpSignedInApp(
     fullHeightTaskDetail: fullHeightTaskDetail,
     compactViewControls: compactViewControls,
     sheetsAsPages: sheetsAsPages,
+    chipsWrap: chipsWrap,
   );
   return fakes;
 }

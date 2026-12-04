@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/widgets/chips_wrap.dart';
 import 'package:vikunja_mobile/features/tasks/application/date_shortcuts.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/task_form_parts.dart';
 
@@ -99,12 +100,26 @@ class _NameAndDay extends StatelessWidget {
     const day = TextStyle(fontWeight: FontWeight.w400);
     final before = text.substring(0, at);
     final after = text.substring(at + name.length);
+    // This fork (#41): where the chips wrap, a chip gets at most a line's
+    // width; the day is cut short there instead of running over.
+    final wraps = chipsWrap(context);
+    Widget part(String text, {TextStyle? style}) => wraps
+        ? Flexible(
+            child: Text(
+              text,
+              style: style,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          )
+        : Text(text, style: style);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (before.isNotEmpty) Text(before, style: day),
-        Text(name),
-        if (after.isNotEmpty) Text(after, style: day),
+        if (before.isNotEmpty) part(before, style: day),
+        part(name),
+        if (after.isNotEmpty) part(after, style: day),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_mobile/app/widgets/chips_wrap.dart';
 
 /// A muted label with its icon over the group it names, as the New task
 /// sheet and the edit page head their fields, and a short [note] on the
@@ -64,13 +65,25 @@ class ChipRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Row(
-      children: [
-        for (final child in children) ...[child, const SizedBox(width: 8)],
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => chipsWrap(context)
+      // This fork (#41): on as many lines as they need.
+      ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(spacing: 8, children: children),
+          ),
+        )
+      : SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              for (final child in children) ...[
+                child,
+                const SizedBox(width: 8),
+              ],
+            ],
+          ),
+        );
 }
