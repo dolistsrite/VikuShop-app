@@ -5251,6 +5251,7 @@
   "accountSettingsTimezone": "Zeitzone",
   "accountSettingsTimezoneServerDefault": "Standard des Servers",
   "accountSettingsTimezoneHelp": "Für gespeicherte Filter, E-Mails und Erinnerungen des Servers. Die App zeigt Zeiten in der Zeitzone dieses Geräts.",
+  "accountSettingsTimezoneHelpNoReminders": "Für gespeicherte Filter und E-Mails des Servers. Die App zeigt Zeiten in der Zeitzone dieses Geräts.",
   "accountSettingsTimezoneSearch": "Zeitzonen durchsuchen",
   "accountSettingsTimezoneDevice": "Dieses Gerät",
   "accountSettingsTimezoneSameAsDevice": "Gleiche Zeit wie dieses Gerät",

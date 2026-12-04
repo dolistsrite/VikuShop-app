@@ -8,6 +8,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/text/server_address_display.dart';
 import 'package:vikunja_mobile/features/account_settings/application/server_languages.dart';
@@ -417,7 +418,10 @@ Widget timeAndLanguageSection({
         value: settings.timezone.isEmpty
             ? l10n.accountSettingsTimezoneServerDefault
             : settings.timezone.replaceAll('_', ' '),
-        help: l10n.accountSettingsTimezoneHelp,
+        // This fork (#106): no reminders in the app, none in the text.
+        help: remindersHiddenIn(context)
+            ? l10n.accountSettingsTimezoneHelpNoReminders
+            : l10n.accountSettingsTimezoneHelp,
         error: errors[AccountSettingsField.timezone],
         onTap: editing.whenChangeable(() async {
           final picked = await _pickTimeZone(context, settings.timezone);
@@ -450,11 +454,13 @@ Widget timeAndLanguageSection({
         leading: const Icon(Icons.calendar_today_outlined),
         title: l10n.accountSettingsDateDisplay,
         value: l10n.accountSettingsDateExample(switch (settings.dateDisplay) {
-          DateDisplay.relative => formatter.relative(
+          // This fork (#104, #106): the task dates' form, without a time
+          // where they have none.
+          DateDisplay.relative => formatter.taskRelative(
             now.add(const Duration(days: 3)),
             now: now,
           ),
-          _ => formatter.absolute(now),
+          _ => formatter.taskAbsolute(now),
         }),
         error: errors[AccountSettingsField.dateDisplay],
         onTap: editing.whenChangeable(
