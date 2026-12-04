@@ -267,6 +267,28 @@ void main() {
     expect(sectionTitles(tester).first, en.sectionOverdue);
   });
 
+  testWidgets('this fork: the subtitle counts the overdue and the undated '
+      'tasks the screen lists, so that it never says nothing open above '
+      'them', (tester) async {
+    data.tasks.all = [
+      sampleTask(id: 1, title: 'Pay the bill', due: DateTime(2026, 10, 12, 10)),
+    ];
+    usePhoneSurface(tester, logicalSize: const Size(360, 2000));
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      upcomingCountAllShown: true,
+    );
+    await openTab(tester, en.tabUpcoming);
+
+    expect(
+      find.text(en.upcomingSubtitle(en.rangeNext7Days, 'Oct 13 – Oct 20', 1)),
+      findsOneWidget,
+    );
+    expect(rowTitles(tester), ['Pay the bill']);
+  });
+
   testWidgets('a stored range opens as it was left', (tester) async {
     data.listPreferences.setUpcoming(
       const UpcomingPreferences(preset: DateRangePreset.tomorrow),
