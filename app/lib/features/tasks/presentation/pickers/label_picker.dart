@@ -164,8 +164,12 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
     String? error;
     Label? created;
     try {
+      // This fork (#109): the colour of the title, as in the new task form.
+      final color = ref.read(plainNewLabelProvider)
+          ? titleLabelColor(title)
+          : randomLabelColor(_random);
       created = await repository.create(
-        NewLabel(title: title, hexColor: randomLabelColor(_random)),
+        NewLabel(title: title, hexColor: color),
       );
     } on Object catch (failure) {
       _log.warning('Creating a label failed: ${failure.runtimeType}');
