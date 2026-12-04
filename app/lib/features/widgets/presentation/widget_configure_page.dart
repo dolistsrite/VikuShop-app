@@ -261,6 +261,8 @@ class _WidgetConfigurePageState extends ConsumerState<WidgetConfigurePage> {
           selectedId: selectedId,
         );
 
+  // Upstream's _pick, its body unchanged (a smaller diff than an early
+  // return, which would indent it anew).
   Future<int?> _pickInSheet({
     required String title,
     required String empty,

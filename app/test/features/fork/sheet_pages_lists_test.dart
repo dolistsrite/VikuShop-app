@@ -62,6 +62,41 @@ void main() {
     expect(find.byType(SheetPageScope), findsNothing);
   }
 
+  for (final where in ['the arrow', 'the title']) {
+    testWidgets('a drag that starts on $where scrolls the long quick-add '
+        'help', (tester) async {
+      final context = await pumpApp(tester);
+      unawaited(
+        showQuickAddHelp(
+          context,
+          mode: QuickAddMagicMode.vikunja,
+          prefixes: quickAddPrefixes(QuickAddMagicMode.vikunja)!,
+          now: now,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final back = find.descendant(
+        of: find.byType(SheetPageScope),
+        matching: find.byType(BackButton),
+      );
+      final row = find.ancestor(of: back, matching: find.byType(PageHeaderRow));
+      final before = tester.getTopLeft(row).dy;
+      final from = where == 'the arrow'
+          // In the arrow's overhang beside the content's padding.
+          ? Offset(6, tester.getCenter(back).dy)
+          : tester.getCenter(row) + const Offset(40, 0);
+
+      await tester.dragFrom(from, const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SheetPageScope), findsOneWidget);
+      expect(
+        row.evaluate().isEmpty || tester.getTopLeft(row).dy < before - 200,
+        isTrue,
+      );
+    });
+  }
+
   for (final large in [false, true]) {
     final size = large ? ' at 200 %' : '';
 

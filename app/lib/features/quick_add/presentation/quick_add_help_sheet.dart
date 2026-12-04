@@ -35,6 +35,8 @@ Future<void> showQuickAddHelp(
         guest: guest,
       );
 
+// Upstream's showQuickAddHelp, its body unchanged (a smaller diff than an
+// early return, which would indent it anew).
 Future<void> _showQuickAddHelpSheet(
   BuildContext context, {
   required QuickAddMagicMode mode,
