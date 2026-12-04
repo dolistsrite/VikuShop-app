@@ -829,12 +829,18 @@ class _SectionsState extends ConsumerState<_Sections> {
   Widget build(BuildContext context) {
     // This fork's smart lists: their counts, for a user's account.
     final guest = ref.watch(activeAccountIsGuestProvider);
-    // #17: only the tasks on top, as the lists count.
-    final open = ref.watch(topLevelOpenTasksProvider).value ?? const <Task>[];
+    // This fork: the articles, as the lists count.
+    final open =
+        ref.watch(topLevelOpenTasksProvider).value ?? const <OpenArticle>[];
     final me = ref.watch(activeUserIdProvider);
     final openCount = open.length;
     final assignedCount = open
-        .where((task) => task.assignees.any((user) => user.id == me))
+        .where(
+          (article) => [
+            article.task,
+            ...article.openBelow,
+          ].any((task) => task.assignees.any((user) => user.id == me)),
+        )
         .length;
     final l10n = context.l10n;
     final sending = _sending;

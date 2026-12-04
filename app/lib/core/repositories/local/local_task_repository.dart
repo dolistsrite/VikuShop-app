@@ -10,7 +10,8 @@ import 'package:vikunja_mobile/core/attachments/upload_files.dart';
 import 'package:vikunja_mobile/core/attachments/upload_policy.dart';
 import 'package:vikunja_mobile/core/db/app_database.dart';
 import 'package:vikunja_mobile/core/db/daos/outbox_dao.dart';
-import 'package:vikunja_mobile/core/db/daos/tasks_dao.dart' show CappedTasks;
+import 'package:vikunja_mobile/core/db/daos/tasks_dao.dart'
+    show CappedTasks, OpenArticle;
 import 'package:vikunja_mobile/core/db/watch_tables.dart';
 import 'package:vikunja_mobile/core/filters/local_filters.dart';
 import 'package:vikunja_mobile/core/outbox/outbox_sender.dart';
@@ -375,6 +376,10 @@ final class LocalTaskRepository
     bool topLevelOnly = false,
   }) =>
       _db.tasksDao.watchProjectProgress(projectId, topLevelOnly: topLevelOnly);
+
+  @override
+  Stream<List<OpenArticle>> watchOpenArticles() =>
+      _db.tasksDao.watchOpenArticles();
 
   @override
   Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false}) =>

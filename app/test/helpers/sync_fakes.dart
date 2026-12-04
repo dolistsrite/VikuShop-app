@@ -12,6 +12,7 @@ import 'package:vikunja_mobile/core/attachments/pending_upload.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/auth/connection_refresh.dart';
 import 'package:vikunja_mobile/core/db/account_database_files.dart';
+import 'package:vikunja_mobile/core/db/daos/tasks_dao.dart' show OpenArticle;
 import 'package:vikunja_mobile/core/files/file_actions_providers.dart';
 import 'package:vikunja_mobile/core/files/link_share_actions.dart';
 import 'package:vikunja_mobile/core/filters/filter_zone.dart';
@@ -1155,8 +1156,43 @@ final class FakeTaskRepository implements TaskRepository, PendingTaskIdsSource {
       (task) =>
           task.projectId == projectId && (!topLevelOnly || _atTopLevel(task)),
     );
-    return (done: own.where((task) => task.done).length, total: own.length);
+    // This fork: an article is done when nothing below it is open either.
+    bool done(Task task) =>
+        task.done && (!topLevelOnly || _openBelow(task).isEmpty);
+    return (done: own.where(done).length, total: own.length);
   });
+
+  /// This fork: the open tasks below [root], at any depth, as `TasksDao`.
+  List<Task> _openBelow(Task root) {
+    final below = <Task>[];
+    final reached = {root.id};
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final task in _all) {
+        if (task.done || reached.contains(task.id)) continue;
+        if (task.projectId == root.projectId &&
+            task.parentTasks.any((parent) => reached.contains(parent.id))) {
+          below.add(task);
+          reached.add(task.id);
+          grew = true;
+        }
+      }
+    }
+    return below;
+  }
+
+  @override
+  Stream<List<OpenArticle>> watchOpenArticles() =>
+      _replaying(() => _all, _changes.stream).map(
+        (_) => [
+          for (final task in _all)
+            if (_atTopLevel(task))
+              if (_openBelow(task) case final below
+                  when !task.done || below.isNotEmpty)
+                (task: task, openBelow: below),
+        ],
+      );
 
   /// This fork (#17): not below a parent task of its own project, as
   /// `TasksDao` counts with `topLevelOnly`.
@@ -1173,7 +1209,9 @@ final class FakeTaskRepository implements TaskRepository, PendingTaskIdsSource {
       _replaying(() => _all, _changes.stream).map((_) {
         final counts = <int, int>{};
         for (final task in _all) {
-          if (!task.done && (!topLevelOnly || _atTopLevel(task))) {
+          if (topLevelOnly
+              ? _atTopLevel(task) && (!task.done || _openBelow(task).isNotEmpty)
+              : !task.done) {
             counts.update(task.projectId, (n) => n + 1, ifAbsent: () => 1);
           }
         }

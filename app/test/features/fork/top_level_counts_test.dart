@@ -4,6 +4,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/db/app_database.dart'
     show AppDatabase, TaskRelationsCompanion;
+import 'package:vikunja_mobile/core/db/daos/tasks_dao.dart' show OpenArticle;
 import 'package:vikunja_mobile/features/projects/presentation/project_row.dart';
 
 import '../../helpers/pump_app.dart';
@@ -37,8 +38,9 @@ void main() {
         db.tasksDao.upsertAll(tasks, syncRunId: 'run-1');
 
     test(
-      'topLevelOnly leaves out what is nested below a task of the same '
-      'project; a parent in another project leaves its subtask on top',
+      'topLevelOnly counts articles: what is nested below a task of the '
+      'same project never counts itself, a done task with an open subtask '
+      'does; a parent in another project leaves its subtask on top',
       () async {
         await upsert([
           milk,
@@ -53,11 +55,11 @@ void main() {
 
         expect(
           await db.tasksDao.watchProjectProgress(5, topLevelOnly: true).first,
-          (done: 1, total: 3),
+          (done: 0, total: 3),
         );
         expect(
           await db.tasksDao.watchOpenTaskCounts(topLevelOnly: true).first,
-          {5: 2, 6: 1},
+          {5: 3, 6: 1},
         );
         // The open tasks of the smart lists' counts, the same ones.
         expect([
@@ -73,6 +75,95 @@ void main() {
         expect(await db.tasksDao.watchOpenTaskCounts().first, {5: 4, 6: 1});
       },
     );
+
+    group('articles', () {
+      Future<Map<int, int>> counts() =>
+          db.tasksDao.watchOpenTaskCounts(topLevelOnly: true).first;
+      Future<({int done, int total})> progress() =>
+          db.tasksDao.watchProjectProgress(5, topLevelOnly: true).first;
+      Future<List<OpenArticle>> articles() =>
+          db.tasksDao.watchOpenArticles().first;
+
+      test('an open task without subtasks counts once', () async {
+        await upsert([milk]);
+        expect(await counts(), {5: 1});
+        expect(await progress(), (done: 0, total: 1));
+        expect([for (final a in await articles()) a.task.id], [1]);
+      });
+
+      test('a done task with an open subtask counts once', () async {
+        await upsert([milk.copyWith(done: true), offer(3, milk)]);
+        expect(await counts(), {5: 1});
+        expect(await progress(), (done: 0, total: 1));
+        final found = await articles();
+        expect(found.single.task.id, 1);
+        expect([for (final t in found.single.openBelow) t.id], [3]);
+      });
+
+      test('a done task without open subtasks does not count', () async {
+        await upsert([milk.copyWith(done: true), offer(3, milk, done: true)]);
+        expect(await counts(), isEmpty);
+        expect(await progress(), (done: 1, total: 1));
+        expect(await articles(), isEmpty);
+      });
+
+      test('an open task with three open subtasks counts once', () async {
+        await upsert([milk, offer(3, milk), offer(4, milk), offer(5, milk)]);
+        expect(await counts(), {5: 1});
+        expect((await articles()).single.openBelow, hasLength(3));
+      });
+
+      test('an open task deep below counts its top task, once', () async {
+        final child = offer(3, milk, done: true);
+        final grandchild = Task(
+          id: 4,
+          title: 'Deep',
+          projectId: 5,
+          relatedTasks: {
+            TaskRelationKind.parentTask: [child],
+          },
+        );
+        await upsert([milk.copyWith(done: true), child, grandchild]);
+        expect(await counts(), {5: 1});
+        expect((await articles()).single.task.id, 1);
+      });
+
+      const me = User(id: 7, username: 'me');
+      bool assignedToMe(OpenArticle article) => [
+        article.task,
+        ...article.openBelow,
+      ].any((task) => task.assignees.any((user) => user.id == me.id));
+
+      test('assigned only on a subtask: the article is mine', () async {
+        await upsert([
+          milk,
+          offer(3, milk).copyWith(assignees: [me]),
+          butter,
+        ]);
+        expect(
+          [
+            for (final a in await articles())
+              if (assignedToMe(a)) a.task.id,
+          ],
+          [1],
+        );
+      });
+
+      test('assigned only on the main task: the article is mine', () async {
+        await upsert([
+          milk.copyWith(assignees: [me]),
+          offer(3, milk),
+          butter,
+        ]);
+        expect(
+          [
+            for (final a in await articles())
+              if (assignedToMe(a)) a.task.id,
+          ],
+          [1],
+        );
+      });
+    });
 
     test('the counts follow a task becoming a subtask', () async {
       await upsert([milk, butter]);
@@ -140,7 +231,7 @@ void main() {
       expect(find.text(en.projectOpenCount(2)), findsOneWidget);
     });
 
-    testWidgets('the smart lists count only the tasks on top', (tester) async {
+    testWidgets('the smart lists count the articles', (tester) async {
       usePhoneSurface(tester);
       const me = User(id: 7, username: 'me');
       data.tasks.all = [
@@ -148,6 +239,12 @@ void main() {
         butter,
         offer(3, milk).copyWith(assignees: [me]),
         offer(4, butter),
+        // Done itself, with an open subtask assigned to me: one article.
+        const Task(id: 10, title: 'Bread', projectId: 5, done: true),
+        offer(
+          11,
+          const Task(id: 10, title: 'Bread', projectId: 5),
+        ).copyWith(assignees: [me]),
       ];
       await pumpSignedInApp(tester, sync: data, now: now, topLevelCounts: true);
       await openTab(tester, en.tabProjects);
@@ -156,8 +253,8 @@ void main() {
         of: find.byKey(ValueKey(key)),
         matching: find.text(text),
       );
-      expect(count('smart-all-open', '2'), findsOneWidget);
-      expect(count('smart-assigned', '1'), findsOneWidget);
+      expect(count('smart-all-open', '3'), findsOneWidget);
+      expect(count('smart-assigned', '2'), findsOneWidget);
     });
 
     testWidgets('switched off, the smart lists count every open task', (

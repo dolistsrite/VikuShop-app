@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/core/attachments/pending_upload.dart';
+import 'package:vikunja_mobile/core/db/daos/tasks_dao.dart' show OpenArticle;
 import 'package:vikunja_mobile/core/outbox/sync_problem.dart';
 import 'package:vikunja_mobile/core/outbox/task_deletion.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
@@ -116,6 +117,11 @@ abstract interface class TaskRepository {
     int projectId, {
     bool topLevelOnly = false,
   });
+
+  /// This fork: the open articles of all projects, each a task on top of
+  /// its project that is open itself or has an open task below it, with
+  /// those open tasks below it (any depth).
+  Stream<List<OpenArticle>> watchOpenArticles();
 
   /// By project id, how many open tasks each project holds itself;
   /// projects without any are left out; this fork (#17): [topLevelOnly] as

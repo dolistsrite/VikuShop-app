@@ -31,6 +31,22 @@ import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 
 part 'tasks_dao.g.dart';
 
+/// This fork: an article of a list, a task on top with the open tasks
+/// below it at any depth.
+typedef OpenArticle = ({Task task, List<Task> openBelow});
+
+/// A task on top of its project, for the counts of articles.
+class _ArticleRoot {
+  new({required this.projectId, required this.done});
+
+  final int projectId;
+  final bool done;
+  final Set<int> openBelow = {};
+
+  /// Open itself or with something open below: an open article.
+  bool get counts => !done || openBelow.isNotEmpty;
+}
+
 typedef _TaskRows = ({TaskRow task, UserRow? createdBy});
 
 /// [TaskRow.doneAt] in epoch milliseconds, as the column stores it.
@@ -926,12 +942,25 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
   /// A project's own tasks as the lists show them (created here included,
   /// queued deletions not), and how many of them are done.
   ///
-  /// This fork (#17): with [topLevelOnly], only those the list shows at its
-  /// top level, without the subtasks nested below them (offers).
+  /// This fork (#17): with [topLevelOnly], the articles of the list: the
+  /// tasks it shows at its top level, without the subtasks nested below
+  /// them (offers); an article is done when it and everything below it is.
   Stream<ProjectProgress> watchProjectProgress(
     int projectId, {
     bool topLevelOnly = false,
   }) {
+    if (topLevelOnly) {
+      return watchTables(_readTables, _loadArticleRoots).map((roots) {
+        var done = 0;
+        var total = 0;
+        for (final root in roots.values) {
+          if (root.projectId != projectId) continue;
+          total++;
+          if (!root.counts) done++;
+        }
+        return (done: done, total: total);
+      }).distinct();
+    }
     final count = tasks.id.count();
     final query = selectOnly(tasks)
       ..addColumns([tasks.done, count])
@@ -958,6 +987,19 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
   ///
   /// This fork (#17): [topLevelOnly] as in [watchProjectProgress].
   Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false}) {
+    if (topLevelOnly) {
+      return watchTables(_readTables, _loadArticleRoots)
+          .map((roots) {
+            final counts = <int, int>{};
+            for (final root in roots.values) {
+              if (root.counts) {
+                counts[root.projectId] = (counts[root.projectId] ?? 0) + 1;
+              }
+            }
+            return counts;
+          })
+          .distinct(mapEquals);
+    }
     final count = tasks.id.count();
     final query = selectOnly(tasks)
       ..addColumns([tasks.projectId, count])
@@ -977,6 +1019,111 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
           },
         )
         .distinct(mapEquals);
+  }
+
+  /// This fork: the articles the counts are made of: every task on top of
+  /// its project (see [_atTopLevel]) that is open itself or has an open
+  /// task below it, at any depth, each once; the subtasks never count.
+  /// Each comes with the open tasks below it.
+  Stream<List<OpenArticle>> watchOpenArticles() => watchTables(
+    _readTables,
+    () async {
+      final roots = await _loadArticleRoots();
+      final counted = {
+        for (final entry in roots.entries)
+          if (entry.value.counts) entry.key: entry.value,
+      };
+      final loaded = {
+        for (final task in await _loadIds({
+          for (final entry in counted.entries) ...[
+            entry.key,
+            ...entry.value.openBelow,
+          ],
+        }))
+          task.id: task,
+      };
+      return [
+        for (final entry in counted.entries)
+          if (loaded[entry.key] case final task?)
+            (
+              task: task,
+              openBelow: [for (final id in entry.value.openBelow) ?loaded[id]],
+            ),
+      ]..sort((a, b) => _compareByDueDate(a.task, b.task));
+    },
+  );
+
+  /// The tasks on top of their project by id, with what the articles need.
+  Future<Map<int, _ArticleRoot>> _loadArticleRoots() async {
+    final rows =
+        await (selectOnly(tasks)
+              ..addColumns([tasks.id, tasks.projectId, tasks.done])
+              ..where(_visible))
+            .map(
+              (row) => (
+                id: row.read(tasks.id)!,
+                projectId: row.read(tasks.projectId)!,
+                done: row.read(tasks.done)!,
+              ),
+            )
+            .get();
+    final parent = alias(tasks, 'article_parent');
+    final child = alias(tasks, 'article_child');
+    final edges =
+        await (selectOnly(taskRelations).join([
+                innerJoin(
+                  parent,
+                  parent.id.equalsExp(taskRelations.otherTaskId),
+                  useColumns: false,
+                ),
+                innerJoin(
+                  child,
+                  child.id.equalsExp(taskRelations.taskId),
+                  useColumns: false,
+                ),
+              ])
+              ..addColumns([taskRelations.taskId, taskRelations.otherTaskId])
+              ..where(
+                taskRelations.kind.equals(
+                      TaskRelationKind.parentTask.wireName,
+                    ) &
+                    parent.projectId.equalsExp(child.projectId) &
+                    parent.pendingDelete.equals(false),
+              ))
+            .map(
+              (row) => (
+                child: row.read(taskRelations.taskId)!,
+                parent: row.read(taskRelations.otherTaskId)!,
+              ),
+            )
+            .get();
+    final parentsOf = <int, List<int>>{};
+    for (final edge in edges) {
+      (parentsOf[edge.child] ??= []).add(edge.parent);
+    }
+    final roots = <int, _ArticleRoot>{
+      for (final row in rows)
+        if (!parentsOf.containsKey(row.id))
+          row.id: _ArticleRoot(projectId: row.projectId, done: row.done),
+    };
+    // Every open task is below the roots it reaches by going up.
+    for (final row in rows) {
+      if (row.done) continue;
+      final seen = <int>{row.id};
+      final pending = [row.id];
+      while (pending.isNotEmpty) {
+        final id = pending.removeLast();
+        final parents = parentsOf[id];
+        if (parents == null) {
+          if (id != row.id) roots[id]?.openBelow.add(row.id);
+          continue;
+        }
+        for (final up in parents) {
+          if (seen.add(up)) pending.add(up);
+        }
+      }
+    }
+    return roots;
   }
 
   /// This fork (#17): not nested below a parent task of its own project
