@@ -135,12 +135,10 @@ Future<void> showTaskDetail(
     case _:
       // At full height the details are a page of their own: the whole
       // screen at once, without a handle, corners or a slide.
-      final full =
-          ProviderScope.containerOf(
-            context,
-            listen: false,
-          ).read(fullHeightTaskDetailProvider).value ??
-          false;
+      final full = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(fullHeightTaskDetailProvider);
       return showModalBottomSheet<void>(
         context: context,
         barrierLabel: sheetBarrierLabel(context),
@@ -165,8 +163,8 @@ Future<void> showTaskDetail(
 
 /// The Android sheet, which grows to its full height when the comment
 /// field gets the focus: at its first height the keyboard would leave the
-/// list next to no room. With [FullHeightTaskDetail] it opens at its full
-/// height.
+/// list next to no room. With [fullHeightTaskDetailProvider] it opens at
+/// its full height.
 class _DraggableTaskDetail extends ConsumerStatefulWidget {
   const new({
     required this.task,
@@ -209,9 +207,8 @@ class _DraggableTaskDetailState extends ConsumerState<_DraggableTaskDetail> {
     );
   }
 
-  /// Read once: the sheet's first height. Loaded with the appearance;
-  /// until then the usual height.
-  late final bool _full = ref.read(fullHeightTaskDetailProvider).value ?? false;
+  /// Read once: the sheet's first height.
+  late final bool _full = ref.read(fullHeightTaskDetailProvider);
 
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(

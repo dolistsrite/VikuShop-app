@@ -9,6 +9,9 @@ import 'package:vikunja_mobile/app/vikunja_app.dart';
 import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
+import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
+import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
@@ -70,6 +73,9 @@ List<Override> appOverrides({
   NotificationFakes? notifications,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool compactNewTask = false,
+  bool fullHeightTaskDetail = false,
+  bool compactViewControls = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -81,6 +87,15 @@ List<Override> appOverrides({
   // This fork ends a new start on a Sunday; upstream tests set the start
   // alone.
   autoEndOnSundayInEffectProvider.overrideWithValue(autoEndOnSunday),
+  // This fork's new task sheet is compact; the upstream tests are about
+  // its rows of chips.
+  compactNewTaskProvider.overrideWithValue(compactNewTask),
+  // Its task details open at full height; the upstream tests are about
+  // the sheet's first height of two thirds.
+  fullHeightTaskDetailProvider.overrideWithValue(fullHeightTaskDetail),
+  // And its list controls are compact; the upstream tests are about the
+  // tabs and the chips.
+  compactViewControlsProvider.overrideWithValue(compactViewControls),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -103,6 +118,9 @@ Future<void> pumpVikunjaApp(
   bool settle = true,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool compactNewTask = false,
+  bool fullHeightTaskDetail = false,
+  bool compactViewControls = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -115,6 +133,9 @@ Future<void> pumpVikunjaApp(
           notifications: notifications,
           searchShowsDone: searchShowsDone,
           autoEndOnSunday: autoEndOnSunday,
+          compactNewTask: compactNewTask,
+          fullHeightTaskDetail: fullHeightTaskDetail,
+          compactViewControls: compactViewControls,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -192,6 +213,9 @@ Future<AuthFakes> pumpSignedInApp(
   bool oneSubtaskLevel = false,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool compactNewTask = false,
+  bool fullHeightTaskDetail = false,
+  bool compactViewControls = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -212,6 +236,9 @@ Future<AuthFakes> pumpSignedInApp(
     oneSubtaskLevel: oneSubtaskLevel,
     searchShowsDone: searchShowsDone,
     autoEndOnSunday: autoEndOnSunday,
+    compactNewTask: compactNewTask,
+    fullHeightTaskDetail: fullHeightTaskDetail,
+    compactViewControls: compactViewControls,
   );
   return fakes;
 }

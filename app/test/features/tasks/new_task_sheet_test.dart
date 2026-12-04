@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
-import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/quick_add_help_sheet.dart';
@@ -928,12 +927,7 @@ void main() {
 
   testWidgets('at full height the sheet fills the screen with its form at '
       'the top, which stays when the keyboard goes', (tester) async {
-    await harness.pumpApp(tester);
-    final container = containerOf(tester);
-    await container.read(fullHeightTaskDetailProvider.future);
-    await container
-        .read(fullHeightTaskDetailProvider.notifier)
-        .set(enabled: true);
+    await harness.pumpApp(tester, fullHeightTaskDetail: true);
     await openSheet(tester);
 
     final screen = tester.view.physicalSize / tester.view.devicePixelRatio;

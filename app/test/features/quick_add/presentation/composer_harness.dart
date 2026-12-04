@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +5,6 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/platform/app_shortcuts.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
-import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/local_quick_add_service.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
@@ -141,12 +139,18 @@ final class ComposerHarness {
     appShortcutsProvider.overrideWithValue(shortcuts),
   ];
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool compactNewTask = false,
+    bool fullHeightTaskDetail = false,
+  }) async {
     usePhoneSurface(tester);
     await pumpSignedInApp(
       tester,
       sync: data,
       overrides: [clockProvider.overrideWithValue(() => now), ...overrides],
+      compactNewTask: compactNewTask,
+      fullHeightTaskDetail: fullHeightTaskDetail,
     );
   }
 
@@ -157,12 +161,7 @@ final class ComposerHarness {
     int? projectId,
     bool compact = false,
   }) async {
-    await pumpApp(tester);
-    if (compact) {
-      await containerOf(tester)
-          .read(compactNewTaskProvider.notifier)
-          .set(enabled: true);
-    }
+    await pumpApp(tester, compactNewTask: compact);
     if (projectId != null) {
       containerOf(tester)
           .read(appRouterProvider)
@@ -172,15 +171,6 @@ final class ComposerHarness {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(find.byType(NewTaskSheet), findsOneWidget);
-    // The sheet's own scope, which an account's may be.
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(NewTaskSheet)),
-    );
-    // Loaded first, so that the stored value does not overwrite it; set
-    // either way, as this fork starts compact.
-    await container.read(compactNewTaskProvider.future);
-    await container.read(compactNewTaskProvider.notifier).set(enabled: compact);
-    await tester.pumpAndSettle();
   }
 }
 

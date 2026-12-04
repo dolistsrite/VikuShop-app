@@ -81,12 +81,10 @@ Future<void> showNewTaskSheet(
   final navigator = Navigator.of(context, rootNavigator: true);
   // At full height the sheet is a page of its own: the whole screen at
   // once, without a handle, corners or a slide.
-  final full =
-      ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(fullHeightTaskDetailProvider).value ??
-      false;
+  final full = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(fullHeightTaskDetailProvider);
   final animation = BottomSheet.createAnimationController(navigator);
   if (full) {
     animation
@@ -1122,8 +1120,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         : quickAddDateHint(plan);
 
     final keepOpen = ref.watch(newTaskKeepOpenProvider).value ?? false;
-    final compact =
-        ref.watch(compactNewTaskProvider).value ?? compactNewTaskByDefault;
+    final compact = ref.watch(compactNewTaskProvider);
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -1498,7 +1495,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       MediaQuery.viewInsetsOf(context).bottom,
       MediaQuery.viewPaddingOf(context).bottom,
     );
-    final full = ref.watch(fullHeightTaskDetailProvider).value ?? false;
+    final full = ref.watch(fullHeightTaskDetailProvider);
     return PopScope(
       // Discard could not stop an add under way, which closes the sheet
       // itself.

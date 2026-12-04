@@ -6079,7 +6079,7 @@
   },
   "projectSortChip": "Sort",
   "@projectSortChip": {
-    "description": "Chip under a project's title where the controls are compact (compactViewControlsTitle): opens the sort choices; its tooltip says the current sort (projectSortCurrent)."
+    "description": "Chip under a project's title where the controls are compact: opens the sort choices; its tooltip says the current sort (projectSortCurrent)."
   },
   "projectOptionsChip": "Options",
   "@projectOptionsChip": {
@@ -6087,7 +6087,7 @@
   },
   "projectViewsChip": "Views",
   "@projectViewsChip": {
-    "description": "Chip at the end of the chips under a project's title where the controls are compact (compactViewControlsTitle), and the title of its sheet: the project's views (List, Gantt, Table, Kanban and others) to switch to, in place of the tabs."
+    "description": "Chip at the end of the chips under a project's title where the controls are compact, and the title of its sheet: the project's views (List, Gantt, Table, Kanban and others) to switch to, in place of the tabs."
   },
   "projectViewsCurrent": "View: {view}",
   "@projectViewsCurrent": {
@@ -6097,14 +6097,6 @@
         "type": "String"
       }
     }
-  },
-  "compactViewControlsTitle": "Compact list controls",
-  "@compactViewControlsTitle": {
-    "description": "Switch in the Account tab's Appearance section: a project's views show as a Views chip at the end of the chips above the tasks instead of as tabs, and the sort chip says Sort. A setting of this device."
-  },
-  "compactViewControlsSubtitle": "Views in a chip instead of tabs, to keep the top of a list short",
-  "@compactViewControlsSubtitle": {
-    "description": "Subtitle of the compactViewControlsTitle switch."
   },
   "storeViewValidToday": "Valid today",
   "@storeViewValidToday": {
@@ -9677,25 +9669,9 @@
       }
     }
   },
-  "compactNewTaskTitle": "Compact new task sheet",
-  "@compactNewTaskTitle": {
-    "description": "Switch in the Account tab's Appearance section: the new task sheet shows the start date, the due date and the priority side by side, each a button that opens its choices, instead of rows of chips. A setting of this device."
-  },
-  "compactNewTaskSubtitle": "Start date, due date and priority side by side",
-  "@compactNewTaskSubtitle": {
-    "description": "Subtitle of the compactNewTaskTitle switch."
-  },
   "newTaskCompactNone": "None",
   "@newTaskCompactNone": {
-    "description": "Value of a date button in the compact new task sheet (compactNewTaskTitle) while no date is set."
-  },
-  "fullHeightTaskDetailTitle": "Task details in full height",
-  "@fullHeightTaskDetailTitle": {
-    "description": "Switch in the Account tab's Appearance section: a task's details (Android) open in a sheet at full height instead of two thirds of the screen, and the new task sheet takes the full height with its form at the top. A setting of this device."
-  },
-  "fullHeightTaskDetailSubtitle": "Open a task, and the new task sheet, at the top of the screen, so they do not move while you use them",
-  "@fullHeightTaskDetailSubtitle": {
-    "description": "Subtitle of the fullHeightTaskDetailTitle switch."
+    "description": "Value of a date button in the compact new task sheet (start date, due date and priority side by side) while no date is set."
   },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {

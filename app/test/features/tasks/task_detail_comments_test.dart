@@ -8,7 +8,6 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/network/client_identity.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
-import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/description_editor/application/description_target.dart';
@@ -111,6 +110,7 @@ void main() {
     Size? size,
     bool commentsBehindRow = false,
     bool firstReactionButtonHidden = false,
+    bool fullHeightTaskDetail = false,
   }) async {
     usePhoneSurface(tester, logicalSize: size ?? const Size(400, 2400));
     await auth.seedAccount(
@@ -128,6 +128,7 @@ void main() {
       ],
       commentsBehindRow: commentsBehindRow,
       firstReactionButtonHidden: firstReactionButtonHidden,
+      fullHeightTaskDetail: fullHeightTaskDetail,
     );
   }
 
@@ -1321,12 +1322,11 @@ void main() {
 
     testWidgets('with full height on, the details open as a page of their '
         'own and stay put when the field gets the focus', (tester) async {
-      await pumpApp(tester, size: const Size(400, 800));
-      final container = containerOf(tester);
-      await container.read(fullHeightTaskDetailProvider.future);
-      await container
-          .read(fullHeightTaskDetailProvider.notifier)
-          .set(enabled: true);
+      await pumpApp(
+        tester,
+        size: const Size(400, 800),
+        fullHeightTaskDetail: true,
+      );
       await showDetail(tester);
       final first = tester.getSize(sheet()).height;
 

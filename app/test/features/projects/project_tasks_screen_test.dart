@@ -7,7 +7,6 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/auth/session_manager.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
-import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_card.dart';
@@ -96,9 +95,15 @@ void main() {
     WidgetTester tester, {
     int id = 1,
     int? viewId,
+    bool compactViewControls = false,
   }) async {
     usePhoneSurface(tester, logicalSize: const Size(400, 2400));
-    await pumpSignedInApp(tester, sync: data, now: now);
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      compactViewControls: compactViewControls,
+    );
     containerOf(tester)
         .read(appRouterProvider)
         .go(AppRoutes.project(id, viewId: viewId));
@@ -599,13 +604,7 @@ void main() {
 
   testWidgets('compact, favorites first and start date reached are ticked '
       'in the Options sheet, whose chip shows while one is on', (tester) async {
-    await pumpProject(tester);
-    final container = containerOf(tester);
-    await container.read(compactViewControlsProvider.future);
-    await container
-        .read(compactViewControlsProvider.notifier)
-        .set(enabled: true);
-    await tester.pumpAndSettle();
+    await pumpProject(tester, compactViewControls: true);
 
     final options = find.byKey(const ValueKey('project-options-chip'));
     expect(
@@ -627,13 +626,7 @@ void main() {
 
   testWidgets('compact, the views are a chip at the end of the controls '
       'instead of tabs, and the sort chip says Sort', (tester) async {
-    await pumpProject(tester);
-    final container = containerOf(tester);
-    await container.read(compactViewControlsProvider.future);
-    await container
-        .read(compactViewControlsProvider.notifier)
-        .set(enabled: true);
-    await tester.pumpAndSettle();
+    await pumpProject(tester, compactViewControls: true);
 
     expect(find.byType(Tab), findsNothing);
     final views = find.byKey(const ValueKey('project-views-chip'));
@@ -657,13 +650,7 @@ void main() {
 
   testWidgets('compact, the chips are text only and all fit beside the '
       'views chip', (tester) async {
-    await pumpProject(tester);
-    final container = containerOf(tester);
-    await container.read(compactViewControlsProvider.future);
-    await container
-        .read(compactViewControlsProvider.notifier)
-        .set(enabled: true);
-    await tester.pumpAndSettle();
+    await pumpProject(tester, compactViewControls: true);
 
     expect(tester.widget<FilterChip>(showDoneChip).showCheckmark, isFalse);
     final sort = find.widgetWithText(ActionChip, en.projectSortChip);
@@ -678,13 +665,7 @@ void main() {
       'short instead of running over the edge', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 3.12;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpProject(tester);
-    final container = containerOf(tester);
-    await container.read(compactViewControlsProvider.future);
-    await container
-        .read(compactViewControlsProvider.notifier)
-        .set(enabled: true);
-    await tester.pumpAndSettle();
+    await pumpProject(tester, compactViewControls: true);
 
     expect(tester.takeException(), isNull);
     final views = find.byKey(const ValueKey('project-views-chip'));
