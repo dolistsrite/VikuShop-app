@@ -18,6 +18,7 @@ import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
+import 'package:vikunja_mobile/features/projects/application/complete_expired.dart';
 import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -86,6 +87,7 @@ List<Override> appOverrides({
   bool topLevelCounts = false,
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
+  bool completeExpired = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -115,6 +117,7 @@ List<Override> appOverrides({
   topLevelCountsProvider.overrideWithValue(topLevelCounts),
   subtaskLabelsWithTaskProvider.overrideWithValue(subtaskLabelsWithTask),
   upcomingCountAllShownProvider.overrideWithValue(upcomingCountAllShown),
+  completeExpiredProvider.overrideWithValue(completeExpired),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -145,6 +148,7 @@ Future<void> pumpVikunjaApp(
   bool topLevelCounts = false,
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
+  bool completeExpired = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -165,6 +169,7 @@ Future<void> pumpVikunjaApp(
           topLevelCounts: topLevelCounts,
           subtaskLabelsWithTask: subtaskLabelsWithTask,
           upcomingCountAllShown: upcomingCountAllShown,
+          completeExpired: completeExpired,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -250,6 +255,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool topLevelCounts = false,
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
+  bool completeExpired = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -278,6 +284,7 @@ Future<AuthFakes> pumpSignedInApp(
     topLevelCounts: topLevelCounts,
     subtaskLabelsWithTask: subtaskLabelsWithTask,
     upcomingCountAllShown: upcomingCountAllShown,
+    completeExpired: completeExpired,
   );
   return fakes;
 }

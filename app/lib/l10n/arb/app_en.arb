@@ -10682,5 +10682,17 @@
   "subtaskMoveTitle": "Move to",
   "@subtaskMoveTitle": {"description": "Title of the page that picks a new parent task for a subtask (subtaskMenuMove)."},
   "subtaskMoved": "Moved to {title}",
-  "@subtaskMoved": {"description": "Snackbar after Move to another task (subtaskMenuMove) moved a subtask under the task titled {title}.", "placeholders": {"title": {"type": "String"}}}
+  "@subtaskMoved": {"description": "Snackbar after Move to another task (subtaskMenuMove) moved a subtask under the task titled {title}.", "placeholders": {"title": {"type": "String"}}},
+  "projectCompleteExpired": "Complete expired",
+  "@projectCompleteExpired": {"description": "Item of a list's menu (this fork, #66): ticks off every open task and subtask of the list whose end date has passed, the offers of a shopping list that ran out. Never deletes."},
+  "projectCompleteExpiredNone": "No expired offers",
+  "@projectCompleteExpiredNone": {"description": "Snackbar when Complete expired (projectCompleteExpired) finds no open task of the list with an end date in the past."},
+  "projectCompleteExpiredAsk": "{count, plural, one{Complete {count} expired offer?} other{Complete {count} expired offers?}}",
+  "@projectCompleteExpiredAsk": {"description": "Title of the question before Complete expired ticks off tasks; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "projectCompleteExpiredAskBody": "They are only marked as done, not deleted. You can undo it right after.",
+  "@projectCompleteExpiredAskBody": {"description": "Body of the question before Complete expired ticks off tasks."},
+  "projectCompleteExpiredConfirm": "Complete",
+  "@projectCompleteExpiredConfirm": {"description": "Confirm button of the question before Complete expired ticks off tasks."},
+  "projectCompleteExpiredDone": "{count, plural, one{{count} expired offer completed} other{{count} expired offers completed}}",
+  "@projectCompleteExpiredDone": {"description": "Snackbar after Complete expired ticked off tasks, with an Undo action; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}}
 }

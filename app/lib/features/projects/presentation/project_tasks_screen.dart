@@ -23,12 +23,14 @@ import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
+import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
 import 'package:vikunja_mobile/features/common/presentation/empty_state.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_note.dart';
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
+import 'package:vikunja_mobile/features/projects/application/complete_expired.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/projects/application/project_list_model.dart';
 import 'package:vikunja_mobile/features/projects/application/project_rows.dart';
@@ -54,6 +56,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_selection.dart';
 enum _Action {
   refresh,
   select,
+  completeExpired,
   edit,
   views,
   share,
@@ -571,6 +574,16 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                                 icon: Icons.checklist,
                                 label: l10n.selectTasks,
                               ),
+                            // This fork (#66): the offers that ran out.
+                            if (_followable &&
+                                !archived &&
+                                access.canChangeTasks &&
+                                ref.read(completeExpiredProvider))
+                              projectMenuItem(
+                                _Action.completeExpired,
+                                icon: Icons.event_busy_outlined,
+                                label: l10n.projectCompleteExpired,
+                              ),
                             if (projectItems.isNotEmpty)
                               const PopupMenuDivider(),
                             ...projectItems,
@@ -679,6 +692,17 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       startSelection();
       return;
     }
+    if (action == _Action.completeExpired) {
+      unawaited(
+        completeExpiredTasks(
+          context,
+          ref,
+          projectId: widget.projectId,
+          now: ref.read(clockProvider)(),
+        ),
+      );
+      return;
+    }
     if (action == _Action.follow) {
       unawaited(_toggleFollow());
       return;
@@ -703,7 +727,10 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
         unawaited(toggleProjectFavourite(project));
       case _Action.delete:
         unawaited(deleteProject(project));
-      case _Action.refresh || _Action.follow || _Action.select:
+      case _Action.refresh ||
+          _Action.follow ||
+          _Action.select ||
+          _Action.completeExpired:
         break;
     }
   }
