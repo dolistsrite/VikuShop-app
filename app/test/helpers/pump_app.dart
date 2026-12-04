@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
+import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 
@@ -78,6 +79,7 @@ List<Override> appOverrides({
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool topLevelCounts = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -101,6 +103,7 @@ List<Override> appOverrides({
   // This fork opens sheets as pages; the upstream tests are about the
   // sheets.
   sheetsAsPagesProvider.overrideWithValue(sheetsAsPages),
+  topLevelCountsProvider.overrideWithValue(topLevelCounts),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -127,6 +130,7 @@ Future<void> pumpVikunjaApp(
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool topLevelCounts = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -143,6 +147,7 @@ Future<void> pumpVikunjaApp(
           fullHeightTaskDetail: fullHeightTaskDetail,
           compactViewControls: compactViewControls,
           sheetsAsPages: sheetsAsPages,
+          topLevelCounts: topLevelCounts,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -224,6 +229,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
   bool sheetsAsPages = false,
+  bool topLevelCounts = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -248,6 +254,7 @@ Future<AuthFakes> pumpSignedInApp(
     fullHeightTaskDetail: fullHeightTaskDetail,
     compactViewControls: compactViewControls,
     sheetsAsPages: sheetsAsPages,
+    topLevelCounts: topLevelCounts,
   );
   return fakes;
 }

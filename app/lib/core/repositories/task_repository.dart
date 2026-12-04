@@ -108,12 +108,17 @@ abstract interface class TaskRepository {
   Stream<List<Task>> watchFavoriteTasks();
 
   /// How many of the project's own tasks there are and how many are done,
-  /// its subprojects' left out.
-  Stream<ProjectProgress> watchProjectProgress(int projectId);
+  /// its subprojects' left out; this fork (#17): with [topLevelOnly] only
+  /// those not nested below a parent task of the project.
+  Stream<ProjectProgress> watchProjectProgress(
+    int projectId, {
+    bool topLevelOnly = false,
+  });
 
   /// By project id, how many open tasks each project holds itself;
-  /// projects without any are left out.
-  Stream<Map<int, int>> watchOpenTaskCounts();
+  /// projects without any are left out; this fork (#17): [topLevelOnly] as
+  /// in [watchProjectProgress].
+  Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false});
 
   /// A saved filter's list ([pseudoProjectId] is -2 or lower): evaluated
   /// here from its stored definition, else its last download; the done
