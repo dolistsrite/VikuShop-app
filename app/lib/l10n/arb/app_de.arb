@@ -920,7 +920,7 @@
   },
   "projectTasksLoading": "Aufgaben werden geladen …",
   "projectTasksEmptyTitle": "Keine offenen Aufgaben",
-  "projectTasksEmptyBody": "In dieser Liste ist alles erledigt. Schalte „Erledigte anzeigen“ ein, um die erledigten Aufgaben zu sehen.",
+  "projectTasksEmptyBody": "In dieser Liste ist alles erledigt. Schalte „Erledigte“ ein, um die erledigten Aufgaben zu sehen.",
   "@projectTasksEmptyBody": {
     "description": "Body of a project's empty state when all its tasks are done and done tasks are hidden. Show done is the name of the chip that shows them."
   },
