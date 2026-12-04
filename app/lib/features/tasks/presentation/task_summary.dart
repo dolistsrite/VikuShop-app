@@ -84,11 +84,14 @@ final class TaskSummary {
       task: task,
       projectTitle: project,
       dueText: dueText,
-      dueTone: DueTone.of(task, now: now),
+      dueTone: DueTone.of(task, now: now, dayBased: formatter.dateOnly),
       spokenDue: due == null
           ? null
           : formatter.taskSemanticsLabel(due) ?? dueText,
-      overdue: task.isOverdue(now),
+      // This fork (#104): by the day where task dates have no time.
+      overdue: formatter.dateOnly
+          ? isOverdueByDay(task, now)
+          : task.isOverdue(now),
       // The web table shows every priority, Unset and done tasks' too.
       showsPriority: inTable
           ? shows(TableColumn.priority)

@@ -75,7 +75,7 @@ List<Widget> attributeSection(
     final onEdit? => () => onEdit(field),
     null => null,
   };
-  final dueTone = DueTone.of(task, now: now);
+  final dueTone = DueTone.of(task, now: now, dayBased: formatter.dateOnly);
   // This fork: the start and end date in place where they may be.
   final changeStartDate = onChangeStartDate ?? edit(TaskEditField.startDate);
   final changeEndDate = onChangeEndDate ?? edit(TaskEditField.endDate);

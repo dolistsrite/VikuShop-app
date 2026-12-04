@@ -302,4 +302,23 @@ void main() {
       );
     });
   });
+
+  // This fork (#104).
+  test('DueTone is overdue by the day only with dayBased', () {
+    final now = DateTime(2026, 10, 10, 15);
+    final earlierToday = sampleTask(
+      id: 1,
+      title: 't',
+      due: DateTime(2026, 10, 10, 10),
+    );
+    final yesterday = sampleTask(
+      id: 2,
+      title: 't',
+      due: DateTime(2026, 10, 9, 23, 59),
+    );
+
+    expect(DueTone.of(earlierToday, now: now), DueTone.overdue);
+    expect(DueTone.of(earlierToday, now: now, dayBased: true), DueTone.today);
+    expect(DueTone.of(yesterday, now: now, dayBased: true), DueTone.overdue);
+  });
 }

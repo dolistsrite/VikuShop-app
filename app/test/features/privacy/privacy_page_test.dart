@@ -55,13 +55,19 @@ void main() {
   /// Signed in on the privacy page; a lock already on is unlocked by the
   /// prompt at the start, which [FakeDeviceAuthenticator.promptTexts] then
   /// no longer holds.
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    bool remindersHidden = false,
+    bool dateOnly = false,
+  }) async {
     useResumedLifecycle(tester);
     await pumpSignedInApp(
       tester,
       auth: auth,
       notifications: notifications,
       overrides: overrides(),
+      remindersHidden: remindersHidden,
+      dateOnly: dateOnly,
     );
     await pumpPastPromptSettle(tester);
     await openPage(tester);
@@ -175,6 +181,27 @@ void main() {
           .first,
     );
     expect(note, findsOneWidget);
+  });
+
+  // This fork (#104, #105).
+  testWidgets('without reminders the note on Done does not name them, and the '
+      'notification settings have none while nothing is scheduled', (
+    tester,
+  ) async {
+    await storePrivacySettings(
+      auth.preferences,
+      const PrivacySettings(appLock: true),
+    );
+    await pumpPage(tester, remindersHidden: true, dateOnly: true);
+    expect(find.text(en.privacyAppLockNoDoneFork), findsOneWidget);
+    expect(find.text(en.privacyAppLockNoDone), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openTab(tester, en.tabAccount);
+
+    expect(find.text(en.privacyAppLockNoDoneFork), findsNothing);
+    expect(find.text(en.privacyAppLockNoDone), findsNothing);
   });
 
   testWidgets('on iOS the lock says nothing about Done', (tester) async {

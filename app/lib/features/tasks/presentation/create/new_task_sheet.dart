@@ -542,7 +542,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _due,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
-      dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+      dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
     );
     if (picked != null && mounted) setState(() => _due = picked.toUtc());
   }
@@ -553,7 +553,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _start,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
-      dateOnlyOf: dateOnlyOf(context, TaskDateKind.start),
+      dateOnlyOf: dateOnlyKind(context, TaskDateKind.start),
     );
     if (picked != null && mounted) setState(() => _start = picked.toUtc());
   }
@@ -679,7 +679,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _due,
       now: now,
       defaultTime: defaultTime,
-      dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+      dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
     ).toUtc();
   }
 

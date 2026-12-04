@@ -20,6 +20,7 @@ import 'package:vikunja_mobile/core/platform/app_part.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/widgets/widget_config.dart';
@@ -82,6 +83,9 @@ void main() {
     return ProviderContainer(
       overrides: [
         ...auth.overrides,
+        // This fork's due dates have no time and notify only by day; this
+        // test is about the due notification.
+        dateOnlyInEffectProvider.overrideWithValue(false),
         accountDatabaseFilesProvider.overrideWithValue(files),
         openDatabasesProvider.overrideWithValue(
           OpenDatabases(

@@ -156,7 +156,7 @@ Future<void> editDueDate(
             current: task.dueDate,
             now: now,
             defaultTime: display.defaultDueTime,
-            dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+            dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
           ),
         ),
   ];
@@ -190,7 +190,7 @@ Future<void> editDueDate(
         current: task.dueDate,
         now: now,
         display: display,
-        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       );
       if (chosen == null) return;
       moment = chosen;
@@ -324,7 +324,7 @@ Future<void> editTaskDate(
             current: current,
             now: now,
             defaultTime: display.defaultDueTime,
-            dateOnlyOf: dateOnlyOf(
+            dateOnlyOf: dateOnlyKind(
               context,
               start ? TaskDateKind.start : TaskDateKind.end,
             ),
@@ -366,7 +366,7 @@ Future<void> editTaskDate(
         current: current,
         now: now,
         display: display,
-        dateOnlyOf: dateOnlyOf(
+        dateOnlyOf: dateOnlyKind(
           context,
           start ? TaskDateKind.start : TaskDateKind.end,
         ),

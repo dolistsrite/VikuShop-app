@@ -107,7 +107,7 @@ final class WidgetTexts {
       : material.formatShortDate(local);
 
   WidgetDueTone tone(Task task, DateTime now) =>
-      switch (DueTone.of(task, now: now)) {
+      switch (DueTone.of(task, now: now, dayBased: dateOnly)) {
         DueTone.overdue => WidgetDueTone.overdue,
         DueTone.today => WidgetDueTone.today,
         DueTone.later => WidgetDueTone.later,

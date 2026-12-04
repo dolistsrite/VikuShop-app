@@ -26,6 +26,7 @@ import 'package:vikunja_mobile/core/notifications/session_reminders.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
@@ -53,10 +54,16 @@ void main() {
   late WidgetHost widgets;
   late ProviderContainer container;
 
-  List<Override> overrides({OpenDatabases? databases}) => [
+  List<Override> overrides({
+    OpenDatabases? databases,
+    bool remindersHidden = false,
+    bool dateOnly = false,
+  }) => [
     ...auth.overrides,
-    // This fork shows no reminders; these tests are about them.
-    remindersHiddenProvider.overrideWithValue(false),
+    // This fork shows no reminders and due dates without a time; these tests
+    // are about them.
+    remindersHiddenProvider.overrideWithValue(remindersHidden),
+    dateOnlyInEffectProvider.overrideWithValue(dateOnly),
     accountDatabaseFilesProvider.overrideWithValue(files),
     openDatabasesProvider.overrideWithValue(
       databases ??
@@ -150,6 +157,68 @@ void main() {
     );
     return entry.id;
   }
+
+  // This fork (#104, #105): the providers hand the switches to the scheduler.
+  group('the default wiring', () {
+    Future<Set<String>> plannedWith({
+      required bool remindersHidden,
+      required bool dateOnly,
+    }) async {
+      container.dispose();
+      container = ProviderContainer(
+        overrides: overrides(
+          remindersHidden: remindersHidden,
+          dateOnly: dateOnly,
+        ),
+      );
+      addTearDown(container.dispose);
+      final entry = await auth.seedAccount(
+        fullServer270(),
+        tokens: issueTokens(issuedAt: now),
+      );
+      await container.read(accountsProvider.future);
+      final db = container.read(appDatabaseProvider(entry.id));
+      await db.projectsDao.upsertAll([sampleProject(id: 7, title: 'Work')]);
+      await db.tasksDao.upsertAll([
+        sampleTask(
+          id: 1,
+          title: 'Mine',
+          projectId: 7,
+          due: dueAt,
+          reminders: [
+            TaskReminder(reminder: dueAt.add(const Duration(hours: 1))),
+          ],
+        ).copyWith(createdBy: const User(id: 7, username: 'u7')),
+      ], syncRunId: 'run');
+      await container
+          .read(notificationSchedulerProvider(entry.id))!
+          .reconcile();
+      return {
+        for (final key in ['1:due', '1:reminder:0'])
+          if (gateway.pending.containsKey(notificationOsIdFor(entry.id, key)))
+            key,
+      };
+    }
+
+    test('nothing hidden plans both', () async {
+      expect(await plannedWith(remindersHidden: false, dateOnly: false), {
+        '1:due',
+        '1:reminder:0',
+      });
+    });
+
+    test('hidden reminders are not planned', () async {
+      expect(await plannedWith(remindersHidden: true, dateOnly: false), {
+        '1:due',
+      });
+    });
+
+    test('dates without a time have no due notification', () async {
+      expect(await plannedWith(remindersHidden: false, dateOnly: true), {
+        '1:reminder:0',
+      });
+    });
+  });
 
   test('the window is 60 on iOS, shared evenly by the accounts with a '
       'session reminder and a snoozed entry each', () {

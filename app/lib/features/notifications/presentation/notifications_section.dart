@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/core/notifications/notification_preferences.dart'
 import 'package:vikunja_mobile/core/notifications/notification_providers.dart';
 import 'package:vikunja_mobile/core/notifications/subscriber_reminders.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
@@ -106,9 +107,20 @@ class NotificationsSection extends ConsumerWidget {
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: colors.onSurfaceVariant,
     );
+    // This fork (#104, #105): reminders are hidden and a due date has no time
+    // to notify at; what is hidden is not scheduled, so it does not count.
+    final remindersHidden = ref.watch(remindersHiddenProvider);
+    final dateOnly = ref.watch(dateOnlyInEffectProvider);
+    final schedules = !remindersHidden || !dateOnly;
+    // Without anything scheduled, a guest through a shared link (who gets no
+    // activity either) has nothing to set here.
+    if (!schedules && entry.account.isLinkShare) {
+      return const SizedBox.shrink();
+    }
     final noDone =
         theme.platform == TargetPlatform.android &&
-        (preferences.reminders || preferences.dueDates) &&
+        ((preferences.reminders && !remindersHidden) ||
+            (preferences.dueDates && !dateOnly)) &&
         (ref.watch(privacySettingsProvider).value?.appLock ?? false);
     final openSettings = TextButton(
       onPressed: () => unawaited(
@@ -128,14 +140,19 @@ class NotificationsSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Text(
+              // This fork (#105): without the word reminders.
               entry.subscriberId != null
-                  ? l10n.notificationsFollowedTasksNote
-                  : l10n.notificationsForOwnTasks,
+                  ? (remindersHidden
+                        ? l10n.notificationsFollowedTasksNoteFork
+                        : l10n.notificationsFollowedTasksNote)
+                  : (remindersHidden
+                        ? l10n.notificationsForOwnTasksFork
+                        : l10n.notificationsForOwnTasks),
               style: secondary,
             ),
           ),
         // This fork (#105): no reminders, so no switch for them.
-        if (!ref.watch(remindersHiddenProvider))
+        if (!remindersHidden)
           SwitchListTile.adaptive(
             secondary: const Icon(Icons.alarm_outlined),
             title: Text(l10n.notificationsReminders),
@@ -144,18 +161,23 @@ class NotificationsSection extends ConsumerWidget {
             onChanged: (value) =>
                 unawaited(_write(ref, preferences.copyWith(reminders: value))),
           ),
-        SwitchListTile.adaptive(
-          secondary: const Icon(Icons.event_outlined),
-          title: Text(l10n.notificationsDueDates),
-          subtitle: Text(l10n.notificationsDueDatesSubtitle),
-          value: preferences.dueDates,
-          onChanged: (value) =>
-              unawaited(_write(ref, preferences.copyWith(dueDates: value))),
-        ),
+        // This fork (#104): dates have no time, so no notification at the
+        // due instant; no switch for it.
+        if (!dateOnly)
+          SwitchListTile.adaptive(
+            secondary: const Icon(Icons.event_outlined),
+            title: Text(l10n.notificationsDueDates),
+            subtitle: Text(l10n.notificationsDueDatesSubtitle),
+            value: preferences.dueDates,
+            onChanged: (value) =>
+                unawaited(_write(ref, preferences.copyWith(dueDates: value))),
+          ),
         if (noDone)
           SettingsNote(
             icon: Icons.lock_outline,
-            text: l10n.privacyAppLockNoDone,
+            text: remindersHidden
+                ? l10n.privacyAppLockNoDoneFork
+                : l10n.privacyAppLockNoDone,
           ),
         if (!entry.account.isLinkShare)
           SwitchListTile.adaptive(
@@ -190,13 +212,19 @@ class NotificationsSection extends ConsumerWidget {
         ))
           _StatusLine(
             icon: Icons.notifications_off_outlined,
-            text: l10n.notificationsRemindersChannelOff,
+            text: remindersHidden
+                ? l10n.notificationsChannelOffFork
+                : l10n.notificationsRemindersChannelOff,
             action: openSettings,
           )
-        else if (capabilities case NotificationCapabilities(exactAlarms: false))
+        else if (capabilities case NotificationCapabilities(exactAlarms: false)
+            when schedules)
           _StatusLine(
             icon: Icons.alarm_off_outlined,
-            text: l10n.notificationsMayBeLate,
+            // Not needed where nothing is scheduled for an instant.
+            text: remindersHidden
+                ? l10n.notificationsMayBeLateFork
+                : l10n.notificationsMayBeLate,
             action: TextButton(
               onPressed: () => unawaited(
                 _quietly(
@@ -207,7 +235,8 @@ class NotificationsSection extends ConsumerWidget {
               child: Text(l10n.notificationsAllowExactAlarms),
             ),
           ),
-        if (scheduled != null)
+        // This fork: the count is of reminders and due dates only.
+        if (scheduled != null && schedules)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Text(
@@ -215,13 +244,14 @@ class NotificationsSection extends ConsumerWidget {
               style: secondary,
             ),
           ),
-        ListTile(
-          leading: const Icon(Icons.notification_add_outlined),
-          title: Text(l10n.notificationsSendTest),
-          // It goes through the Reminders channel.
-          enabled: remindersShown,
-          onTap: () => unawaited(_sendTest(ref, l10n)),
-        ),
+        if (schedules || (!entry.account.isLinkShare && preferences.activity))
+          ListTile(
+            leading: const Icon(Icons.notification_add_outlined),
+            title: Text(l10n.notificationsSendTest),
+            // It goes through the Reminders channel.
+            enabled: remindersShown,
+            onTap: () => unawaited(_sendTest(ref, l10n)),
+          ),
       ],
     );
   }

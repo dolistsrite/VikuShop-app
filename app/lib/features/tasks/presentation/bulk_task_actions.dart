@@ -151,7 +151,7 @@ Future<bool> rescheduleTasks(
         current: task.dueDate,
         now: now,
         defaultTime: display.defaultDueTime,
-        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       ).toUtc();
     case _PickDue():
       final chosen = await pickDateTime(
@@ -159,7 +159,7 @@ Future<bool> rescheduleTasks(
         current: null,
         now: now,
         display: display,
-        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       );
       if (chosen == null || !context.mounted) return false;
       dueOf = (_) => chosen.toUtc();

@@ -21,6 +21,8 @@ import 'package:vikunja_mobile/core/security/app_lock_controller.dart';
 import 'package:vikunja_mobile/core/security/device_authenticator.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/widgets/widget_config.dart';
 import 'package:vikunja_mobile/core/widgets/widget_providers.dart';
@@ -69,6 +71,10 @@ void main() {
         widgetHostProvider.overrideWithValue(host),
         runsHeadlessProvider.overrideWithValue(false),
         deviceAuthenticatorProvider.overrideWithValue(authenticator),
+        // This fork shows no reminders and due dates without a time; these
+        // tests are about them.
+        remindersHiddenProvider.overrideWithValue(false),
+        dateOnlyInEffectProvider.overrideWithValue(false),
         deviceAppLocalizationsProvider.overrideWithBuild((_, _) => started),
       ],
     );

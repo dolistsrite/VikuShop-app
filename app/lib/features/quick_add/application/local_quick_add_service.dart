@@ -316,8 +316,10 @@ final class LocalQuickAddService implements QuickAddService {
             priority: TaskPriority.fromValue(plan.priority ?? 0),
             repeatAfter: repeat?.repeatAfter ?? extras.repeatAfter,
             repeatMode: repeat?.mode ?? extras.repeatMode,
+            // This fork (#105): reminders of a share intent are dropped too
+            // while reminders are hidden.
             reminders: [
-              ...extras.reminders,
+              if (!_remindersHidden) ...extras.reminders,
               for (final reminder in plan.reminders)
                 if (!extras.reminders.any(
                   (other) => sameReminder(other, reminder),

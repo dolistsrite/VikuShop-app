@@ -56,7 +56,7 @@ class DateField extends ConsumerWidget {
       current: value,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
-      dateOnlyOf: dateOnlyOf(context, kind),
+      dateOnlyOf: dateOnlyKind(context, kind),
     );
     if (picked != null) onChanged(picked);
   }
@@ -105,7 +105,7 @@ class DateField extends ConsumerWidget {
                 current: value,
                 now: now,
                 defaultTime: defaultTime,
-                dateOnlyOf: dateOnlyOf(context, kind),
+                dateOnlyOf: dateOnlyKind(context, kind),
               ),
             );
           },

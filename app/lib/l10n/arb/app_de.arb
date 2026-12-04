@@ -10503,5 +10503,14 @@
   "subtaskMenuMove": "Zu anderer Hauptaufgabe verschieben",
   "subtaskMenuDetach": "Als eigene Aufgabe lösen",
   "subtaskMoveTitle": "Verschieben zu",
-  "subtaskMoved": "Verschoben nach {title}"
+  "subtaskMoved": "Verschoben nach {title}",
+  "notificationSetupExactTitleFork": "Benachrichtigungen auf die Minute",
+  "notificationSetupExactBodyLateFork": "Ohne genaue Alarme zeigt Android Benachrichtigungen bis zu eine Stunde später an. Du kannst sie in den Systemeinstellungen erlauben; die App funktioniert auch ohne.",
+  "notificationsForOwnTasksFork": "Benachrichtigungen gibt es zu den Aufgaben, die du erstellt hast oder die dir zugewiesen sind.",
+  "notificationsFollowedTasksNoteFork": "Benachrichtigungen gibt es zu den Aufgaben, denen du folgst; wenn du einer Aufgabe nicht mehr folgst, bekommst du dazu keine mehr.",
+  "notificationsChannelOffFork": "Benachrichtigungen sind in den Systemeinstellungen ausgeschaltet",
+  "notificationsMayBeLateFork": "Benachrichtigungen können sich verspäten",
+  "notificationChannelNotificationsFork": "Benachrichtigungen",
+  "notificationChannelNotificationsDescriptionFork": "Benachrichtigungen zu deinen Aufgaben",
+  "privacyAppLockNoDoneFork": "Solange die App-Sperre aktiv ist, bieten Benachrichtigungen kein Erledigt an, damit keine Aufgabe ohne Entsperren erledigt wird. Zurückstellen geht weiter."
 }

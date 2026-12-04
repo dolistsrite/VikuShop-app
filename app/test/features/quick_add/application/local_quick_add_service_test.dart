@@ -758,6 +758,19 @@ void main() {
       ]);
     });
 
+    // This fork (#105): a share intent's reminders are dropped too.
+    test('no reminders of the share intent with reminders hidden', () async {
+      const extras = QuickAddExtras(
+        reminders: [TaskReminder(relativePeriod: Duration(minutes: -5))],
+      );
+
+      await service(remindersHidden: true).submit('a', extras: extras);
+      await service().submit('a', extras: extras);
+
+      expect(tasks.creates.first.reminders, isEmpty);
+      expect(tasks.creates.last.reminders, hasLength(1));
+    });
+
     test("the sheet's start date goes to every task", () async {
       final start = DateTime(2026, 10, 20).toUtc();
 

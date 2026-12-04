@@ -61,6 +61,7 @@ void main() {
     String? linkKey,
     bool followSubscriptions = false,
     bool remindersHidden = false,
+    bool dateOnly = false,
   }) {
     final scheduler = NotificationScheduler(
       accountId: accountId,
@@ -78,6 +79,7 @@ void main() {
       createTimer: timers.create,
       followSubscriptions: followSubscriptions,
       remindersHidden: remindersHidden,
+      dateOnly: dateOnly,
     );
     addTearDown(scheduler.dispose);
     return scheduler;
@@ -110,6 +112,26 @@ void main() {
       expect(gateway.cancelled, contains(reminderId));
     },
   );
+
+  // This fork (#104).
+  test('with dates without a time there is no due notification, although the '
+      'task has a due date', () async {
+    await scheduler(dateOnly: true).reconcile();
+
+    expect(gateway.scheduled.map((n) => n.osId), [reminderId]);
+    expect((await rows()).map((r) => r.key), ['1:reminder:0']);
+  });
+
+  test('dates without a time withdraw a due notification planned before at '
+      'the next run', () async {
+    await scheduler().reconcile();
+    expect((await rows()).map((r) => r.key), ['1:reminder:0', '1:due']);
+
+    await scheduler(dateOnly: true).reconcile();
+
+    expect((await rows()).map((r) => r.key), ['1:reminder:0']);
+    expect(gateway.cancelled, contains(dueId));
+  });
 
   test("the payloads carry the install's link key", () async {
     await scheduler(linkKey: 'link-key-marker').reconcile();

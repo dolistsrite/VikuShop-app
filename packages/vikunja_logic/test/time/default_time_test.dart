@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 
+import '../helpers/tasks.dart';
+
 void main() {
   group('nearestBreakpointHour', () {
     // The web's calculateNearestTime.test.ts.
@@ -184,6 +186,43 @@ void main() {
         dayBoundary(DateTime(2027), TaskDateKind.due),
         DateTime(2027, 1, 1, 23, 59),
       );
+    });
+  });
+
+  // This fork (#104).
+  group('isOverdueByDay', () {
+    Task due(DateTime at, {bool done = false}) =>
+        task(1, dueDate: at, done: done);
+
+    test('a date at 23:59 is not overdue at 23:59:30 of its day', () {
+      final task = due(DateTime(2026, 12, 4, 23, 59));
+
+      expect(isOverdueByDay(task, DateTime(2026, 12, 4, 23, 59, 30)), isFalse);
+      expect(task.isOverdue(DateTime(2026, 12, 4, 23, 59, 30)), isTrue);
+    });
+
+    test('a date with a time earlier today is not overdue', () {
+      final task = due(DateTime(2026, 12, 4, 10));
+
+      expect(isOverdueByDay(task, DateTime(2026, 12, 4, 15)), isFalse);
+    });
+
+    test('yesterday at 23:59 is overdue, from midnight on', () {
+      final task = due(DateTime(2026, 12, 3, 23, 59));
+
+      expect(isOverdueByDay(task, DateTime(2026, 12, 4)), isTrue);
+      expect(isOverdueByDay(task, DateTime(2026, 12, 3, 23, 59, 59)), isFalse);
+    });
+
+    test('done and undated tasks are never overdue', () {
+      expect(
+        isOverdueByDay(
+          due(DateTime(2026, 12), done: true),
+          DateTime(2026, 12, 4),
+        ),
+        isFalse,
+      );
+      expect(isOverdueByDay(task(1), DateTime(2026, 12, 4)), isFalse);
     });
   });
 }

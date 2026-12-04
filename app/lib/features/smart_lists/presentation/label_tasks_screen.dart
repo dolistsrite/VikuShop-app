@@ -8,6 +8,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
 import 'package:vikunja_mobile/features/common/presentation/empty_state.dart';
@@ -230,8 +231,13 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
                           withLeavingTasks(value),
                           belowById,
                           now,
+                          dayBased: dateOnlyIn(context),
                         )
-                      : groupTasksByDueDate(withLeavingTasks(value), now),
+                      : groupTasksByDueDate(
+                          withLeavingTasks(value),
+                          now,
+                          dayBased: dateOnlyIn(context),
+                        ),
                   articleRows: {
                     for (final article in shown.value ?? const <OpenArticle>[])
                       article.task.id: articleRows(article, folded: _folded),

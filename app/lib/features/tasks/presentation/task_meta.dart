@@ -235,10 +235,14 @@ enum DueTone {
   later,
   done;
 
-  static DueTone of(Task task, {required DateTime now}) {
+  // This fork (#104): with [dayBased] a task is overdue from the day after its
+  // due day (`isOverdueByDay`), not from its due minute.
+  static DueTone of(Task task, {required DateTime now, bool dayBased = false}) {
     final due = task.dueDate;
     if (task.done || due == null) return done;
-    if (task.isOverdue(now)) return overdue;
+    if (dayBased ? isOverdueByDay(task, now) : task.isOverdue(now)) {
+      return overdue;
+    }
     final local = due.toLocal();
     final today = now.toLocal();
     return local.year == today.year &&

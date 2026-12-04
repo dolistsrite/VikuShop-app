@@ -13,6 +13,7 @@ import 'package:vikunja_mobile/core/notifications/local_notification_gateway.dar
 import 'package:vikunja_mobile/core/notifications/notification_gateway.dart';
 import 'package:vikunja_mobile/core/notifications/notification_payload_records.dart';
 import 'package:vikunja_mobile/core/security/app_excursions.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/storage/preferences_store.dart';
 
 part 'local_notification_gateway_provider.g.dart';
@@ -22,7 +23,10 @@ final _log = Logger('DeviceLanguage');
 @Riverpod(keepAlive: true)
 NotificationGateway notificationGateway(Ref ref) {
   final gateway = LocalNotificationGateway(
-    texts: localNotificationTexts(ref.read(deviceAppLocalizationsProvider)),
+    texts: localNotificationTexts(
+      ref.read(deviceAppLocalizationsProvider),
+      remindersHidden: ref.read(remindersHiddenProvider),
+    ),
     preferences: ref.watch(preferencesStoreProvider),
     payloads: NotificationPayloadRecords(
       ref.watch(prefixedPreferencesStoreProvider),
@@ -34,7 +38,14 @@ NotificationGateway notificationGateway(Ref ref) {
   // Not rebuilt for a new language: the activity tray keeps this instance.
   ref.listen(
     deviceAppLocalizationsProvider,
-    (_, l10n) => unawaited(gateway.updateTexts(localNotificationTexts(l10n))),
+    (_, l10n) => unawaited(
+      gateway.updateTexts(
+        localNotificationTexts(
+          l10n,
+          remindersHidden: ref.read(remindersHiddenProvider),
+        ),
+      ),
+    ),
   );
   return gateway;
 }
@@ -95,17 +106,25 @@ final class NotificationResponses {
   void dispose() => unawaited(_controller.close());
 }
 
-LocalNotificationTexts localNotificationTexts(AppLocalizations l10n) =>
-    LocalNotificationTexts(
-      channelName: l10n.notificationChannelReminders,
-      channelDescription: l10n.notificationChannelRemindersDescription,
-      markDone: l10n.notificationActionDone,
-      snooze10Minutes: l10n.notificationActionSnooze10Minutes,
-      snooze1Hour: l10n.notificationActionSnooze1Hour,
-      snoozeTomorrow: l10n.notificationActionSnoozeTomorrow,
-      activityChannelName: l10n.notificationChannelActivity,
-      activityChannelDescription: l10n.notificationChannelActivityDescription,
-    );
+/// This fork (#105): with [remindersHidden] the channel is named
+/// Notifications (its id is unchanged).
+LocalNotificationTexts localNotificationTexts(
+  AppLocalizations l10n, {
+  bool remindersHidden = false,
+}) => LocalNotificationTexts(
+  channelName: remindersHidden
+      ? l10n.notificationChannelNotificationsFork
+      : l10n.notificationChannelReminders,
+  channelDescription: remindersHidden
+      ? l10n.notificationChannelNotificationsDescriptionFork
+      : l10n.notificationChannelRemindersDescription,
+  markDone: l10n.notificationActionDone,
+  snooze10Minutes: l10n.notificationActionSnooze10Minutes,
+  snooze1Hour: l10n.notificationActionSnooze1Hour,
+  snoozeTomorrow: l10n.notificationActionSnoozeTomorrow,
+  activityChannelName: l10n.notificationChannelActivity,
+  activityChannelDescription: l10n.notificationChannelActivityDescription,
+);
 
 /// Where an isolate that resolved the device locale notes its tag, for one
 /// that gets no locales.

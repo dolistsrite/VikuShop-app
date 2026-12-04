@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -214,6 +215,53 @@ void main() {
       await confirmDay(tester, '24');
 
       expect(find.byType(TimePickerDialog), findsOneWidget);
+    });
+  });
+
+  // This fork (#104): the iOS date wheel.
+  group('pickDateTime on iOS', () {
+    testWidgets('a date asks for the day on the wheel and ends it at 23:59', (
+      tester,
+    ) async {
+      final picked = <DateTime?>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light().copyWith(platform: TargetPlatform.iOS),
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async => picked.add(
+                  await pickDateTime(
+                    context,
+                    current: null,
+                    now: now,
+                    display: twentyFour,
+                    dateOnlyOf: TaskDateKind.due,
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CupertinoDatePicker), findsOneWidget);
+      expect(
+        tester
+            .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+            .mode,
+        CupertinoDatePickerMode.date,
+      );
+      await tester.tap(find.text(AppLocalizationsEn().pickerDone));
+      await tester.pumpAndSettle();
+
+      expect(picked, [DateTime(2026, 10, 19, 23, 59)]);
     });
   });
 

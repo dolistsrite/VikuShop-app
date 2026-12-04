@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vikunja_mobile/core/notifications/local_notification_gateway_provider.dart';
 import 'package:vikunja_mobile/core/notifications/notification_gateway.dart';
 import 'package:vikunja_mobile/core/notifications/notification_texts.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
@@ -113,5 +114,23 @@ void main() {
         'Aufgabe fällig',
       );
     });
+  });
+
+  // This fork (#105).
+  test('the channel is called Notifications while reminders are hidden', () {
+    final l10n = AppLocalizationsEn();
+
+    expect(localNotificationTexts(l10n).channelName, 'Reminders');
+    expect(
+      localNotificationTexts(l10n, remindersHidden: true).channelName,
+      'Notifications',
+    );
+    expect(
+      localNotificationTexts(
+        AppLocalizationsDe(),
+        remindersHidden: true,
+      ).channelName,
+      'Benachrichtigungen',
+    );
   });
 }

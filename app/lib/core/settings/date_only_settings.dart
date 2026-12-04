@@ -27,5 +27,5 @@ bool dateOnlyIn(BuildContext context) {
 
 /// [kind] where task dates have no time, else null: what `dayWithTime` and
 /// `pickDateTime` take as `dateOnlyOf`.
-TaskDateKind? dateOnlyOf(BuildContext context, TaskDateKind kind) =>
+TaskDateKind? dateOnlyKind(BuildContext context, TaskDateKind kind) =>
     dateOnlyIn(context) ? kind : null;

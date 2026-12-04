@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/account_switcher_button.dart';
@@ -106,6 +107,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen>
       now: now,
       showOverdue: preferences.showOverdue,
       showWithoutDueDate: preferences.showWithoutDueDate,
+      dayBased: ref.read(dateOnlyInEffectProvider),
     );
     final stripDays = stripDaysOf(range);
     final visible = stripDays?.contains(_selectedDay) ?? false
@@ -323,6 +325,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen>
                 now: now,
                 showOverdue: preferences.showOverdue,
                 showWithoutDueDate: preferences.showWithoutDueDate,
+                dayBased: dateOnlyIn(context),
               );
               bool open(Task task) => !(shownById[task.id] ?? task).done;
               final reschedulable = [
