@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
@@ -92,6 +93,7 @@ List<Override> appOverrides({
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
   bool remindersHidden = false,
+  bool plainNewLabel = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -127,6 +129,8 @@ List<Override> appOverrides({
   completeExpiredProvider.overrideWithValue(completeExpired),
   // This fork shows no reminders; the upstream tests are about them.
   remindersHiddenProvider.overrideWithValue(remindersHidden),
+  // This fork shows a label to create like any other.
+  plainNewLabelProvider.overrideWithValue(plainNewLabel),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -160,6 +164,7 @@ Future<void> pumpVikunjaApp(
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
   bool remindersHidden = false,
+  bool plainNewLabel = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -183,6 +188,7 @@ Future<void> pumpVikunjaApp(
           upcomingCountAllShown: upcomingCountAllShown,
           completeExpired: completeExpired,
           remindersHidden: remindersHidden,
+          plainNewLabel: plainNewLabel,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -271,6 +277,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
   bool remindersHidden = false,
+  bool plainNewLabel = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -302,6 +309,7 @@ Future<AuthFakes> pumpSignedInApp(
     upcomingCountAllShown: upcomingCountAllShown,
     completeExpired: completeExpired,
     remindersHidden: remindersHidden,
+    plainNewLabel: plainNewLabel,
   );
   return fakes;
 }
