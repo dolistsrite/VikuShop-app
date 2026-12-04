@@ -7,6 +7,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
 import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/links/widget_link_key.dart';
+import 'package:vikunja_mobile/core/notifications/done_notifications.dart';
 import 'package:vikunja_mobile/core/notifications/local_notification_gateway_provider.dart';
 import 'package:vikunja_mobile/core/notifications/notification_actions.dart';
 import 'package:vikunja_mobile/core/notifications/notification_gateway.dart';
@@ -119,8 +120,12 @@ class NotificationsSection extends ConsumerWidget {
     }
     final noDone =
         theme.platform == TargetPlatform.android &&
-        ((preferences.reminders && !remindersHidden) ||
-            (preferences.dueDates && !dateOnly)) &&
+        doneNotificationsPossible(
+          remindersHidden: remindersHidden,
+          dateOnly: dateOnly,
+          reminders: preferences.reminders,
+          dueDates: preferences.dueDates,
+        ) &&
         (ref.watch(privacySettingsProvider).value?.appLock ?? false);
     final openSettings = TextButton(
       onPressed: () => unawaited(

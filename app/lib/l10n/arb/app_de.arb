@@ -10512,5 +10512,5 @@
   "notificationsMayBeLateFork": "Benachrichtigungen können sich verspäten",
   "notificationChannelNotificationsFork": "Benachrichtigungen",
   "notificationChannelNotificationsDescriptionFork": "Benachrichtigungen zu deinen Aufgaben",
-  "privacyAppLockNoDoneFork": "Solange die App-Sperre aktiv ist, bieten Benachrichtigungen kein Erledigt an, damit keine Aufgabe ohne Entsperren erledigt wird. Zurückstellen geht weiter."
+  "privacyAppLockNoDoneFork": "Solange die App-Sperre aktiv ist, bieten Benachrichtigungen kein Erledigt an, damit keine Aufgabe ohne Entsperren erledigt wird. „10 Min. später“ geht weiter."
 }
