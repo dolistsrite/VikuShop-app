@@ -4533,6 +4533,7 @@
   "@projectViews": {
     "description": "Project menu item and title of the page that manages the project's views."
   },
+  "projectViewsManage": "Ansichten verwalten",
   "projectDuplicate": "Duplizieren",
   "projectDuplicateTitle": "Liste duplizieren",
   "projectDuplicateBody": "Die Kopie bekommt die Aufgaben, Ansichten und Spalten dieser Liste, aber nicht ihre Unterlisten. Wähl die Liste, in die sie kommt:",

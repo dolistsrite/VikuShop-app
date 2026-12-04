@@ -338,6 +338,17 @@ void main() {
     },
   );
 
+  testWidgets('the title starts right after the 48 dp done control and ends at '
+      'the star, which keeps its 48 dp', (tester) async {
+    await pumpRow(tester, sampleTask(id: 1, title: 'Row'));
+    final control = tester.getRect(find.byTooltip(en.taskMarkDone));
+    expect(control.size, const Size(48, 48));
+    expect(tester.getTopLeft(find.text('Row')).dx, control.right);
+    final star = tester.getRect(find.byType(FavouriteButton));
+    expect(star.width, greaterThanOrEqualTo(48));
+    expect(star.right, tester.getSize(find.byType(TaskRow)).width);
+  });
+
   testWidgets('a subtask is indented by its depth, at most four levels', (
     tester,
   ) async {
@@ -345,9 +356,9 @@ void main() {
     await pumpRow(tester, sampleTask(id: 1, title: 'Row'));
     final flat = start();
     await pumpRow(tester, sampleTask(id: 1, title: 'Row'), depth: 2);
-    expect(start() - flat, 44);
+    expect(start() - flat, 32);
     await pumpRow(tester, sampleTask(id: 1, title: 'Row'), depth: 9);
-    expect(start() - flat, 88);
+    expect(start() - flat, 64);
   });
 
   testWidgets('fits at 200 % text on a narrow screen in dark mode', (

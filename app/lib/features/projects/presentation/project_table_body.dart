@@ -95,8 +95,7 @@ class ProjectTableBody extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: inset),
             sliver: SliverMainAxisGroup(
               slivers: [
-                if (header case final header?)
-                  NoticeSliver(notice: header, horizontal: listCardEdge),
+                if (header case final header?) NoticeSliver(notice: header),
                 SliverList.builder(
                   itemCount: rows.length,
                   findChildIndexCallback: (key) {

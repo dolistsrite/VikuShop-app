@@ -333,7 +333,7 @@ void main() {
         en.followProject,
         en.projectDuplicate,
         en.projectNewSubproject,
-        en.projectViews,
+        en.projectViewsManage,
         en.projectDelete,
       ]) {
         expect(find.text(item), findsNothing, reason: item);
@@ -349,7 +349,7 @@ void main() {
 
       expect(find.text(en.refresh), findsOneWidget);
       for (final item in [
-        en.projectViews,
+        en.projectViewsManage,
         en.projectDelete,
         en.projectEdit,
         en.shareMenuItem,

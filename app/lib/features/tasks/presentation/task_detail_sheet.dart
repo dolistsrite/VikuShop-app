@@ -1712,6 +1712,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                   // sections give their rows, not cards of their own.
                   SectionCard(
                     key: const ValueKey('detail-card'),
+                    margin: SectionCard.detailMargin,
                     children: _rowNodes([
                       ...attributeSection(
                         context,

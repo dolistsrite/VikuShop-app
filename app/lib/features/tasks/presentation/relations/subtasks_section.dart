@@ -110,6 +110,7 @@ class _SubtasksSectionState extends State<SubtasksSection> {
           ),
           if (subtasks.isNotEmpty || widget.onAdd != null)
             SectionCard(
+              margin: SectionCard.detailMargin,
               children: [
                 for (final subtask in subtasks)
                   RelationRow(

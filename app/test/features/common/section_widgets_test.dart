@@ -255,7 +255,7 @@ void main() {
       );
       expect(one.top, card.top);
       expect(two.bottom, card.bottom);
-      expect(card.width, 300 - 32);
+      expect(card.width, 300 - 2 * 8);
 
       final rows = find.ancestor(
         of: find.text('One'),
@@ -266,7 +266,7 @@ void main() {
       expect(
         rows,
         paints..rect(
-          rect: Rect.fromLTWH(16, one.bottom - card.top, 300 - 32 - 32, 1),
+          rect: Rect.fromLTWH(16, one.bottom - card.top, 300 - 2 * 8 - 32, 1),
           color: colors.outlineVariant.withValues(alpha: 0.7),
         ),
       );

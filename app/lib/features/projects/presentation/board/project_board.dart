@@ -962,7 +962,6 @@ class _ProjectBoardState extends ConsumerState<ProjectBoard> {
           slivers: [
             if (widget.header case final header?)
               NoticeSliver(
-                horizontal: listCardEdge,
                 notice: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: math.max(

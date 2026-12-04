@@ -92,7 +92,7 @@ void main() {
   final allItems = [
     en.refresh,
     en.projectEdit,
-    en.projectViews,
+    en.projectViewsManage,
     en.projectDuplicate,
     en.projectArchive,
     en.projectUnarchive,
@@ -113,7 +113,7 @@ void main() {
       expect(shownInOrder(tester, allItems), [
         en.refresh,
         en.projectEdit,
-        en.projectViews,
+        en.projectViewsManage,
         en.projectAddToFavourites,
         en.followProject,
         en.projectNewSubproject,
@@ -176,7 +176,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      await choose(tester, en.projectViews);
+      await choose(tester, en.projectViewsManage);
       expect(find.byType(ProjectViewsPage), findsOneWidget);
     });
   });

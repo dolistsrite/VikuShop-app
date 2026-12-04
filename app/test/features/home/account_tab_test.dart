@@ -17,6 +17,7 @@ import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_page.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 import 'package:vikunja_mobile/features/home/presentation/account_header.dart';
 import 'package:vikunja_mobile/features/home/presentation/account_tab.dart';
@@ -300,7 +301,7 @@ void main() {
     final colors = Theme.of(tester.element(settingsRow)).colorScheme;
     expect(settingsCard.color, colors.surfaceContainerLow);
     final tab = tester.getRect(find.byType(AccountTab));
-    expect(tester.getRect(cardOf(settingsRow)).left, tab.left + 16);
+    expect(tester.getRect(cardOf(settingsRow)).left, tab.left + listCardEdge);
 
     final sync = find.widgetWithText(ListSectionHeader, en.accountSyncHeading);
     final syncCard = find
@@ -1095,7 +1096,7 @@ void main() {
       find.widgetWithText(ListTile, en.accountSettingsEntry),
     );
     expect(tester.getTopLeft(title).dx, screen.left + inset + 16);
-    expect(card.left, screen.left + inset + 16);
+    expect(card.left, screen.left + inset + listCardEdge);
     expect(tester.getRect(find.byType(AppBar)).width, screen.width);
   });
 }

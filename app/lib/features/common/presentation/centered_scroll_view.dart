@@ -8,7 +8,7 @@ class CenteredScrollView extends StatelessWidget {
   const new({
     required this.child,
     this.header,
-    this.headerInset = 16,
+    this.headerInset = listCardEdge,
     this.maxWidth,
     super.key,
   });

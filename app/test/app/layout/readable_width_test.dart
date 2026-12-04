@@ -106,7 +106,7 @@ void main() {
     expect(tester.getRect(find.byType(Scrollable)).width, 1280);
     expect(
       tester.getRect(find.byKey(notice)),
-      const Rect.fromLTRB(320 + 16, 8, 960 - 16, 48),
+      const Rect.fromLTRB(320 + 8, 8, 960 - 8, 48),
     );
     expectFillsBand(tester.getRect(find.byKey(tail)), formBand);
     final rest = tester.getRect(find.byKey(filler));
@@ -212,8 +212,8 @@ void main() {
     );
 
     expectFillsBand(tester.getRect(find.byKey(notice)), (
-      left: formBand.left + 16,
-      right: formBand.right - 16,
+      left: formBand.left + 8,
+      right: formBand.right - 8,
     ));
     expectFillsBand(tester.getRect(find.byKey(content)), formBand);
     expect(tester.getRect(find.byType(Scrollable)).width, 1280);

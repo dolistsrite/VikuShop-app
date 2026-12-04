@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/core/settings/start_screen_settings.dart';
 import 'package:vikunja_mobile/core/settings/subtask_display_settings.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 import 'package:vikunja_mobile/features/home/presentation/account_tab.dart';
 import 'package:vikunja_mobile/features/onboarding/presentation/connect/connect_server_screen.dart';
@@ -308,7 +309,10 @@ void main() {
     );
     expect(
       tester.getSize(card).width,
-      moreOrLessEquals(tester.getSize(section).width - 32, epsilon: 1),
+      moreOrLessEquals(
+        tester.getSize(section).width - 2 * listCardEdge,
+        epsilon: 1,
+      ),
     );
     expect(
       tester.getSize(segments).width,

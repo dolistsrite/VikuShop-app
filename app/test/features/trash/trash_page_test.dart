@@ -276,8 +276,8 @@ void main() {
     );
     expectFillsBand(tester.getRect(find.byType(TabBar)), band);
     expectFillsBand(tester.getRect(rowOf('Call the plumber')), (
-      left: band.left + 16,
-      right: band.right - 16,
+      left: band.left + 8,
+      right: band.right - 8,
     ));
   });
 

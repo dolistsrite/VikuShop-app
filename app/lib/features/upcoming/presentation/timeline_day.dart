@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/large_text.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_semantics.dart';
 
@@ -67,12 +68,13 @@ class TimelineDay extends StatelessWidget {
     );
     if (largeTextOf(context)) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(listCardEdge, 0, listCardEdge, 16),
         child: content,
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      // This fork: the date column at the page's edge, as the cards are.
+      padding: const EdgeInsets.symmetric(horizontal: listCardEdge),
       child: Stack(
         children: [
           if (rows.isNotEmpty)

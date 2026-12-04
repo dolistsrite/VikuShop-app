@@ -307,8 +307,8 @@ void main() {
           ),
         )
         .dx;
-    expect(start('Level 1') - start('Level 0'), 22);
-    expect(start('Level 4') - start('Level 0'), 88);
+    expect(start('Level 1') - start('Level 0'), 16);
+    expect(start('Level 4') - start('Level 0'), 64);
     expect(start('Level 5'), start('Level 4'));
   });
 

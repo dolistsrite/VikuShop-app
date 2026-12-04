@@ -1,9 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_semantics.dart';
 
-const _margin = EdgeInsets.symmetric(horizontal: 16);
-const _headerPadding = EdgeInsetsDirectional.fromSTEB(20, 16, 20, 4);
+// This fork: the cards' edge is listCardEdge, the header text 12 dp in.
+const _margin = EdgeInsets.symmetric(horizontal: listCardEdge);
+const _headerPadding = EdgeInsetsDirectional.fromSTEB(
+  listCardEdge + 12,
+  16,
+  listCardEdge + 12,
+  4,
+);
 
 /// The colour of the dividers between a card's rows.
 Color sectionCardDividerColor(ColorScheme colors) =>
@@ -37,6 +44,9 @@ class SectionCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
 
   static const EdgeInsets defaultMargin = _margin;
+
+  /// This fork: the task page keeps its 16 dp, its texts line up with it.
+  static const EdgeInsets detailMargin = EdgeInsets.symmetric(horizontal: 16);
   static const EdgeInsetsDirectional headerPadding = _headerPadding;
 
   @override

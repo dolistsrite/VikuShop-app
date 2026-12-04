@@ -321,7 +321,6 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       _groups = const [];
       return CenteredScrollView(
         header: widget.header,
-        headerInset: listCardEdge,
         maxWidth: ReadableWidth.list,
         child: ViewEmptyState(
           kind: widget.kind,
@@ -354,7 +353,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
               sliver: SliverMainAxisGroup(
                 slivers: [
                   if (widget.header case final header?)
-                    NoticeSliver(notice: header, horizontal: listCardEdge),
+                    NoticeSliver(notice: header),
                   if (reorderable)
                     _groupList(width: contentWidth)
                   else

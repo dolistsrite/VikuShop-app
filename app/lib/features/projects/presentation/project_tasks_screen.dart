@@ -778,7 +778,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
           projectMenuItem(
             _Action.views,
             icon: Icons.view_agenda_outlined,
-            label: l10n.projectViews,
+            label: l10n.projectViewsManage,
           ),
         if (!guest)
           projectMenuItem(

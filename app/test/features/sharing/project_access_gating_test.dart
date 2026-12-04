@@ -109,7 +109,7 @@ void main() {
     en.projectNewSubproject,
     en.projectArchive,
   ];
-  final adminItems = [en.projectViews, en.projectDelete];
+  final adminItems = [en.projectViewsManage, en.projectDelete];
 
   group('a project the user may only read', () {
     testWidgets('offers Share, Follow and Duplicate, nothing it would '

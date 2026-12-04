@@ -4600,6 +4600,10 @@
   "@projectViews": {
     "description": "Project menu item and title of the page that manages the project's views."
   },
+  "projectViewsManage": "Manage views",
+  "@projectViewsManage": {
+    "description": "This fork: item of a project's menu that opens the page that manages its views; the Views chip above the list keeps projectViewsChip."
+  },
   "projectDuplicate": "Duplicate",
   "projectDuplicateTitle": "Duplicate list",
   "projectDuplicateBody": "The copy gets this list's tasks, views and columns, but not its sublists. Choose the list it goes into:",

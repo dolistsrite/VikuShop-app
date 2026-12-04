@@ -4,6 +4,7 @@ import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/label_tasks_screen.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
@@ -52,7 +53,7 @@ void main() {
       );
       expectFillsBand(
         tester.getRect(find.widgetWithText(TaskRow, 'Call the plumber')),
-        (left: band.left + 16, right: band.right - 16),
+        (left: band.left + listCardEdge, right: band.right - listCardEdge),
       );
     });
   }

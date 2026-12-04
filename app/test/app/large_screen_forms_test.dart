@@ -172,7 +172,7 @@ void main() {
           tester,
           find.widgetWithText(ListTile, en.accountSettingsEntry),
           inset,
-          margin: 16,
+          margin: 8,
         );
         _expectFormBand(tester, find.byType(SettingsSection).first, inset);
       }, variant: TargetPlatformVariant.only(window.platform));
@@ -231,7 +231,7 @@ void main() {
               )
               .first,
           window.page,
-          margin: 16,
+          margin: 8,
         );
       }, variant: TargetPlatformVariant.only(window.platform));
     }

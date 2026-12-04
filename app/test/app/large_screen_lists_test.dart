@@ -276,7 +276,7 @@ void main() {
             tester,
             screen: screen,
             rows: find.descendant(of: screen, matching: find.byType(TaskRow)),
-            margin: 16,
+            margin: 8,
             inset: inset,
             sideInset: size == iPhoneLandscape ? 47 : 0,
           );
@@ -364,7 +364,7 @@ void main() {
       expect(loaded.topLeft, offsetMoreOrLessEquals(loading.topLeft));
       expect(loaded.right, moreOrLessEquals(loading.right, epsilon: 0.5));
       final band = readableBand(tester, ReadableWidth.list);
-      expectFillsBand(loaded, (left: band.left + 16, right: band.right - 16));
+      expectFillsBand(loaded, (left: band.left + 8, right: band.right - 8));
     });
   });
 
@@ -393,7 +393,7 @@ void main() {
               element.widget is TaskRow &&
               element.findAncestorWidgetOfExactType<TimelineDay>() == null,
         ),
-        margin: 16,
+        margin: 8,
         root: false,
         projectsTab: false,
       ),
@@ -401,7 +401,7 @@ void main() {
         type: ProjectsScreen,
         open: (tester) => go(tester, AppRoutes.projects),
         rows: find.byType(ProjectRow),
-        margin: 16,
+        margin: 8,
         root: false,
         projectsTab: true,
       ),
@@ -418,7 +418,7 @@ void main() {
         type: SmartListScreen,
         open: (tester) => go(tester, AppRoutes.project(Project.favoritesId)),
         rows: find.byType(TaskRow),
-        margin: 16,
+        margin: 8,
         root: false,
         projectsTab: true,
       ),
@@ -426,7 +426,7 @@ void main() {
         type: LabelTasksScreen,
         open: (tester) => push(tester, AppRoutes.labelTasks(finance.id)),
         rows: find.byType(TaskRow),
-        margin: 16,
+        margin: 8,
         root: true,
         projectsTab: false,
       ),
@@ -434,7 +434,7 @@ void main() {
         type: SearchPage,
         open: search,
         rows: find.byType(TaskRow),
-        margin: 16,
+        margin: 8,
         root: true,
         projectsTab: false,
       ),
@@ -442,7 +442,7 @@ void main() {
         type: InboxScreen,
         open: (tester) => push(tester, AppRoutes.inbox),
         rows: find.byType(InboxRow),
-        margin: 16,
+        margin: 8,
         root: true,
         projectsTab: false,
       ),
@@ -603,7 +603,7 @@ void main() {
             ReadableWidth.list,
             right: treeColumn?.right,
           );
-          expectFillsBand(row, (left: band.left + 16, right: band.right - 16));
+          expectFillsBand(row, (left: band.left + 8, right: band.right - 8));
           final gesture = await tester.startGesture(row.center);
           await tester.pump(const Duration(milliseconds: 600));
           await gesture.moveBy(const Offset(0, 40));

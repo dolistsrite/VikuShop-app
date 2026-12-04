@@ -363,11 +363,11 @@ class _SectionsState extends ConsumerState<_Sections> {
   static const _dropRoom = 56.0;
 
   /// As [SectionCard] lays out its card and header.
-  static const _cardMargin = EdgeInsets.symmetric(horizontal: 16);
+  static const _cardMargin = EdgeInsets.symmetric(horizontal: listCardEdge);
   static const _cardHeaderPadding = EdgeInsetsDirectional.fromSTEB(
-    20,
+    listCardEdge + 12,
     16,
-    20,
+    listCardEdge + 12,
     4,
   );
 

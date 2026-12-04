@@ -127,6 +127,7 @@ class ParentTasksBlock extends StatelessWidget {
         children: [
           DetailSectionHeader(title: l10n.taskDetailParentTask),
           SectionCard(
+            margin: SectionCard.detailMargin,
             children: [
               for (final parent in parents)
                 RelationRow(

@@ -191,15 +191,17 @@ class RefreshButton extends StatelessWidget {
 }
 
 /// A notice above the rows of a sliver list.
-/// This fork: where a list's cards, its title and its controls start.
+/// This fork: the one margin at the sides of the main pages' cards and
+/// lists (task lists, projects, Upcoming, smart lists, account, labels), so
+/// that titles break as rarely as possible. 8 dp, down from 16 on most.
 const listCardEdge = 8.0;
 
 class NoticeSliver extends StatelessWidget {
-  const new({required this.notice, this.horizontal = 16, super.key});
+  const new({required this.notice, this.horizontal = listCardEdge, super.key});
 
   final Widget notice;
 
-  /// This fork: on each side; a list of cards puts it on their edge.
+  /// This fork: on each side, by default the edge of the page's cards.
   final double horizontal;
 
   @override

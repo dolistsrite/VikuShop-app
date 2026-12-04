@@ -832,7 +832,7 @@ void main() {
           matching: find.byType(InboxRow),
         ),
       ),
-      (left: band.left + 16, right: band.right - 16),
+      (left: band.left + 8, right: band.right - 8),
     );
   });
 }

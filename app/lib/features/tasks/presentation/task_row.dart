@@ -100,11 +100,13 @@ class TaskRow extends ConsumerWidget {
   /// row and shows them again; null where the list offers none.
   final TaskRowSubtasks? subtasks;
 
-  static const _indentPerLevel = 22.0;
+  // This fork: 16 dp a level, down from 22.
+  static const _indentPerLevel = 16.0;
   static const _maxIndentedLevels = 4;
 
-  /// The checkbox, the star and the gaps beside the texts.
-  static const double _controlsWidth = 48 + 4 + 8 + 48;
+  /// The checkbox and the star beside the texts. This fork: no gap between
+  /// them and the texts, the circle drawn clear of the title anyway.
+  static const double _controlsWidth = 48 + 48;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,7 +252,6 @@ class TaskRow extends ConsumerWidget {
             // pill's arrow.
             padding: EdgeInsetsDirectional.only(
               start: _indentPerLevel * math.min(depth, _maxIndentedLevels),
-              end: 4,
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -278,10 +279,18 @@ class TaskRow extends ConsumerWidget {
                         readOnly: readOnly,
                         circleShift: TaskDoneControl.rowCircleShift,
                       ),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        // This fork: no blank below the subtasks button, whose
+                        // tap target already reaches 48 dp.
+                        padding: EdgeInsets.only(
+                          top: 12,
+                          bottom:
+                              subtasks?.onFoldedChanged != null &&
+                                  selection == null
+                              ? 0
+                              : 12,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
