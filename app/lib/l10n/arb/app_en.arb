@@ -10684,15 +10684,15 @@
   "subtaskMoved": "Moved to {title}",
   "@subtaskMoved": {"description": "Snackbar after Move to another task (subtaskMenuMove) moved a subtask under the task titled {title}.", "placeholders": {"title": {"type": "String"}}},
   "projectCompleteExpired": "Complete expired",
-  "@projectCompleteExpired": {"description": "Item of a list's menu (this fork, #66): ticks off every open task and subtask of the list whose end date lies on an earlier calendar day than today, the offers of a shopping list that ran out. Never deletes."},
+  "@projectCompleteExpired": {"description": "Item of a list's menu (this fork, #66): marks as done every open task and subtask of the list whose end date lies on an earlier calendar day than today, the offers of a shopping list that ran out. Never deletes."},
   "projectCompleteExpiredNone": "No expired offers",
   "@projectCompleteExpiredNone": {"description": "Snackbar when Complete expired (projectCompleteExpired) finds no open task of the list with an end date on an earlier calendar day than today."},
   "projectCompleteExpiredAsk": "{count, plural, one{Complete {count} expired offer?} other{Complete {count} expired offers?}}",
-  "@projectCompleteExpiredAsk": {"description": "Title of the question before Complete expired ticks off tasks; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "@projectCompleteExpiredAsk": {"description": "Title of the question before Complete expired marks tasks as done; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}},
   "projectCompleteExpiredAskBody": "They are only marked as done, not deleted. You can undo this right afterwards.",
-  "@projectCompleteExpiredAskBody": {"description": "Body of the question before Complete expired ticks off tasks: they are only marked as done, never deleted, and the Undo in the snackbar afterwards reopens them."},
+  "@projectCompleteExpiredAskBody": {"description": "Body of the question before Complete expired marks tasks as done: they are only marked as done, never deleted, and the Undo in the snackbar afterwards reopens them."},
   "projectCompleteExpiredConfirm": "Complete",
-  "@projectCompleteExpiredConfirm": {"description": "Confirm button of the question before Complete expired ticks off tasks."},
+  "@projectCompleteExpiredConfirm": {"description": "Confirm button of the question before Complete expired marks tasks as done."},
   "projectCompleteExpiredDone": "{count, plural, one{{count} expired offer completed} other{{count} expired offers completed}}",
-  "@projectCompleteExpiredDone": {"description": "Snackbar after Complete expired ticked off tasks, with an Undo action; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}}
+  "@projectCompleteExpiredDone": {"description": "Snackbar after Complete expired marked tasks as done, with an Undo action; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}}
 }
