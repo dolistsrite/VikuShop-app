@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
@@ -58,6 +59,12 @@ void main() {
           await db.tasksDao.watchOpenTaskCounts(topLevelOnly: true).first,
           {5: 2, 6: 1},
         );
+        // The open tasks of the smart lists' counts, the same ones.
+        expect([
+          for (final task
+              in await db.tasksDao.watchOpenTasks(topLevelOnly: true).first)
+            task.id,
+        ], unorderedEquals([1, 9, 6]));
         // Off, as upstream: every task.
         expect(await db.tasksDao.watchProjectProgress(5).first, (
           done: 2,
@@ -131,6 +138,47 @@ void main() {
       containerOf(tester).read(appRouterProvider).go(AppRoutes.project(5));
       await tester.pumpAndSettle();
       expect(find.text(en.projectOpenCount(2)), findsOneWidget);
+    });
+
+    testWidgets('the smart lists count only the tasks on top', (tester) async {
+      usePhoneSurface(tester);
+      const me = User(id: 7, username: 'me');
+      data.tasks.all = [
+        milk.copyWith(assignees: [me]),
+        butter,
+        offer(3, milk).copyWith(assignees: [me]),
+        offer(4, butter),
+      ];
+      await pumpSignedInApp(tester, sync: data, now: now, topLevelCounts: true);
+      await openTab(tester, en.tabProjects);
+
+      Finder count(String key, String text) => find.descendant(
+        of: find.byKey(ValueKey(key)),
+        matching: find.text(text),
+      );
+      expect(count('smart-all-open', '2'), findsOneWidget);
+      expect(count('smart-assigned', '1'), findsOneWidget);
+    });
+
+    testWidgets('switched off, the smart lists count every open task', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      const me = User(id: 7, username: 'me');
+      data.tasks.all = [
+        milk.copyWith(assignees: [me]),
+        offer(3, milk).copyWith(assignees: [me]),
+      ];
+      await pumpSignedInApp(tester, sync: data, now: now);
+      await openTab(tester, en.tabProjects);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('smart-assigned')),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('switched off, as upstream, they count every task', (

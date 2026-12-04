@@ -27,11 +27,11 @@ import 'package:vikunja_mobile/features/common/presentation/list_section_header.
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
-import 'package:vikunja_mobile/features/overview/application/open_tasks_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/projects/application/project_moves.dart';
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
+import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/new_project_sheet.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_move_failure.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_row.dart';
@@ -829,7 +829,8 @@ class _SectionsState extends ConsumerState<_Sections> {
   Widget build(BuildContext context) {
     // This fork's smart lists: their counts, for a user's account.
     final guest = ref.watch(activeAccountIsGuestProvider);
-    final open = ref.watch(openTasksProvider).value ?? const <Task>[];
+    // #17: only the tasks on top, as the lists count.
+    final open = ref.watch(topLevelOpenTasksProvider).value ?? const <Task>[];
     final me = ref.watch(activeUserIdProvider);
     final openCount = open.length;
     final assignedCount = open

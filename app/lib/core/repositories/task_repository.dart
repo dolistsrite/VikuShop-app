@@ -15,8 +15,10 @@ typedef QueuedUploadCopy = ({File file, String fileName, String? mimeType});
 /// `ProjectRepository`. Queued writes apply to the local row at once and
 /// never throw for network reasons.
 abstract interface class TaskRepository {
-  /// Open tasks across all projects, nearest due date first.
-  Stream<List<Task>> watchOpenTasks();
+  /// Open tasks across all projects, nearest due date first; this fork
+  /// (#17): with [topLevelOnly] only those not nested below a parent task
+  /// of their own project.
+  Stream<List<Task>> watchOpenTasks({bool topLevelOnly = false});
 
   /// Every task, done ones included, without labels, assignees, reminders
   /// or relations: enough to search titles and identifiers.
