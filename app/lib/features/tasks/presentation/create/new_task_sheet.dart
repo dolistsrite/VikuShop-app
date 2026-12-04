@@ -1290,7 +1290,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
               CompactField(
                 key: const ValueKey('compact-due'),
                 icon: Icons.calendar_today_outlined,
-                label: l10n.taskDetailDueDate,
+                label: l10n.newTaskCompactDue,
                 value: _compactDate(l10n, formatter, shortcuts, shownDue),
                 valueSemanticsLabel: shownDue == null
                     ? null
@@ -1314,7 +1314,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                     l10n,
                     TaskPriority.fromValue(value),
                   ),
-                  _ => l10n.priorityUnset,
+                  _ => l10n.newTaskCompactNone,
                 },
                 onPressed: priorityLocked
                     ? null

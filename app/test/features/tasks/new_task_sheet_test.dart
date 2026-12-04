@@ -862,7 +862,29 @@ void main() {
       );
       expect(
         fieldLabel(tester, 'priority'),
-        '${en.taskDetailPriority}: ${en.priorityUnset}',
+        '${en.taskDetailPriority}: ${en.newTaskCompactNone}',
+      );
+      semantics.dispose();
+    });
+
+    // This fork (#41): short names and a dash for no value, so that the
+    // three buttons side by side do not cut a name on a 1080 px phone.
+    testWidgets('in German show whole names and a dash for no value', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      useLocale(tester, const Locale('de'));
+      await harness.open(tester, compact: true);
+
+      expect(de.newTaskCompactNone, '\u2013');
+      expect(fieldLabel(tester, 'due'), '${de.newTaskCompactDue}: –');
+      expect(fieldLabel(tester, 'priority'), '${de.taskDetailPriority}: –');
+      // The test font is far wider than a real one, so a cut cannot be
+      // measured here; the name must be no longer than the start's, which
+      // fits on the narrowest phone.
+      expect(
+        de.newTaskCompactDue.length,
+        lessThanOrEqualTo(de.taskDetailStartDate.length),
       );
       semantics.dispose();
     });
