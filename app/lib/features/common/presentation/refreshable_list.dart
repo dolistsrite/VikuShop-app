@@ -190,12 +190,12 @@ class RefreshButton extends StatelessWidget {
   );
 }
 
-/// A notice above the rows of a sliver list.
 /// This fork: the one margin at the sides of the main pages' cards and
 /// lists (task lists, projects, Upcoming, smart lists, account, labels), so
 /// that titles break as rarely as possible. 8 dp, down from 16 on most.
 const listCardEdge = 8.0;
 
+/// A notice above the rows of a sliver list.
 class NoticeSliver extends StatelessWidget {
   const new({required this.notice, this.horizontal = listCardEdge, super.key});
 
