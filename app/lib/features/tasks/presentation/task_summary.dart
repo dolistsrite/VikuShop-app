@@ -49,6 +49,9 @@ final class TaskSummary {
     required MomentFormatter formatter,
     String? projectTitle,
     Set<TableColumn>? columns,
+    // This fork (#108): false where repeats are hidden, so screen readers
+    // do not hear "repeats" for an icon that is not there.
+    bool showsRepeats = true,
   }) {
     bool shows(TableColumn column) => columns?.contains(column) ?? true;
     final inTable = columns != null;
@@ -101,7 +104,7 @@ final class TaskSummary {
       showsCommentCount:
           shows(TableColumn.commentCount) && task.commentCount > 0,
       described: !inTable && hasDescription(task),
-      repeats: !inTable && task.repeats,
+      repeats: !inTable && showsRepeats && task.repeats,
       checklist: inTable
           ? const ChecklistStatistics()
           : checklistStatistics(task.description),
