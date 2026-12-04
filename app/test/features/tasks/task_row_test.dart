@@ -67,6 +67,7 @@ void main() {
     ValueChanged<bool>? onDoneChanged,
     bool inCard = false,
     bool dateOnly = false,
+    bool repeatsHidden = false,
   }) async {
     final row = TaskRow(
       task: task,
@@ -88,7 +89,7 @@ void main() {
           // This fork's due dates have no time; upstream's rows say how many
           // hours away they are.
           dateOnlyInEffectProvider.overrideWithValue(dateOnly),
-          repeatsHiddenProvider.overrideWithValue(false),
+          repeatsHiddenProvider.overrideWithValue(repeatsHidden),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -322,6 +323,20 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets(
+    'with repeats hidden (#108) the row neither shows nor reads them',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpRow(tester, richTask(), repeatsHidden: true);
+
+      expect(find.byIcon(Icons.repeat), findsNothing);
+      final label = tester.getSemantics(find.text('Pay the bill')).label;
+      expect(label, isNot(contains(en.taskRepeats)));
+      expect(label, contains(en.taskHasDescription));
+      semantics.dispose();
+    },
+  );
 
   testWidgets('a subtask is indented by its depth, at most four levels', (
     tester,

@@ -89,6 +89,54 @@ void main() {
     },
   );
 
+  testWidgets(
+    'keep the focused field in view on 360x640 with a 280 dp keyboard',
+    (tester) async {
+      await openForm(tester, always: true, size: const Size(360, 640));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280 * 3);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      const visibleBottom = 640 - 280 + 0.5;
+
+      bool inView(Finder field) {
+        final rect = tester.getRect(field);
+        return rect.top >= 0 && rect.bottom <= visibleBottom;
+      }
+
+      final title = find.byType(TextField).first;
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(inView(title), isTrue);
+
+      final description = find.widgetWithText(
+        TextField,
+        en.taskDetailDescription,
+      );
+      await tester.ensureVisible(description);
+      await tester.pumpAndSettle();
+      await tester.tap(description);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        description,
+        List.generate(12, (i) => 'Line $i').join('\n'),
+      );
+      await tester.pumpAndSettle();
+      expect(inView(description), isTrue);
+
+      expect(
+        tester.getRect(find.widgetWithText(FilledButton, en.newTaskAdd)).bottom,
+        lessThanOrEqualTo(visibleBottom),
+      );
+
+      await tester.scrollUntilVisible(
+        find.text(en.taskDetailLabels).last,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(inView(find.text(en.taskDetailLabels).last), isTrue);
+    },
+  );
+
   testWidgets('hide them behind the switch with it off', (tester) async {
     await openForm(tester, always: false);
 

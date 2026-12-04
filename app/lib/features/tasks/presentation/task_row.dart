@@ -118,6 +118,7 @@ class TaskRow extends ConsumerWidget {
       formatter: MomentFormatter.watch(context, ref),
       projectTitle: projectTitle,
       columns: columns,
+      showsRepeats: !repeatsHiddenIn(context),
     );
     final readOnly = ref.watch(
       projectAccessProvider(task.projectId)
@@ -183,8 +184,7 @@ class TaskRow extends ConsumerWidget {
               _ChecklistCount(statistics: summary.checklist, style: mutedSmall),
             ?comments,
             if (summary.described) metaIcon(Icons.notes),
-            if (summary.repeats && !repeatsHiddenIn(context))
-              metaIcon(Icons.repeat),
+            if (summary.repeats) metaIcon(Icons.repeat),
             ?pendingIcon,
           ]
         : [

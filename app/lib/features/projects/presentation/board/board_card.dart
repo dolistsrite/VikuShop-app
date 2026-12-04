@@ -51,6 +51,7 @@ class BoardCard extends ConsumerWidget {
       now: now,
       minimumPriority: minimumPriority,
       formatter: MomentFormatter.watch(context, ref),
+      showsRepeats: !repeatsHiddenIn(context),
     );
     final mutedSmall = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
@@ -69,7 +70,7 @@ class BoardCard extends ConsumerWidget {
       if (task.commentCount > 0)
         CommentCount(count: task.commentCount, unread: task.isUnread),
       if (summary.described) metaIcon(Icons.notes),
-      if (task.repeats && !repeatsHiddenIn(context)) metaIcon(Icons.repeat),
+      if (summary.repeats) metaIcon(Icons.repeat),
       if (pending) metaIcon(Icons.cloud_off_outlined),
     ];
     final title = Text(task.title, style: theme.textTheme.bodyMedium);
