@@ -18,6 +18,17 @@ void main() {
       sampleTask(id: 2, title: 'Old sub', end: DateTime(2026, 10)),
       sampleTask(id: 3, title: 'Future', end: DateTime(2026, 10, 11)),
       sampleTask(id: 4, title: 'No end'),
+      sampleTask(id: 7, title: 'Today 0:00', end: DateTime(2026, 10, 10)),
+      sampleTask(
+        id: 8,
+        title: 'Today 23:59',
+        end: DateTime(2026, 10, 10, 23, 59),
+      ),
+      sampleTask(
+        id: 9,
+        title: 'Yesterday 23:59',
+        end: DateTime(2026, 10, 9, 23, 59),
+      ),
       sampleTask(id: 5, title: 'Done old', done: true, end: DateTime(2026, 10)),
       sampleTask(
         id: 6,
@@ -51,22 +62,22 @@ void main() {
   ) async {
     await pumpProject(tester);
     await choose(tester);
-    expect(find.text(en.projectCompleteExpiredAsk(2)), findsOneWidget);
+    expect(find.text(en.projectCompleteExpiredAsk(3)), findsOneWidget);
 
     await tester.tap(find.text(en.projectCompleteExpiredConfirm));
     await tester.pumpAndSettle();
 
     expect(
       data.tasks.writes,
-      unorderedEquals(['setDone 1 true', 'setDone 2 true']),
+      unorderedEquals(['setDone 1 true', 'setDone 2 true', 'setDone 9 true']),
     );
-    expect(find.text(en.projectCompleteExpiredDone(2)), findsOneWidget);
+    expect(find.text(en.projectCompleteExpiredDone(3)), findsOneWidget);
 
     await tester.tap(find.text(en.undo));
     await tester.pumpAndSettle();
     expect(
-      data.tasks.writes.skip(2),
-      unorderedEquals(['undoDone 1', 'undoDone 2']),
+      data.tasks.writes.skip(3),
+      unorderedEquals(['undoDone 1', 'undoDone 2', 'undoDone 9']),
     );
   });
 
@@ -77,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(data.tasks.writes, isEmpty);
-    expect(find.text(en.projectCompleteExpiredDone(2)), findsNothing);
+    expect(find.text(en.projectCompleteExpiredDone(3)), findsNothing);
   });
 
   testWidgets('nothing expired says so and asks nothing', (tester) async {

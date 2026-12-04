@@ -87,8 +87,11 @@ Future<bool> markTasksDone(
   return true;
 }
 
+DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+
 /// This fork (#66): marks every open task of [projectId], subtasks
-/// included, whose end date lies before [now] as done, after asking, with
+/// included, whose end date lies on a calendar day (local time) before
+/// that of [now] as done, after asking, with
 /// "3 expired offers completed · Undo". Never deletes. False when nothing
 /// was written.
 Future<bool> completeExpiredTasks(
@@ -108,7 +111,7 @@ Future<bool> completeExpiredTasks(
       if (task.projectId == projectId &&
           !task.done &&
           task.endDate != null &&
-          task.endDate!.isBefore(now))
+          _dayOf(task.endDate!.toLocal()).isBefore(_dayOf(now)))
         task,
   ];
   if (expired.isEmpty) {
