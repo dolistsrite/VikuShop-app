@@ -502,12 +502,20 @@ class _UpcomingSections extends StatelessWidget {
     final l10n = context.l10n;
     final task = shownById[selected.id] ?? selected;
     final project = projectsById[task.projectId];
+    final listTitle = project?.displayTitle(l10n);
+    // This fork (#13): a subtask, e.g. an offer, names the task it belongs
+    // to, as in the search.
+    final parent = task.parentTasks.firstOrNull?.title;
     return TaskRow(
       key: ValueKey(task.id),
       task: task,
       now: now,
       minimumPriority: minimumPriority,
-      projectTitle: project?.displayTitle(l10n),
+      projectTitle: switch ((parent, listTitle)) {
+        (final parent?, final list?) => '$parent · $list',
+        (final parent?, null) => parent,
+        (null, final list) => list,
+      },
       projectHexColor: project?.hexColor,
       pending: pendingIds.contains(task.id),
       onTap: () => openTaskDetail(context, task: task),
