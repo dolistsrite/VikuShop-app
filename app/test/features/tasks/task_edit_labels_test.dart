@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/outbox/sync_problem.dart';
 import 'package:vikunja_mobile/core/repositories/local/local_label_repository.dart';
 import 'package:vikunja_mobile/features/tasks/application/color_palette.dart';
+import 'package:vikunja_mobile/features/tasks/application/label_search.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/edit/task_edit_page.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 
@@ -277,6 +278,26 @@ void main() {
   });
 
   group('creating', () {
+    testWidgets('colours a new label by its title with the fork switch on', (
+      tester,
+    ) async {
+      await openEditPageWith(
+        tester,
+        data: data,
+        taskId: 1,
+        now: now,
+        labels: labels,
+        plainNewLabel: true,
+      );
+      await openPicker(tester);
+      await tester.enterText(searchField(), 'Groceries');
+      await tester.pumpAndSettle();
+      await tester.tap(createRow('Groceries'));
+      await tester.pumpAndSettle();
+
+      expect(labels.created.single.hexColor, titleLabelColor('Groceries'));
+    });
+
     testWidgets('creates the label in a web colour and ticks it', (
       tester,
     ) async {

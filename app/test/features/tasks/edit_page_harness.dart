@@ -21,12 +21,14 @@ Future<void> openEditPageWith(
   LabelRepository? labels,
   FakeUserRepository? users,
   Size size = const Size(360, 2200),
+  bool plainNewLabel = false,
 }) async {
   usePhoneSurface(tester, logicalSize: size);
   await pumpSignedInApp(
     tester,
     sync: data,
     now: now,
+    plainNewLabel: plainNewLabel,
     overrides: [
       labelRepositoryProvider.overrideWithValue(
         labels ?? FakeLabelRepository(),
