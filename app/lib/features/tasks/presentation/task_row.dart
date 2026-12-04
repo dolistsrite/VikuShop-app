@@ -7,6 +7,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/avatar_stack.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
@@ -182,7 +183,8 @@ class TaskRow extends ConsumerWidget {
               _ChecklistCount(statistics: summary.checklist, style: mutedSmall),
             ?comments,
             if (summary.described) metaIcon(Icons.notes),
-            if (summary.repeats) metaIcon(Icons.repeat),
+            if (summary.repeats && !repeatsHiddenIn(context))
+              metaIcon(Icons.repeat),
             ?pendingIcon,
           ]
         : [

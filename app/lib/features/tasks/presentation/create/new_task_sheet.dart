@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
@@ -1457,15 +1458,19 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
               onAdd: () => unawaited(_pickReminder()),
             ),
           ],
-          TaskFormHeading(icon: Icons.repeat, text: l10n.taskEditRepeat),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: RepeatSection(
-              amountKey: _repeatAmountKey,
-              value: _repeat,
-              onChanged: (change) => setState(() => _repeat = change(_repeat)),
+          // This fork (#108): no repeat in the form.
+          if (!repeatsHiddenIn(context)) ...[
+            TaskFormHeading(icon: Icons.repeat, text: l10n.taskEditRepeat),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: RepeatSection(
+                amountKey: _repeatAmountKey,
+                value: _repeat,
+                onChanged: (change) =>
+                    setState(() => _repeat = change(_repeat)),
+              ),
             ),
-          ),
+          ],
         ],
         const SizedBox(height: 8),
       ],

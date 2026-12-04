@@ -62,6 +62,8 @@ ParsedTaskText parseTaskText(
   required DateTime now,
   QuickAddMagicMode mode = QuickAddMagicMode.vikunja,
   ClockTime? defaultTime,
+  // This fork (#108): false leaves repeat phrases ("every week") as text.
+  bool repeats = true,
 }) {
   if (_isQuoted(text)) {
     return ParsedTaskText(text: text.substring(1, text.length - 1));
@@ -79,7 +81,9 @@ ParsedTaskText parseTaskText(
   final priorities = [?found?.item];
   rest = cleanupItemText(rest, priorities, prefixes.priority);
   final assignees = _itemsFromPrefix(rest, prefixes.assignee);
-  final repeat = parseRepeat(rest);
+  final repeat = repeats
+      ? parseRepeat(rest)
+      : (text: rest, repeat: null, phrase: null);
   final date = parseDate(
     repeat.text,
     now.toLocal(),

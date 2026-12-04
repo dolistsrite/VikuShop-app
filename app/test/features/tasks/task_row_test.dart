@@ -7,6 +7,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/avatar_stack.dart';
 import 'package:vikunja_mobile/features/common/presentation/initials_avatar.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
@@ -87,6 +88,7 @@ void main() {
           // This fork's due dates have no time; upstream's rows say how many
           // hours away they are.
           dateOnlyInEffectProvider.overrideWithValue(dateOnly),
+          repeatsHiddenProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),

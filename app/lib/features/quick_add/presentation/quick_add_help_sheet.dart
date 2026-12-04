@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
 import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_spans.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_text_controller.dart';
 
@@ -225,15 +226,17 @@ class QuickAddHelpSheet extends StatelessWidget {
             const _Examples(_timeExamples),
           ],
         ),
-        _Section(
-          kind: MagicSpanKind.repeat,
-          icon: Icons.repeat,
-          title: l10n.quickAddHelpRepeatsTitle,
-          children: [
-            const _Examples(_repeatExamples),
-            Text(l10n.quickAddHelpRepeatsBody),
-          ],
-        ),
+        // This fork (#108): no repeats in the quick add.
+        if (!repeatsHiddenIn(context))
+          _Section(
+            kind: MagicSpanKind.repeat,
+            icon: Icons.repeat,
+            title: l10n.quickAddHelpRepeatsTitle,
+            children: [
+              const _Examples(_repeatExamples),
+              Text(l10n.quickAddHelpRepeatsBody),
+            ],
+          ),
         _Section(
           icon: Icons.info_outline,
           title: l10n.quickAddHelpMoreTitle,

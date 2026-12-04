@@ -44,3 +44,18 @@ String _cleanupNames(String text, Iterable<String> items, String prefix) =>
 
 ({Duration repeatAfter, RepeatMode mode}) _taskRepeat(QuickAddRepeat repeat) =>
     repeat.toTaskRepeat();
+
+/// This fork (#108): [parseTaskText] that leaves repeat phrases ("every
+/// week") as text; the grammar's parser while repeats are hidden.
+ParsedTaskText parseTaskTextWithoutRepeats(
+  String text, {
+  required DateTime now,
+  required QuickAddMagicMode mode,
+  ClockTime? defaultTime,
+}) => parseTaskText(
+  text,
+  now: now,
+  mode: mode,
+  defaultTime: defaultTime,
+  repeats: false,
+);

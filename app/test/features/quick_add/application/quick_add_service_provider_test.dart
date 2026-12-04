@@ -5,6 +5,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/quick_add/application/quick_add_plan.dart';
@@ -64,6 +65,7 @@ void main() {
         oneSubtaskLevelProvider.overrideWithValue(oneSubtaskLevel),
         dateOnlyInEffectProvider.overrideWithValue(false),
         remindersHiddenProvider.overrideWithValue(false),
+        repeatsHiddenProvider.overrideWithValue(false),
         activeAccountIsGuestProvider.overrideWithValue(guest),
         ...repositories(
           projects: signedIn ? projects : null,
@@ -159,6 +161,7 @@ void main() {
       oneSubtaskLevelProvider.overrideWithValue(false),
       dateOnlyInEffectProvider.overrideWithValue(false),
       remindersHiddenProvider.overrideWithValue(false),
+      repeatsHiddenProvider.overrideWithValue(false),
       activeAccountIsGuestProvider.overrideWithValue(false),
       ...repositories(
         projects: FakeProjectRepository(engine)..all = [other],

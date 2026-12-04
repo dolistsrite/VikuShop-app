@@ -5,6 +5,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/user_avatar.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_row_content.dart';
@@ -50,7 +51,8 @@ List<Widget> attributeSection(
   // This fork (#105): no reminder rows, set or unset.
   final remindersHidden = remindersHiddenIn(context);
   final colors = Theme.of(context).colorScheme;
-  final repeat = formatRepeat(l10n, task);
+  // This fork (#108): no repeat row.
+  final repeat = repeatsHiddenIn(context) ? null : formatRepeat(l10n, task);
   final percent = (task.percentDone * 100).round();
   _Attribute dateAttribute(
     IconData icon,

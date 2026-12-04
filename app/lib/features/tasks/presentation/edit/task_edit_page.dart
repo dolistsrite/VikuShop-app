@@ -11,6 +11,7 @@ import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/app/router/pushed_pages.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/text/html_to_text.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
@@ -545,20 +546,25 @@ class _Form extends ConsumerWidget {
                       onAdd: onPickReminder,
                     ),
                   ],
-                  TaskFormHeading(
-                    key: fieldKeys[TaskEditField.repeat],
-                    icon: Icons.repeat,
-                    text: l10n.taskEditRepeat,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: RepeatSection(
-                      value: draft.repeat,
-                      onChanged: (change) => onChanged(
-                        (draft) => draft.copyWith(repeat: change(draft.repeat)),
+                  // This fork (#108): no repeat; the draft keeps the one the
+                  // task has and saves it as it is.
+                  if (!repeatsHiddenIn(context)) ...[
+                    TaskFormHeading(
+                      key: fieldKeys[TaskEditField.repeat],
+                      icon: Icons.repeat,
+                      text: l10n.taskEditRepeat,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: RepeatSection(
+                        value: draft.repeat,
+                        onChanged: (change) => onChanged(
+                          (draft) =>
+                              draft.copyWith(repeat: change(draft.repeat)),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   DateField(
                     key: fieldKeys[TaskEditField.endDate],
                     label: l10n.taskDetailEndDate,

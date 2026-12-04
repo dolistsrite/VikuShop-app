@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/avatar_stack.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/selected_task_highlight.dart';
@@ -68,7 +69,7 @@ class BoardCard extends ConsumerWidget {
       if (task.commentCount > 0)
         CommentCount(count: task.commentCount, unread: task.isUnread),
       if (summary.described) metaIcon(Icons.notes),
-      if (task.repeats) metaIcon(Icons.repeat),
+      if (task.repeats && !repeatsHiddenIn(context)) metaIcon(Icons.repeat),
       if (pending) metaIcon(Icons.cloud_off_outlined),
     ];
     final title = Text(task.title, style: theme.textTheme.bodyMedium);

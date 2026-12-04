@@ -3,6 +3,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
+import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
@@ -46,8 +47,20 @@ QuickAddService? quickAddService(Ref ref) {
     // This fork (#105): no default reminders.
     remindersHidden: ref.watch(remindersHiddenProvider),
     // This fork: one level of subtasks, also from indented lines.
-    grammar: ref.watch(oneSubtaskLevelProvider)
-        ? const QuickAddGrammar(subtasks: parseSubtasksOneLevel)
-        : const QuickAddGrammar(),
+    // This fork (#108): no repeat phrases while repeats are hidden.
+    grammar: switch ((
+      ref.watch(oneSubtaskLevelProvider),
+      ref.watch(repeatsHiddenProvider),
+    )) {
+      (true, true) => const QuickAddGrammar(
+        subtasks: parseSubtasksOneLevel,
+        parse: parseTaskTextWithoutRepeats,
+      ),
+      (true, false) => const QuickAddGrammar(subtasks: parseSubtasksOneLevel),
+      (false, true) => const QuickAddGrammar(
+        parse: parseTaskTextWithoutRepeats,
+      ),
+      (false, false) => const QuickAddGrammar(),
+    },
   );
 }
