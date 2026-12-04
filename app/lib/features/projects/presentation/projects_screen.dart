@@ -19,6 +19,7 @@ import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
+import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/account_switcher_button.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
@@ -37,6 +38,7 @@ import 'package:vikunja_mobile/features/projects/presentation/project_move_failu
 import 'package:vikunja_mobile/features/projects/presentation/project_row.dart';
 import 'package:vikunja_mobile/features/projects/presentation/reorder_slot.dart';
 import 'package:vikunja_mobile/features/search/presentation/search_button.dart';
+import 'package:vikunja_mobile/features/smart_lists/application/article_lists.dart';
 import 'package:vikunja_mobile/features/smart_lists/application/smart_list_providers.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/smart_list_row.dart';
 import 'package:vikunja_mobile/features/sync/presentation/sync_progress_bar.dart';
@@ -833,15 +835,23 @@ class _SectionsState extends ConsumerState<_Sections> {
     final open =
         ref.watch(topLevelOpenTasksProvider).value ?? const <OpenArticle>[];
     final me = ref.watch(activeUserIdProvider);
-    final openCount = open.length;
-    final assignedCount = open
-        .where(
-          (article) => [
-            article.task,
-            ...article.openBelow,
-          ].any((task) => task.assignees.any((user) => user.id == me)),
-        )
-        .length;
+    // The lists show the articles that have started (their default chip);
+    // the counts count what the lists show then (shownArticles).
+    final now = ref.watch(clockTickProvider);
+    final counted = ref.watch(topLevelCountsProvider);
+    final openCount = counted
+        ? shownArticles(open, now: now).length
+        : open.length;
+    final assignedCount = me == null
+        ? 0
+        : (counted ? shownArticles(open, now: now, person: me) : open)
+              .where(
+                (article) => [
+                  article.task,
+                  ...article.openBelow,
+                ].any((task) => task.assignees.any((user) => user.id == me)),
+              )
+              .length;
     final l10n = context.l10n;
     final sending = _sending;
     final projects = sending == null

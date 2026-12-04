@@ -7,6 +7,8 @@ import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/overview/application/due_date_groups.dart';
+import 'package:vikunja_mobile/features/projects/application/project_list_model.dart'
+    show ProjectListRow;
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
@@ -33,12 +35,21 @@ class DueSectionsList extends StatelessWidget {
     this.changeable,
     this.doneTasks = const [],
     this.doneNote,
+    this.articleRows = const {},
+    this.onFoldedChanged,
     super.key,
   });
 
   final List<DueSection> sections;
   final List<Task> doneTasks;
   final String? doneNote;
+
+  /// This fork: for an article's main task by id, its rows as the project's
+  /// list shows them (the main task first, its open subtasks nested below);
+  /// a task without an entry is a row of its own. [onFoldedChanged] folds
+  /// the subtasks of a row away and shows them again.
+  final Map<int, List<ProjectListRow>> articleRows;
+  final void Function(Task task, {required bool folded})? onFoldedChanged;
   final Map<int, Project> projectsById;
   final Set<int> pendingIds;
   final DateTime now;
@@ -58,15 +69,50 @@ class DueSectionsList extends StatelessWidget {
   final void Function(List<Task> overdue)? onReschedule;
   final bool Function(Task task)? changeable;
 
-  Widget _row(BuildContext context, Task task) {
+  Widget _item(BuildContext context, Task task) {
+    final rows = articleRows[task.id];
+    if (rows == null || rows.length < 2 && rows.first.subtaskCount == 0) {
+      return _row(context, task);
+    }
+    // This fork: each article is one item of the card, its subtasks below
+    // the main task between dividers, as in the project's list.
+    return Column(
+      key: ValueKey(task.id),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          _row(context, row.task, row: row),
+        ],
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, Task task, {ProjectListRow? row}) {
     final l10n = context.l10n;
-    final project = projectsById[task.projectId];
+    final project = row != null && row.depth > 0 && row.parent != null
+        ? (row.parent!.projectId == task.projectId
+              ? null
+              : projectsById[task.projectId])
+        : projectsById[task.projectId];
     // The server refuses changes to the tasks of an archived project, which
     // a saved filter can list.
     final archived = isArchivedInTree(task.projectId, projectsById);
     return TaskRow(
-      key: ValueKey(task.id),
+      key: row == null ? ValueKey(task.id) : ValueKey((task.id, row.depth)),
       task: task,
+      depth: row?.depth ?? 0,
+      parentTitle: row?.parent?.title,
+      subtasks: switch (onFoldedChanged) {
+        final onFoldedChanged? when row != null && row.subtaskCount > 0 =>
+          TaskRowSubtasks(
+            count: row.subtaskCount,
+            folded: row.folded,
+            onFoldedChanged: (folded) => onFoldedChanged(task, folded: folded),
+          ),
+        _ => null,
+      },
       now: now,
       minimumPriority: minimumPriority,
       projectTitle: project?.displayTitle(l10n),
@@ -128,7 +174,7 @@ class DueSectionsList extends StatelessWidget {
                     : null,
                 itemCount: section.tasks.length,
                 itemBuilder: (context, index) =>
-                    _row(context, section.tasks[index]),
+                    _item(context, section.tasks[index]),
               ),
             if (doneTasks.isNotEmpty)
               SliverSectionCard(

@@ -16,6 +16,8 @@ import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
 import 'package:vikunja_mobile/features/overview/application/due_date_groups.dart';
 import 'package:vikunja_mobile/features/overview/application/open_tasks_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
+import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
+import 'package:vikunja_mobile/features/smart_lists/application/article_lists.dart';
 import 'package:vikunja_mobile/features/smart_lists/application/smart_list_providers.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/due_sections_list.dart';
 import 'package:vikunja_mobile/features/sync/application/outbox_providers.dart';
@@ -56,6 +58,9 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
   var _validToday = true;
   int? _chosenPerson;
   var _personChosen = false;
+
+  /// This fork: the tasks whose subtasks are folded away in the articles.
+  final _folded = <int>{};
 
   /// The person chosen, else, for "Assigned to me", the signed-in user,
   /// watched: it is null while the accounts load. Read during build only.
@@ -134,7 +139,23 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
         ? const AsyncData<Label?>(null)
         : ref.watch(labelByIdProvider(labelId));
     final label = found.value;
-    final all = labelId == null
+    // This fork: without a label, the articles (the main tasks with their
+    // open subtasks), as the counts of the list of projects count them,
+    // unless [topLevelCountsProvider] is off: every open task, each alone.
+    final articled = labelId == null && ref.watch(topLevelCountsProvider);
+    final articles = articled
+        ? ref.watch(topLevelOpenTasksProvider)
+        : const AsyncLoading<List<OpenArticle>>();
+    final all = articled
+        ? articles.whenData(
+            (value) => [
+              for (final article in value) ...[
+                article.task,
+                ...article.openBelow,
+              ],
+            ],
+          )
+        : labelId == null
         ? ref.watch(openTasksProvider)
         : ref.watch(labelTasksProvider(labelId));
     final projects = ref.watch(projectsProvider).value ?? const <Project>[];
@@ -148,9 +169,32 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
       null => l10n.smartListAllOpen,
       _ => label?.title ?? '',
     };
-    final tasks = all.whenData((tasks) => _filtered(tasks, now));
+    final shown = articles.whenData(
+      (value) => shownArticles(
+        value,
+        now: now,
+        validToday: _validToday,
+        person: _person,
+      ),
+    );
+    final tasks = articled
+        ? shown.whenData((value) => [for (final article in value) article.task])
+        : all.whenData((tasks) => _filtered(tasks, now));
+    final belowById = {
+      for (final article in shown.value ?? const <OpenArticle>[])
+        article.task.id: article.openBelow,
+    };
     final selectable = [
-      for (final task in tasks.value ?? const <Task>[])
+      for (final task
+          in articled
+              ? [
+                  for (final article
+                      in shown.value ?? const <OpenArticle>[]) ...[
+                    article.task,
+                    ...article.openBelow,
+                  ],
+                ]
+              : tasks.value ?? const <Task>[])
         if (taskChangeable(task, projectsById)) task,
     ];
     final selectableIds = {for (final task in selectable) task.id};
@@ -181,7 +225,24 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
                 loadingLabel: l10n.projectTasksLoading,
                 maxWidth: ReadableWidth.list,
                 builder: (value, notice) => DueSectionsList(
-                  sections: groupTasksByDueDate(withLeavingTasks(value), now),
+                  sections: articled
+                      ? groupArticlesByDueDate(
+                          withLeavingTasks(value),
+                          belowById,
+                          now,
+                        )
+                      : groupTasksByDueDate(withLeavingTasks(value), now),
+                  articleRows: {
+                    for (final article in shown.value ?? const <OpenArticle>[])
+                      article.task.id: articleRows(article, folded: _folded),
+                  },
+                  onFoldedChanged: (task, {required folded}) => setState(() {
+                    if (folded) {
+                      _folded.add(task.id);
+                    } else {
+                      _folded.remove(task.id);
+                    }
+                  }),
                   projectsById: projectsById,
                   pendingIds: pendingIds,
                   now: now,
