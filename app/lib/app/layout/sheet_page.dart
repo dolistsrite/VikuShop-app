@@ -83,6 +83,14 @@ class SheetPageScope extends InheritedWidget {
 /// every page whatever the content's own padding: [leading] (a back arrow
 /// unless given) [leadingInset] from the page's edge, [title] after it at
 /// [titleInset], at least 48 dp tall.
+///
+/// It lines up with the page's content, not with its own parent: a content
+/// that puts a fixed header above a `ListView` and a `SheetTitle` inside
+/// that list gets its title row at the page's edge as well, but scrolling
+/// with the list, under the fixed header. Such a content should put its
+/// title into the fixed part (a `PickerHeader`): scrolled under the
+/// header, a tap in the row's overhang beside the content's padding would
+/// still reach its back arrow.
 class PageHeaderRow extends StatelessWidget {
   const new({required this.title, this.leading, super.key});
 
@@ -243,8 +251,10 @@ class _RenderAtPageEdge extends RenderProxyBox {
 
 /// The content of a page from [showSheetPage]. A title row moved to the
 /// page's edge sticks out of the padding its content put around it, where
-/// that padding's own hit test would never ask it: taps go to the moved
-/// rows first.
+/// that padding's own hit test would never ask it: a point in that
+/// overhang is passed on to the row as well. The usual hit test comes
+/// first and stays, so a drag that starts on the row still scrolls the
+/// list it is in; the gesture arena decides between them.
 class _PageContent extends SingleChildRenderObjectWidget {
   const new({required super.child, super.key});
 
@@ -260,19 +270,26 @@ class _RenderPageContent extends RenderProxyBox {
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (!size.contains(position)) return false;
+    var hit = super.hitTest(result, position: position);
     for (final row in rows) {
       if (!row.attached || !row.hasSize || row._dx == 0) continue;
       final transform = row.getTransformTo(this);
-      final hit = result.addWithPaintTransform(
+      final inverse = Matrix4.tryInvert(transform);
+      if (inverse == null) continue;
+      // Inside the row's own box the usual hit test has asked it already.
+      if (row.size.contains(MatrixUtils.transformPoint(inverse, position))) {
+        continue;
+      }
+      final forwarded = result.addWithPaintTransform(
         transform: transform,
         position: position,
         hitTest: (result, position) => row.hitTest(result, position: position),
       );
-      if (hit) {
+      if (forwarded && !hit) {
         result.add(BoxHitTestEntry(this, position));
-        return true;
+        hit = true;
       }
     }
-    return super.hitTest(result, position: position);
+    return hit;
   }
 }

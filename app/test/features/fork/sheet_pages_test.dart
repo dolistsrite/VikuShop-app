@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/layout/sheet_page.dart';
+import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/reaction_picker.dart';
@@ -293,12 +295,96 @@ void main() {
     final back = find.byType(BackButton).last;
     final rect = tester.getRect(back);
     expect(rect.left, PageHeaderRow.leadingInset);
-    expect(tester.getSemantics(back).rect.width, greaterThanOrEqualTo(48));
+    // Where a screen reader's focus is drawn, in logical pixels.
+    final node = tester.getSemantics(back);
+    var onScreen = node.rect;
+    for (SemanticsNode? at = node; at != null; at = at.parent) {
+      if (at.transform case final transform?) {
+        onScreen = MatrixUtils.transformRect(transform, onScreen);
+      }
+    }
+    onScreen = Rect.fromLTRB(
+      onScreen.left / tester.view.devicePixelRatio,
+      onScreen.top / tester.view.devicePixelRatio,
+      onScreen.right / tester.view.devicePixelRatio,
+      onScreen.bottom / tester.view.devicePixelRatio,
+    );
+    expect(onScreen.left, closeTo(rect.left, 0.5));
+    expect(onScreen.width, greaterThanOrEqualTo(48));
     // A tap 2 dp inside its left edge, outside the content's padding box.
     await tester.tapAt(rect.centerLeft + const Offset(2, 0));
     await tester.pumpAndSettle();
     expect(find.byType(SheetPageScope), findsNothing);
     semantics.dispose();
+  });
+
+  /// A long page with only a title, in its list's 16 dp padding, as
+  /// [direction] reads.
+  Future<void> openLongPage(
+    WidgetTester tester, {
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    await openTask(tester);
+    unawaited(
+      showSheetPage<void>(
+        tester.element(find.byType(TaskDetailSheet).last),
+        builder: (_) => Directionality(
+          textDirection: direction,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              const SheetTitle('A long page'),
+              for (var i = 0; i < 60; i++) ListTile(title: Text('Line $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  for (final (where, start) in [
+    ('the arrow', const Offset(6, 0)),
+    ('the title', const Offset(80, 0)),
+  ]) {
+    testWidgets('a drag that starts on $where scrolls the page', (
+      tester,
+    ) async {
+      await openLongPage(tester);
+      final back = find.byType(BackButton).last;
+      final from = Offset(start.dx, tester.getCenter(back).dy);
+      final before = tester.getTopLeft(find.text('Line 10')).dy;
+
+      await tester.dragFrom(from, const Offset(0, -300));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SheetPageScope), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Line 10')).dy,
+        lessThan(before - 200),
+      );
+    });
+  }
+
+  testWidgets('right to left, the arrow is 4 dp from the right edge', (
+    tester,
+  ) async {
+    await openLongPage(tester, direction: TextDirection.rtl);
+    final back = find.byType(BackButton).last;
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+
+    expect(
+      tester.getRect(back).right,
+      closeTo(screen.width - PageHeaderRow.leadingInset, 0.5),
+    );
+    final title = find.text('A long page');
+    expect(
+      tester.getRect(title).right,
+      closeTo(screen.width - PageHeaderRow.titleInset, 0.5),
+    );
+    await tester.tapAt(tester.getCenter(back) + const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetPageScope), findsNothing);
   });
 
   testWidgets('at 200 % text both pages lay out without overflow', (
