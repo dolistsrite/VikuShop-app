@@ -6002,7 +6002,7 @@
   "@taskDetailStatusOpen": {
     "description": "The status of a task that is not done, under its title in the detail sheet."
   },
-  "projectShowDoneChip": "Erledigte anzeigen",
+  "projectShowDoneChip": "Erledigte",
   "@projectShowDoneChip": {
     "description": "Filter chip under a project's view tabs that adds the done tasks to a list view."
   },
