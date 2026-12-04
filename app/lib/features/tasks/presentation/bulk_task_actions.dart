@@ -87,6 +87,74 @@ Future<bool> markTasksDone(
   return true;
 }
 
+DateTime _dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+
+/// This fork (#66): marks every open task of [projectId], subtasks
+/// included, whose end date lies on a calendar day (local time) before
+/// that of [now] as done, after asking, with
+/// "3 expired offers completed · Undo". Never deletes. False when nothing
+/// was written.
+Future<bool> completeExpiredTasks(
+  BuildContext context,
+  WidgetRef ref, {
+  required int projectId,
+  required DateTime now,
+}) async {
+  final repository = ref.read(taskRepositoryProvider);
+  if (repository == null) return false;
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final persist = MediaQuery.accessibleNavigationOf(context);
+  final open = await repository.watchOpenTasks().first;
+  final expired = [
+    for (final task in open)
+      if (task.projectId == projectId &&
+          !task.done &&
+          task.endDate != null &&
+          _dayOf(task.endDate!.toLocal()).isBefore(_dayOf(now)))
+        task,
+  ];
+  if (expired.isEmpty) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.projectCompleteExpiredNone)));
+    return false;
+  }
+  if (!context.mounted) return false;
+  final confirmed = await confirmAdaptive(
+    context,
+    title: l10n.projectCompleteExpiredAsk(expired.length),
+    body: l10n.projectCompleteExpiredAskBody,
+    confirmLabel: l10n.projectCompleteExpiredConfirm,
+  );
+  if (!confirmed) return false;
+  unawaited(HapticFeedback.selectionClick());
+  final (:written, :failed) = await _writeEach(
+    messenger,
+    l10n,
+    expired,
+    (task) => repository.setDone(task.id, done: true),
+    action: 'Completing expired tasks',
+  );
+  if (written.isEmpty) return false;
+  _showUndo(
+    messenger,
+    l10n: l10n,
+    persist: persist,
+    text: failed
+        ? l10n.tasksChangedPartly(written.length, expired.length)
+        : l10n.projectCompleteExpiredDone(written.length),
+    undo: () async {
+      for (final task in written) {
+        await repository.undoDone(task);
+      }
+    },
+    action: 'Undoing Complete expired',
+    duration: detailUndoSnackBarDuration,
+  );
+  return true;
+}
+
 sealed class _DueChoice {
   const new();
 }
@@ -510,6 +578,7 @@ void _showUndo(
   required String text,
   required Future<void> Function() undo,
   required String action,
+  Duration duration = markedDoneSnackBarDuration,
 }) {
   if (messenger == null || !messenger.mounted) return;
   messenger
@@ -517,7 +586,7 @@ void _showUndo(
     ..showSnackBar(
       SnackBar(
         content: Text(text),
-        duration: markedDoneSnackBarDuration,
+        duration: duration,
         persist: persist,
         action: SnackBarAction(
           label: l10n.undo,

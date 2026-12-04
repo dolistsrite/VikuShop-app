@@ -10499,5 +10499,11 @@
   "subtaskMenuMove": "Zu anderer Hauptaufgabe verschieben",
   "subtaskMenuDetach": "Als eigene Aufgabe lösen",
   "subtaskMoveTitle": "Verschieben zu",
-  "subtaskMoved": "Verschoben nach {title}"
+  "subtaskMoved": "Verschoben nach {title}",
+  "projectCompleteExpired": "Abgelaufene erledigen",
+  "projectCompleteExpiredNone": "Keine abgelaufenen Angebote",
+  "projectCompleteExpiredAsk": "{count, plural, one{{count} abgelaufenes Angebot erledigen?} other{{count} abgelaufene Angebote erledigen?}}",
+  "projectCompleteExpiredAskBody": "Die Angebote werden nur als erledigt markiert, nicht gelöscht. Du kannst das direkt danach rückgängig machen.",
+  "projectCompleteExpiredConfirm": "Erledigen",
+  "projectCompleteExpiredDone": "{count, plural, one{{count} abgelaufenes Angebot erledigt} other{{count} abgelaufene Angebote erledigt}}"
 }
