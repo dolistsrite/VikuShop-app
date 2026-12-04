@@ -26,6 +26,7 @@ import 'package:vikunja_mobile/core/notifications/session_reminders.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/widgets/widget_host.dart';
@@ -54,6 +55,8 @@ void main() {
 
   List<Override> overrides({OpenDatabases? databases}) => [
     ...auth.overrides,
+    // This fork shows no reminders; these tests are about them.
+    remindersHiddenProvider.overrideWithValue(false),
     accountDatabaseFilesProvider.overrideWithValue(files),
     openDatabasesProvider.overrideWithValue(
       databases ??

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/user_avatar.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_row_content.dart';
@@ -46,6 +47,8 @@ List<Widget> attributeSection(
   VoidCallback? onChangeAssignees,
 }) {
   final l10n = context.l10n;
+  // This fork (#105): no reminder rows, set or unset.
+  final remindersHidden = remindersHiddenIn(context);
   final colors = Theme.of(context).colorScheme;
   final repeat = formatRepeat(l10n, task);
   final percent = (task.percentDone * 100).round();
@@ -190,7 +193,7 @@ List<Widget> attributeSection(
           tapHint: l10n.taskDetailChangeRepeat,
         ),
       ),
-    if (task.reminders.isNotEmpty)
+    if (!remindersHidden && task.reminders.isNotEmpty)
       (
         AttributeSlot.reminders,
         _Attribute.text(
@@ -244,7 +247,9 @@ List<Widget> attributeSection(
   final addPriority = task.priority == TaskPriority.unset
       ? onChangePriority
       : null;
-  final addFirstReminder = task.reminders.isEmpty ? onAddReminder : null;
+  final addFirstReminder = !remindersHidden && task.reminders.isEmpty
+      ? onAddReminder
+      : null;
   final addLabel = task.labels.isEmpty ? onChangeLabels : null;
   final addAssignees = task.assignees.isEmpty ? changeAssignees : null;
   final unset = AddAttributeLine(

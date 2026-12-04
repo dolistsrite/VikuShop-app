@@ -60,6 +60,7 @@ void main() {
     NotificationPrivacy privacy = const NotificationPrivacy(),
     String? linkKey,
     bool followSubscriptions = false,
+    bool remindersHidden = false,
   }) {
     final scheduler = NotificationScheduler(
       accountId: accountId,
@@ -76,6 +77,7 @@ void main() {
       now: () => now,
       createTimer: timers.create,
       followSubscriptions: followSubscriptions,
+      remindersHidden: remindersHidden,
     );
     addTearDown(scheduler.dispose);
     return scheduler;
@@ -86,6 +88,28 @@ void main() {
 
   /// What a run that changes nothing asks the gateway.
   const idle = ['capabilities', 'pendingIds', 'delivered'];
+
+  // This fork (#105).
+  test('with reminders hidden only the due date is planned, although the '
+      'task holds a reminder', () async {
+    await scheduler(remindersHidden: true).reconcile();
+
+    expect(gateway.scheduled.map((n) => n.osId), [dueId]);
+    expect((await rows()).map((r) => r.key), ['1:due']);
+  });
+
+  test(
+    'hiding reminders withdraws those planned before at the next run',
+    () async {
+      await scheduler().reconcile();
+      expect((await rows()).map((r) => r.key), ['1:reminder:0', '1:due']);
+
+      await scheduler(remindersHidden: true).reconcile();
+
+      expect((await rows()).map((r) => r.key), ['1:due']);
+      expect(gateway.cancelled, contains(reminderId));
+    },
+  );
 
   test("the payloads carry the install's link key", () async {
     await scheduler(linkKey: 'link-key-marker').reconcile();

@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
@@ -1444,15 +1445,18 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
               onAdd: () => unawaited(_pickLabels()),
             ),
           ),
-          TaskFormHeading(icon: Icons.alarm, text: l10n.taskDetailReminders),
-          RemindersSection(
-            reminders: _reminders,
-            dates: _reminderDates,
-            onEdit: (index) => unawaited(_pickReminder(index: index)),
-            onRemove: (index) =>
-                setState(() => _reminders = [..._reminders]..removeAt(index)),
-            onAdd: () => unawaited(_pickReminder()),
-          ),
+          // This fork (#105): no reminders in the form.
+          if (!remindersHiddenIn(context)) ...[
+            TaskFormHeading(icon: Icons.alarm, text: l10n.taskDetailReminders),
+            RemindersSection(
+              reminders: _reminders,
+              dates: _reminderDates,
+              onEdit: (index) => unawaited(_pickReminder(index: index)),
+              onRemove: (index) =>
+                  setState(() => _reminders = [..._reminders]..removeAt(index)),
+              onAdd: () => unawaited(_pickReminder()),
+            ),
+          ],
           TaskFormHeading(icon: Icons.repeat, text: l10n.taskEditRepeat),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

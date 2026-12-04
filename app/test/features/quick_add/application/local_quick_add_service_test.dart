@@ -65,6 +65,7 @@ void main() {
     DateTime? at,
     bool guest = false,
     bool dateOnly = false,
+    bool remindersHidden = false,
     QuickAddGrammar grammar = fakeGrammar,
   }) => LocalQuickAddService(
     snapshot: QuickAddSnapshot(
@@ -79,6 +80,7 @@ void main() {
     now: () => at ?? now,
     guest: guest,
     dateOnly: dateOnly,
+    remindersHidden: remindersHidden,
     grammar: grammar,
     random: ZeroRandom(),
   );
@@ -102,6 +104,19 @@ void main() {
 
     test('keeps the time of the date with the switch off', () {
       expect(service().plan('Milch tomorrow').dueDate, tomorrowAt9);
+    });
+
+    // This fork (#105).
+    test('no default reminders with reminders hidden', () {
+      final plan = service(
+        remindersHidden: true,
+        settings: const UserSettings(
+          quickAddDefaultReminders: [Duration(minutes: -15)],
+        ),
+      ).plan('Milch tomorrow');
+
+      expect(plan.dueDate, isNotNull);
+      expect(plan.reminders, isEmpty);
     });
 
     test('every field of a line', () {

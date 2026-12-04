@@ -48,12 +48,18 @@ void main() {
     WidgetTester tester, {
     ServerConnection? server,
     String? accountTab,
+    bool remindersHidden = false,
   }) async {
     await auth.seedAccount(
       server ?? fullServer270(),
       tokens: issueTokens(issuedAt: DateTime.now().toUtc()),
     );
-    await pumpVikunjaApp(tester, auth: auth, notifications: notifications);
+    await pumpVikunjaApp(
+      tester,
+      auth: auth,
+      notifications: notifications,
+      remindersHidden: remindersHidden,
+    );
     await openTab(tester, accountTab ?? en.tabAccount);
     await tester.scrollUntilVisible(
       find.byType(NotificationsSection),
@@ -87,6 +93,17 @@ void main() {
     expect(find.text(en.notificationsScheduledOnDevice(12)), findsOneWidget);
     expect(find.text(en.notificationsOff), findsNothing);
     expect(find.text(en.notificationsMayBeLate), findsNothing);
+  });
+
+  // This fork (#105).
+  testWidgets('with reminders hidden only the due date switch remains', (
+    tester,
+  ) async {
+    await pumpSection(tester, remindersHidden: true);
+
+    expect(find.text(en.notificationsReminders), findsNothing);
+    expect(switchValue(tester, en.notificationsDueDates), isTrue);
+    expect(find.text(en.notificationsScheduledOnDevice(12)), findsOneWidget);
   });
 
   group('which tasks the switches notify about', () {

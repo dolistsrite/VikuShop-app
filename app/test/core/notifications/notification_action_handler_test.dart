@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/notifications/notification_os_ids.dart';
 import 'package:vikunja_mobile/core/notifications/notification_providers.dart';
 import 'package:vikunja_mobile/core/notifications/notification_scheduler.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_json.dart';
 import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 import 'package:vikunja_mobile/core/sync/sync_status.dart';
@@ -82,6 +83,8 @@ void main() {
     container = ProviderContainer(
       overrides: [
         ...auth.overrides,
+        // This fork shows no reminders; these tests are about them.
+        remindersHiddenProvider.overrideWithValue(false),
         accountDatabaseFilesProvider.overrideWithValue(files),
         openDatabasesProvider.overrideWithValue(
           OpenDatabases(

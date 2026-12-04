@@ -8,6 +8,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -140,6 +141,8 @@ Future<void> editDueDate(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final persist = MediaQuery.accessibleNavigationOf(context);
   final write = _writer(context, repository, action: 'Changing a due date');
+  // This fork (#105): with reminders hidden nobody is asked about them.
+  final remindersHidden = remindersHiddenIn(context);
   final formatter = MomentFormatter.of(context, display);
   final due = task.dueDate?.toLocal();
   final dueDay = due == null ? null : DateTime(due.year, due.month, due.day);
@@ -197,7 +200,7 @@ Future<void> editDueDate(
   var row = latest();
   final utc = moment?.toUtc();
   if (row == null || utc == toTheMinute(row.dueDate)?.toUtc()) return;
-  final merges = dueChangeMergesReminders(row, utc);
+  final merges = !remindersHidden && dueChangeMergesReminders(row, utc);
   if (merges) {
     // Written unasked, the server would drop a reminder the user never
     // agreed to lose.
@@ -295,6 +298,7 @@ Future<void> editTaskDate(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final persist = MediaQuery.accessibleNavigationOf(context);
   final start = field == TaskDateField.start;
+  final remindersHidden = remindersHiddenIn(context);
   final write = _writer(
     context,
     repository,
@@ -396,6 +400,7 @@ Future<void> editTaskDate(
         )
       : (due: row.dueDate, start: row.startDate, end: utc);
   final merges =
+      !remindersHidden &&
       remindersCoincide(row.reminders, after) &&
       !remindersCoincide(row.reminders, _datesOf(row));
   if (merges) {

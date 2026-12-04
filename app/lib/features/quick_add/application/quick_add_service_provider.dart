@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
@@ -42,6 +43,8 @@ QuickAddService? quickAddService(Ref ref) {
     guest: ref.watch(activeAccountIsGuestProvider),
     // This fork (#104): due dates of the day's end.
     dateOnly: ref.watch(dateOnlyInEffectProvider),
+    // This fork (#105): no default reminders.
+    remindersHidden: ref.watch(remindersHiddenProvider),
     // This fork: one level of subtasks, also from indented lines.
     grammar: ref.watch(oneSubtaskLevelProvider)
         ? const QuickAddGrammar(subtasks: parseSubtasksOneLevel)

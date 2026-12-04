@@ -49,6 +49,7 @@ final class LocalQuickAddService implements QuickAddService {
     required this._now,
     this._guest = false,
     this._dateOnly = false,
+    this._remindersHidden = false,
     this._grammar = const QuickAddGrammar(),
     Random? random,
   }) : _random = random ?? Random();
@@ -69,6 +70,9 @@ final class LocalQuickAddService implements QuickAddService {
   /// This fork (#104): the due date of a plan is the end of its day, where
   /// task dates have no time; the parser stays upstream's.
   final bool _dateOnly;
+
+  /// This fork (#105): no default reminders for a due date.
+  final bool _remindersHidden;
   final QuickAddGrammar _grammar;
   final Random _random;
 
@@ -205,11 +209,12 @@ final class LocalQuickAddService implements QuickAddService {
   }
 
   List<TaskReminder> get _defaultReminders => [
-    for (final period in _snapshot.settings.quickAddDefaultReminders)
-      TaskReminder(
-        relativePeriod: period,
-        relativeTo: ReminderRelativeTo.dueDate,
-      ),
+    if (!_remindersHidden)
+      for (final period in _snapshot.settings.quickAddDefaultReminders)
+        TaskReminder(
+          relativePeriod: period,
+          relativeTo: ReminderRelativeTo.dueDate,
+        ),
   ];
 
   @override

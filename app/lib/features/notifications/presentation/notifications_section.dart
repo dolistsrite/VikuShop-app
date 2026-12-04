@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/core/notifications/notification_preferences.dart'
 import 'package:vikunja_mobile/core/notifications/notification_providers.dart';
 import 'package:vikunja_mobile/core/notifications/subscriber_reminders.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/settings_section.dart';
 import 'package:vikunja_mobile/features/notifications/application/account_notification_preferences.dart';
@@ -133,14 +134,16 @@ class NotificationsSection extends ConsumerWidget {
               style: secondary,
             ),
           ),
-        SwitchListTile.adaptive(
-          secondary: const Icon(Icons.alarm_outlined),
-          title: Text(l10n.notificationsReminders),
-          subtitle: Text(l10n.notificationsRemindersSubtitle),
-          value: preferences.reminders,
-          onChanged: (value) =>
-              unawaited(_write(ref, preferences.copyWith(reminders: value))),
-        ),
+        // This fork (#105): no reminders, so no switch for them.
+        if (!ref.watch(remindersHiddenProvider))
+          SwitchListTile.adaptive(
+            secondary: const Icon(Icons.alarm_outlined),
+            title: Text(l10n.notificationsReminders),
+            subtitle: Text(l10n.notificationsRemindersSubtitle),
+            value: preferences.reminders,
+            onChanged: (value) =>
+                unawaited(_write(ref, preferences.copyWith(reminders: value))),
+          ),
         SwitchListTile.adaptive(
           secondary: const Icon(Icons.event_outlined),
           title: Text(l10n.notificationsDueDates),
