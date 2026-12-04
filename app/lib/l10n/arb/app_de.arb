@@ -10502,5 +10502,6 @@
   "subtaskMenuLabels": "Labels ändern",
   "subtaskMenuMove": "Zu anderer Hauptaufgabe verschieben",
   "subtaskMenuDetach": "Als eigene Aufgabe lösen",
-  "subtaskMoveTitle": "Verschieben zu"
+  "subtaskMoveTitle": "Verschieben zu",
+  "subtaskMoved": "Verschoben nach {title}"
 }

@@ -32,20 +32,25 @@ Future<TaskRelationRef?> pickRelation(
   ),
 );
 
-/// This fork (#83): the new parent for [subtask], from the tasks that are
-/// no subtask themselves, in the relation search; null when none is
-/// picked.
-Future<int?> pickNewParent(BuildContext context, {required Task subtask}) =>
-    showPickerSheet<TaskRelationRef>(
-      context,
-      heightFactor: 0.9,
-      builder: (context, scrollController) => AddRelationSheet(
-        task: subtask,
-        scrollController: scrollController,
-        initialKind: TaskRelationKind.parentTask,
-        move: true,
+/// This fork (#83, #85): the new parent for [subtask], from the tasks that
+/// are no subtask themselves, in the relation search on a page of its own
+/// (the app's pages come without a transition); null when none is picked.
+Future<Task?> pickNewParent(BuildContext context, {required Task subtask}) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<Task>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(context.l10n.subtaskMoveTitle)),
+          body: SafeArea(
+            top: false,
+            child: AddRelationSheet(
+              task: subtask,
+              initialKind: TaskRelationKind.parentTask,
+              move: true,
+            ),
+          ),
+        ),
       ),
-    ).then((ref) => ref?.otherTaskId);
+    );
 
 class AddRelationSheet extends ConsumerStatefulWidget {
   const new({
@@ -59,8 +64,9 @@ class AddRelationSheet extends ConsumerStatefulWidget {
   final Task task;
   final ScrollController? scrollController;
 
-  /// This fork (#83): picks a new parent for a subtask: no kind to choose,
-  /// only tasks without a parent of their own.
+  /// This fork (#83): picks a new parent for a subtask, which it pops: no
+  /// kind to choose, only tasks without a parent of their own; the page's
+  /// app bar names it, and the search field stays at the top (#85).
   final bool move;
 
   /// The kind chosen at first, else the user's default one.
@@ -125,13 +131,26 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
       oneSubtaskLevel: widget.move || ref.watch(oneSubtaskLevelProvider),
     );
     final move = widget.move;
+    final searchField = Padding(
+      padding: EdgeInsets.fromLTRB(16, move ? 8 : 0, 16, 8),
+      child: TextField(
+        controller: _query,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          labelText: l10n.addRelationSearch,
+          prefixIcon: const Icon(Icons.search),
+        ),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PickerHeader(
-          title: move ? l10n.subtaskMoveTitle : l10n.taskDetailAddRelation,
-        ),
+        if (move)
+          searchField
+        else
+          PickerHeader(title: l10n.taskDetailAddRelation),
         Expanded(
           child: ListView(
             controller: widget.scrollController,
@@ -176,18 +195,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                       ),
                     ),
                   ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  controller: _query,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    labelText: l10n.addRelationSearch,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
+              if (!move) searchField,
               SwitchListTile.adaptive(
                 value: _includeDone,
                 onChanged: (value) => setState(() => _includeDone = value),
@@ -203,7 +211,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                             ?.displayTitle(l10n),
                   onTap: () =>
                       Navigator.of(context)
-                          .pop(TaskRelationRef(_kind, other.id)),
+                          .pop(move ? other : TaskRelationRef(_kind, other.id)),
                 ),
               if (loaded && candidates.isEmpty)
                 Padding(

@@ -10700,5 +10700,7 @@
   "subtaskMenuDetach": "Make it a task of its own",
   "@subtaskMenuDetach": {"description": "Entry of the ⋮ menu of a subtask row (and of the parent-task row on a subtask's page): removes the parent-subtask relation, after a confirmation, so the task stands alone."},
   "subtaskMoveTitle": "Move to",
-  "@subtaskMoveTitle": {"description": "Title of the page that picks a new parent task for a subtask (subtaskMenuMove)."}
+  "@subtaskMoveTitle": {"description": "Title of the page that picks a new parent task for a subtask (subtaskMenuMove)."},
+  "subtaskMoved": "Moved to {title}",
+  "@subtaskMoved": {"description": "Snackbar after Move to another task (subtaskMenuMove) moved a subtask under the task titled {title}.", "placeholders": {"title": {"type": "String"}}}
 }

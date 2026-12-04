@@ -1101,44 +1101,48 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
             : null,
       ),
     );
+    // This fork (#85): the changes first, Delete last after a divider.
     return [
       if (!readOnly) ...[
-        (
-          label: l10n.subtaskMenuDelete,
-          icon: Icons.delete_outline,
-          onSelected: () =>
-              unawaited(_actions.delete(changer, subtask, subtask: true)),
-        ),
-        (
+        RelationRowAction(
           label: l10n.subtaskMenuStart,
           icon: Icons.event_available_outlined,
           onSelected: () => editDate(TaskDateField.start),
         ),
-        (
+        RelationRowAction(
           label: l10n.subtaskMenuEnd,
           icon: Icons.event_busy_outlined,
           onSelected: () => editDate(TaskDateField.end),
         ),
-        (
+        RelationRowAction(
           label: l10n.subtaskMenuLabels,
           icon: Icons.label_outline,
           onSelected: () => inPlace(
             () => editLabels(context, repository: changer, task: subtask),
           ),
         ),
-        (
+        RelationRowAction(
           label: l10n.subtaskMenuMove,
           icon: Icons.drive_file_move_outline,
           onSelected: () => unawaited(_moveSubtask(changer, task, subtask)),
         ),
       ],
-      (
+      RelationRowAction(
         label: l10n.subtaskMenuDetach,
         icon: Icons.link_off,
         onSelected: () => unawaited(
           _removeRelation(changer, task, TaskRelationKind.subtask, subtask),
         ),
       ),
+      if (!readOnly)
+        RelationRowAction(
+          label: l10n.subtaskMenuDelete,
+          icon: Icons.delete_outline,
+          destructive: true,
+          // Asks first, then offers Undo.
+          onSelected: () =>
+              unawaited(_actions.delete(changer, subtask, subtask: true)),
+        ),
     ];
   }
 
@@ -1155,19 +1159,22 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
       context,
       subtask: ref.read(taskByIdProvider(subtask.id)).value ?? subtask,
     );
-    if (newParent == null || newParent == parent.id || !mounted) return;
-    await _save(
+    if (newParent == null || newParent.id == parent.id || !mounted) return;
+    final l10n = context.l10n;
+    final moved = await _save(
       'Moving a subtask',
       () => repository.updateTask(
         subtask.id,
         TaskChanges(
           relations: RelationChange(
             removed: {TaskRelationRef(TaskRelationKind.parentTask, parent.id)},
-            added: {TaskRelationRef(TaskRelationKind.parentTask, newParent)},
+            added: {TaskRelationRef(TaskRelationKind.parentTask, newParent.id)},
           ),
         ),
       ),
     );
+    // This fork (#85): says where it went.
+    if (moved && mounted) _showMessage(l10n.subtaskMoved(newParent.title));
   }
 
   /// The server removes both directions of the relation.
@@ -1627,7 +1634,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       actionsOf: changer == null
                           ? null
                           : (parent) => [
-                              (
+                              RelationRowAction(
                                 label: l10n.subtaskMenuDetach,
                                 icon: Icons.link_off,
                                 onSelected: () => unawaited(

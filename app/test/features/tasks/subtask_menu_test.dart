@@ -12,10 +12,11 @@ import '../../helpers/sample_data.dart';
 import '../../helpers/server_connections.dart';
 import '../../helpers/sync_fakes.dart';
 
-/// This fork (#83): a subtask row's ⋮ opens a drop-down at the button with
-/// Delete, Set start, Set end, Change labels, Move to another task and
-/// Make it a task of its own; the parent row on a subtask's page keeps only
-/// the last, as a menu of one.
+/// This fork (#83, #85): a subtask row's ⋮ opens a dense drop-down at the
+/// button with Set start, Set end, Change labels, Move to another task,
+/// Make it a task of its own and, after a divider and in red, Delete; the
+/// parent row on a subtask's page keeps only Make it a task of its own, as
+/// a menu of one. Move picks the new parent on a page of its own.
 void main() {
   // A Saturday.
   final now = DateTime(2026, 10, 10, 12);
@@ -130,7 +131,10 @@ void main() {
         hasTapAction: true,
       ),
     );
-    final sheets = find.byType(BottomSheet).evaluate().length;
+    final sheets = find
+        .byType(BottomSheet, skipOffstage: false)
+        .evaluate()
+        .length;
     await tap(tester, button);
 
     final items = find.byType(PopupMenuItem<int>);
@@ -147,21 +151,115 @@ void main() {
               .data,
       ],
       [
-        en.subtaskMenuDelete,
         en.subtaskMenuStart,
         en.subtaskMenuEnd,
         en.subtaskMenuLabels,
         en.subtaskMenuMove,
         en.subtaskMenuDetach,
+        en.subtaskMenuDelete,
       ],
     );
+    // Delete after a divider, in the error colour, icon and text.
+    final colors = Theme.of(tester.element(items.first)).colorScheme;
+    expect(find.byType(PopupMenuDivider), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(PopupMenuDivider)).dy,
+      greaterThan(tester.getTopLeft(find.text(en.subtaskMenuDetach)).dy),
+    );
+    final delete = find.ancestor(
+      of: find.text(en.subtaskMenuDelete),
+      matching: find.byType(PopupMenuItem<int>),
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(of: delete, matching: find.byType(Text)),
+          )
+          .style
+          ?.color,
+      colors.error,
+    );
+    expect(
+      tester
+          .widget<Icon>(
+            find.descendant(of: delete, matching: find.byType(Icon)),
+          )
+          .color,
+      colors.error,
+    );
     // A drop-down by the button, not a sheet from below.
-    expect(find.byType(BottomSheet).evaluate(), hasLength(sheets));
+    expect(
+      find.byType(BottomSheet, skipOffstage: false).evaluate(),
+      hasLength(sheets),
+    );
     final menuTop = tester.getTopLeft(items.first).dy;
     expect(
       (menuTop - tester.getTopLeft(button).dy).abs(),
       lessThan(kMinInteractiveDimension * 2),
     );
+  });
+
+  testWidgets('the menu is dense: 40 dp rows, one line each, no wider than '
+      'its longest entry needs', (tester) async {
+    await openTask(tester, 'Groceries');
+    await tap(tester, menuButton('Milk'));
+
+    final items = find.byType(PopupMenuItem<int>);
+    for (final element in items.evaluate()) {
+      expect(tester.getSize(find.byWidget(element.widget)).height, 40);
+    }
+    final longest = find.text(en.subtaskMenuMove);
+    final line = tester.getSize(find.text(en.subtaskMenuStart)).height;
+    expect(tester.getSize(longest).height, line);
+    // Its 12 dp edges, the icon and its gap, and less than a 56 dp step
+    // of the menu's width.
+    final menuWidth = tester.getSize(items.first).width;
+    expect(
+      menuWidth,
+      lessThan(tester.getSize(longest).width + 12 + 20 + 12 + 12 + 56),
+    );
+  });
+
+  testWidgets('at 2x text the entries grow and stay whole on the screen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openTask(tester, 'Groceries');
+    await tap(tester, menuButton('Milk'));
+
+    expect(tester.takeException(), isNull);
+    for (final element in find.byType(PopupMenuItem<int>).evaluate()) {
+      final rect = tester.getRect(find.byWidget(element.widget));
+      expect(rect.height, greaterThanOrEqualTo(40));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(400));
+    }
+  });
+
+  testWidgets('at 2x text the move page lays out without overflow', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openTask(tester, 'Groceries');
+
+    await choose(tester, 'Milk', en.subtaskMenuMove);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(en.subtaskMoveTitle), findsOneWidget);
+    expect(find.text('Bakery'), findsWidgets);
+  });
+
+  testWidgets('Delete asks first; Cancel deletes nothing', (tester) async {
+    await openTask(tester, 'Groceries', trash: true);
+
+    await choose(tester, 'Milk', en.subtaskMenuDelete);
+    expect(find.text(en.taskDeleteDialogTitle), findsOneWidget);
+    await tap(tester, find.text(en.taskDeleteDialogCancel));
+
+    expect(data.tasks.writes, isEmpty);
+    expect(inSheet(find.text('Milk')), findsOneWidget);
   });
 
   testWidgets('Delete asks, deletes only the subtask, keeps the page and '
@@ -240,16 +338,36 @@ void main() {
     ));
   });
 
-  testWidgets('Move offers only tasks without a parent, then swaps the '
-      'parent in one write', (tester) async {
+  testWidgets('Move picks on a page of its own, the search at its top, '
+      'only tasks without a parent, then swaps the parent in one write and '
+      'says where', (tester) async {
     await openTask(tester, 'Groceries');
+    final sheets = find
+        .byType(BottomSheet, skipOffstage: false)
+        .evaluate()
+        .length;
 
     await choose(tester, 'Milk', en.subtaskMenuMove);
     final picker = find.byType(AddRelationSheet);
     expect(picker, findsOneWidget);
+    // A page with an app bar, no sheet from below.
     expect(
-      find.descendant(of: picker, matching: find.text(en.subtaskMoveTitle)),
+      find.byType(BottomSheet, skipOffstage: false).evaluate(),
+      hasLength(sheets),
+    );
+    final page = find.ancestor(of: picker, matching: find.byType(Scaffold));
+    expect(
+      find.descendant(
+        of: find.descendant(of: page, matching: find.byType(AppBar)),
+        matching: find.text(en.subtaskMoveTitle),
+      ),
       findsOneWidget,
+    );
+    // The search field above the list, outside its scrolling.
+    final field = find.descendant(of: picker, matching: find.byType(TextField));
+    expect(
+      find.ancestor(of: field, matching: find.byType(ListView)),
+      findsNothing,
     );
     // No kind to choose; neither the parent it has, nor a subtask.
     expect(
@@ -276,6 +394,8 @@ void main() {
         ),
       ),
     ));
+    expect(find.byType(AddRelationSheet), findsNothing);
+    expect(find.text(en.subtaskMoved('Bakery')), findsOneWidget);
   });
 
   testWidgets('Make it a task of its own asks, then removes the relation', (
