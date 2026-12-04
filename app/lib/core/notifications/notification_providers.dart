@@ -22,6 +22,8 @@ import 'package:vikunja_mobile/core/notifications/subscriber_reminders.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/widgets/widget_providers.dart';
 import 'package:vikunja_mobile/l10n/generated/app_localizations.dart';
@@ -94,6 +96,10 @@ NotificationScheduler? notificationScheduler(Ref ref, String accountId) {
     accountId: accountId,
     userId: user.userId,
     followSubscriptions: user.follow,
+    // This fork (#105): no reminder notifications.
+    remindersHidden: ref.watch(remindersHiddenProvider),
+    // This fork (#104): no due notification for dates without a time.
+    dateOnly: ref.watch(dateOnlyInEffectProvider),
     db: ref.watch(appDatabaseProvider(accountId)),
     gateway: gateway,
     preferences: ref.watch(notificationPreferencesStoreProvider),

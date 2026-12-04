@@ -72,6 +72,8 @@ final class NotificationScheduler {
     this.debounce = const Duration(milliseconds: 700),
     this._createTimer = Timer.new,
     this._followSubscriptions = false,
+    this._remindersHidden = false,
+    this._dateOnly = false,
   }) : _linkKey = linkKey ?? _noLinkKey,
        _now = now ?? DateTime.now {
     _tableUpdates = _db
@@ -119,6 +121,15 @@ final class NotificationScheduler {
   /// is assigned to; never for a link-share guest, who can follow nothing
   /// (decision log: Notifications and widgets).
   final bool _followSubscriptions;
+
+  /// This fork (#105): plans no reminders, those the server holds included;
+  /// the ones planned before go with the next run.
+  final bool _remindersHidden;
+
+  /// This fork (#104): task dates are days, so there is no notification at
+  /// the due instant (a daily "due today" message is to replace it); one
+  /// planned earlier is withdrawn by the next run.
+  final bool _dateOnly;
   late final StreamSubscription<Object?> _tableUpdates;
   late final StreamSubscription<Object?> _preferenceChanges;
 
@@ -414,7 +425,11 @@ final class NotificationScheduler {
 
   Future<void> _run({required bool force, required bool rearm}) async {
     final capabilities = await _gateway.capabilities();
-    final preferences = await _preferences.read(accountId);
+    final stored = await _preferences.read(accountId);
+    final preferences = stored.copyWith(
+      reminders: !_remindersHidden && stored.reminders,
+      dueDates: !_dateOnly && stored.dueDates,
+    );
     if (capabilities.permission != NotificationPermission.granted ||
         !preferences.anyEnabled) {
       await cancelAll();

@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/src/lists/task_order.dart';
 import 'package:vikunja_logic/src/time/date_range_preset.dart';
+import 'package:vikunja_logic/src/time/default_time.dart';
 
 /// What Upcoming shows, each part ordered like the web's request (due date
 /// ascending, then newest first, a temporary id before every server id).
@@ -36,7 +37,11 @@ UpcomingSelection selectUpcoming(
   required DateTime now,
   required bool showOverdue,
   required bool showWithoutDueDate,
+  // This fork (#104): overdue by the calendar day, see [isOverdueByDay].
+  bool dayBased = false,
 }) {
+  bool overdueAt(Task task) =>
+      dayBased ? isOverdueByDay(task, now) : task.isOverdue(now);
   final overdue = <Task>[];
   final inRange = <Task>[];
   final withoutDueDate = <Task>[];
@@ -45,7 +50,7 @@ UpcomingSelection selectUpcoming(
     switch (task.dueDate) {
       case null:
         if (showWithoutDueDate) withoutDueDate.add(task);
-      case _ when showOverdue && task.isOverdue(now):
+      case _ when showOverdue && overdueAt(task):
         overdue.add(task);
       case final DateTime due when range.contains(due):
         inRange.add(task);

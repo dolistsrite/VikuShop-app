@@ -17,6 +17,9 @@ String? describeQuickAddRepeat(AppLocalizations l10n, QuickAddRepeat repeat) {
 
 /// "Tue, Oct 13 9:00 AM" and "in 21 hours" for [due] (UTC) seen at [now];
 /// the date and time in the user's absolute format when they picked one.
+///
+/// This fork (#104): where task dates have no time (`formatter.dateOnly`),
+/// the date alone and "today", "in 3 days".
 (String, String) describeQuickAddDue(
   BuildContext context,
   DateTime due, {
@@ -28,6 +31,12 @@ String? describeQuickAddRepeat(AppLocalizations l10n, QuickAddRepeat repeat) {
   final date = local.year == now.year
       ? materialL10n.formatMediumDate(local)
       : materialL10n.formatShortDate(local);
+  if (formatter.dateOnly) {
+    return (
+      formatter.chosenAbsolute(due, withTime: false) ?? date,
+      formatter.dayRelative(due, now: now),
+    );
+  }
   return (
     formatter.chosenAbsolute(due) ?? '$date ${formatter.timeOfDay(due)}',
     formatRelativeTime(context.l10n, due, now: now),

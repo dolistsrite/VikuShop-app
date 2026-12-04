@@ -80,4 +80,33 @@ void main() {
   test('nothing to group gives no sections', () {
     expect(groupTasksByDueDate(const [], now), isEmpty);
   });
+
+  // This fork (#104).
+  group('by the calendar day', () {
+    DueGroup? groupOf(DateTime due, DateTime at, {bool dayBased = true}) =>
+        groupTasksByDueDate(
+          [sampleTask(id: 1, title: 't', due: due)],
+          at,
+          dayBased: dayBased,
+        ).single.group;
+
+    test('a task due earlier today is in Today, one of yesterday overdue', () {
+      expect(groupOf(DateTime(2026, 10, 10, 10), now), DueGroup.today);
+      expect(
+        groupOf(
+          DateTime(2026, 10, 10, 23, 59),
+          DateTime(2026, 10, 10, 23, 59, 30),
+        ),
+        DueGroup.today,
+      );
+      expect(groupOf(DateTime(2026, 10, 9, 23, 59), now), DueGroup.overdue);
+    });
+
+    test('with the switch off the minute decides', () {
+      expect(
+        groupOf(DateTime(2026, 10, 10, 10), now, dayBased: false),
+        DueGroup.overdue,
+      );
+    });
+  });
 }

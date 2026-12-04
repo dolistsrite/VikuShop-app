@@ -7,6 +7,8 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -139,6 +141,8 @@ Future<void> editDueDate(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final persist = MediaQuery.accessibleNavigationOf(context);
   final write = _writer(context, repository, action: 'Changing a due date');
+  // This fork (#105): with reminders hidden nobody is asked about them.
+  final remindersHidden = remindersHiddenIn(context);
   final formatter = MomentFormatter.of(context, display);
   final due = task.dueDate?.toLocal();
   final dueDay = due == null ? null : DateTime(due.year, due.month, due.day);
@@ -152,6 +156,7 @@ Future<void> editDueDate(
             current: task.dueDate,
             now: now,
             defaultTime: display.defaultDueTime,
+            dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
           ),
         ),
   ];
@@ -163,8 +168,8 @@ Future<void> editDueDate(
         SheetOption(
           value: _DueAt(moment),
           label: shortcutLabel(l10n, option.shortcut),
-          subtitle: formatter.absolute(moment),
-          subtitleSemanticsLabel: formatter.semanticsLabel(moment),
+          subtitle: formatter.taskAbsolute(moment),
+          subtitleSemanticsLabel: formatter.taskSemanticsLabel(moment),
           selected: option.day == dueDay,
         ),
       SheetOption(value: const _PickDue(), label: l10n.newTaskPickDate),
@@ -185,6 +190,7 @@ Future<void> editDueDate(
         current: task.dueDate,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       );
       if (chosen == null) return;
       moment = chosen;
@@ -194,7 +200,7 @@ Future<void> editDueDate(
   var row = latest();
   final utc = moment?.toUtc();
   if (row == null || utc == toTheMinute(row.dueDate)?.toUtc()) return;
-  final merges = dueChangeMergesReminders(row, utc);
+  final merges = !remindersHidden && dueChangeMergesReminders(row, utc);
   if (merges) {
     // Written unasked, the server would drop a reminder the user never
     // agreed to lose.
@@ -217,7 +223,7 @@ Future<void> editDueDate(
     announcer.say(
       moment == null
           ? l10n.taskDetailDueDateRemoved
-          : l10n.taskDueSemantics(formatter.spokenAbsolute(moment)),
+          : l10n.taskDueSemantics(formatter.taskSpokenAbsolute(moment)),
     );
     return;
   }
@@ -229,9 +235,9 @@ Future<void> editDueDate(
         content: moment == null
             ? Text(l10n.taskDetailDueDateRemoved)
             : Text(
-                l10n.taskDueDateChanged(formatter.absolute(moment)),
+                l10n.taskDueDateChanged(formatter.taskAbsolute(moment)),
                 semanticsLabel: l10n.taskDueDateChanged(
-                  formatter.spokenAbsolute(moment),
+                  formatter.taskSpokenAbsolute(moment),
                 ),
               ),
         // This fork (#75): time to read the date and reach Undo.
@@ -292,6 +298,7 @@ Future<void> editTaskDate(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final persist = MediaQuery.accessibleNavigationOf(context);
   final start = field == TaskDateField.start;
+  final remindersHidden = remindersHiddenIn(context);
   final write = _writer(
     context,
     repository,
@@ -317,6 +324,10 @@ Future<void> editTaskDate(
             current: current,
             now: now,
             defaultTime: display.defaultDueTime,
+            dateOnlyOf: dateOnlyKind(
+              context,
+              start ? TaskDateKind.start : TaskDateKind.end,
+            ),
           ),
         ),
   ];
@@ -328,8 +339,8 @@ Future<void> editTaskDate(
         SheetOption(
           value: _DueAt(moment),
           label: shortcutLabel(l10n, option.shortcut),
-          subtitle: formatter.absolute(moment),
-          subtitleSemanticsLabel: formatter.semanticsLabel(moment),
+          subtitle: formatter.taskAbsolute(moment),
+          subtitleSemanticsLabel: formatter.taskSemanticsLabel(moment),
           selected: option.day == currentDay,
         ),
       SheetOption(value: const _PickDue(), label: l10n.newTaskPickDate),
@@ -355,6 +366,10 @@ Future<void> editTaskDate(
         current: current,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyKind(
+          context,
+          start ? TaskDateKind.start : TaskDateKind.end,
+        ),
       );
       if (chosen == null) return;
       moment = chosen;
@@ -385,6 +400,7 @@ Future<void> editTaskDate(
         )
       : (due: row.dueDate, start: row.startDate, end: utc);
   final merges =
+      !remindersHidden &&
       remindersCoincide(row.reminders, after) &&
       !remindersCoincide(row.reminders, _datesOf(row));
   if (merges) {
@@ -428,7 +444,7 @@ Future<void> editTaskDate(
       : l10n.taskDetailEndDateRemoved;
   if (messenger == null || !messenger.mounted) {
     announcer.say(
-      moment == null ? removed : changed(moment, formatter.spokenAbsolute),
+      moment == null ? removed : changed(moment, formatter.taskSpokenAbsolute),
     );
     return;
   }
@@ -440,8 +456,8 @@ Future<void> editTaskDate(
         content: moment == null
             ? Text(removed)
             : Text(
-                changed(moment, formatter.absolute),
-                semanticsLabel: changed(moment, formatter.spokenAbsolute),
+                changed(moment, formatter.taskAbsolute),
+                semanticsLabel: changed(moment, formatter.taskSpokenAbsolute),
               ),
         // This fork (#75): time to read the date and reach Undo.
         duration: detailUndoSnackBarDuration,

@@ -48,12 +48,20 @@ void main() {
     WidgetTester tester, {
     ServerConnection? server,
     String? accountTab,
+    bool remindersHidden = false,
+    bool dateOnly = false,
   }) async {
     await auth.seedAccount(
       server ?? fullServer270(),
       tokens: issueTokens(issuedAt: DateTime.now().toUtc()),
     );
-    await pumpVikunjaApp(tester, auth: auth, notifications: notifications);
+    await pumpVikunjaApp(
+      tester,
+      auth: auth,
+      notifications: notifications,
+      remindersHidden: remindersHidden,
+      dateOnly: dateOnly,
+    );
     await openTab(tester, accountTab ?? en.tabAccount);
     await tester.scrollUntilVisible(
       find.byType(NotificationsSection),
@@ -87,6 +95,95 @@ void main() {
     expect(find.text(en.notificationsScheduledOnDevice(12)), findsOneWidget);
     expect(find.text(en.notificationsOff), findsNothing);
     expect(find.text(en.notificationsMayBeLate), findsNothing);
+  });
+
+  // This fork (#105).
+  testWidgets('with reminders hidden only the due date switch remains', (
+    tester,
+  ) async {
+    await pumpSection(tester, remindersHidden: true);
+
+    expect(find.text(en.notificationsReminders), findsNothing);
+    expect(switchValue(tester, en.notificationsDueDates), isTrue);
+    expect(find.text(en.notificationsScheduledOnDevice(12)), findsOneWidget);
+  });
+
+  // This fork (#104, #105): neither reminders nor due dates at an instant.
+  group('with reminders hidden and dates without a time', () {
+    testWidgets('only the activity switch remains, with notes without '
+        '"reminders", and nothing is counted as scheduled', (tester) async {
+      await pumpSection(tester, remindersHidden: true, dateOnly: true);
+
+      expect(find.text(en.notificationsReminders), findsNothing);
+      expect(find.text(en.notificationsDueDates), findsNothing);
+      expect(inSection(en.notificationsForOwnTasksFork), findsOneWidget);
+      expect(find.text(en.notificationsForOwnTasks), findsNothing);
+      expect(find.text(en.notificationsScheduledOnDevice(12)), findsNothing);
+      expect(find.text(en.notificationsActivity), findsOneWidget);
+      expect(find.text(en.notificationsSendTest), findsOneWidget);
+    });
+
+    testWidgets('without the activity there is nothing to test', (
+      tester,
+    ) async {
+      await pumpSection(tester, remindersHidden: true, dateOnly: true);
+      await tester.tap(switchFor(en.notificationsActivity));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.notificationsSendTest), findsNothing);
+    });
+
+    testWidgets('the status lines do not say reminders, and exact alarms are '
+        'not asked for', (tester) async {
+      notifications.gateway.current = const NotificationCapabilities(
+        permission: NotificationPermission.granted,
+        exactAlarms: false,
+      );
+      await pumpSection(tester, remindersHidden: true, dateOnly: true);
+
+      expect(find.text(en.notificationsMayBeLate), findsNothing);
+      expect(find.text(en.notificationsMayBeLateFork), findsNothing);
+      expect(find.text(en.notificationsAllowExactAlarms), findsNothing);
+    });
+
+    testWidgets('a channel turned off says notifications', (tester) async {
+      notifications.gateway.current = const NotificationCapabilities(
+        permission: NotificationPermission.granted,
+        exactAlarms: false,
+        remindersChannelOff: true,
+      );
+      await pumpSection(tester, remindersHidden: true, dateOnly: true);
+
+      expect(inSection(en.notificationsChannelOffFork), findsOneWidget);
+      expect(find.text(en.notificationsRemindersChannelOff), findsNothing);
+    });
+
+    testWidgets('a guest through a shared link has no section', (tester) async {
+      await pumpGuestApp(
+        tester,
+        auth: auth,
+        data: SyncFakes(),
+        connection: fullServer280(),
+        remindersHidden: true,
+        dateOnly: true,
+      );
+      await openTab(tester, en.tabAccount);
+
+      expect(find.byType(NotificationsSection), findsNothing);
+    });
+
+    testWidgets('on Vikunja 2.8.0 the note names the followed tasks', (
+      tester,
+    ) async {
+      await pumpSection(
+        tester,
+        server: fullServer280(),
+        remindersHidden: true,
+        dateOnly: true,
+      );
+
+      expect(inSection(en.notificationsFollowedTasksNoteFork), findsOneWidget);
+    });
   });
 
   group('which tasks the switches notify about', () {

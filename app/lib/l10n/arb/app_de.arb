@@ -10154,6 +10154,10 @@
   "@relativeTomorrow": {
     "description": "A relative time on the next calendar day, at least 22 hours from now, for dates and times across the app, in place of \"in 1 day\"; lowercase, as it can stand inside a sentence, for example \"Due tomorrow\"."
   },
+  "relativeToday": "heute",
+  "@relativeToday": {
+    "description": "A relative time on the same calendar day, for task dates without a time, in place of \"in 3 hours\"; lowercase, as it can stand inside a sentence, for example \"Due today\"."
+  },
   "relativeYesterday": "gestern",
   "@relativeYesterday": {
     "description": "A relative time on the previous calendar day, at least 22 hours ago, for dates and times across the app, in place of \"1 day ago\"; lowercase, as it can stand inside a sentence, for example \"Overdue, due yesterday\"."
@@ -10505,5 +10509,14 @@
   "projectCompleteExpiredAsk": "{count, plural, one{{count} abgelaufenes Angebot erledigen?} other{{count} abgelaufene Angebote erledigen?}}",
   "projectCompleteExpiredAskBody": "Die Angebote werden nur als erledigt markiert, nicht gelöscht. Du kannst das direkt danach rückgängig machen.",
   "projectCompleteExpiredConfirm": "Erledigen",
-  "projectCompleteExpiredDone": "{count, plural, one{{count} abgelaufenes Angebot erledigt} other{{count} abgelaufene Angebote erledigt}}"
+  "projectCompleteExpiredDone": "{count, plural, one{{count} abgelaufenes Angebot erledigt} other{{count} abgelaufene Angebote erledigt}}",
+  "notificationSetupExactTitleFork": "Benachrichtigungen auf die Minute",
+  "notificationSetupExactBodyLateFork": "Ohne genaue Alarme zeigt Android Benachrichtigungen bis zu eine Stunde später an. Du kannst sie in den Systemeinstellungen erlauben; die App funktioniert auch ohne.",
+  "notificationsForOwnTasksFork": "Benachrichtigungen gibt es zu den Aufgaben, die du erstellt hast oder die dir zugewiesen sind.",
+  "notificationsFollowedTasksNoteFork": "Benachrichtigungen gibt es zu den Aufgaben, denen du folgst; wenn du einer Aufgabe nicht mehr folgst, bekommst du dazu keine mehr.",
+  "notificationsChannelOffFork": "Benachrichtigungen sind in den Systemeinstellungen ausgeschaltet",
+  "notificationsMayBeLateFork": "Benachrichtigungen können sich verspäten",
+  "notificationChannelNotificationsFork": "Benachrichtigungen",
+  "notificationChannelNotificationsDescriptionFork": "Benachrichtigungen zu deinen Aufgaben",
+  "privacyAppLockNoDoneFork": "Solange die App-Sperre aktiv ist, bieten Benachrichtigungen kein Erledigt an, damit keine Aufgabe ohne Entsperren erledigt wird. Zurückstellen geht weiter."
 }

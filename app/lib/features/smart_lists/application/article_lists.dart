@@ -63,8 +63,9 @@ int articleCount(
 List<DueSection> groupArticlesByDueDate(
   List<Task> mainTasks,
   Map<int, List<Task>> belowById,
-  DateTime now,
-) {
+  DateTime now, {
+  bool dayBased = false,
+}) {
   DateTime? dueOf(Task main) {
     if (main.dueDate != null) return main.dueDate;
     final dates = [
@@ -75,13 +76,17 @@ List<DueSection> groupArticlesByDueDate(
 
   final byId = {for (final task in mainTasks) task.id: task};
   return [
-    for (final section in groupTasksByDueDate([
-      for (final main in mainTasks)
-        if (dueOf(main) case final due? when main.dueDate == null)
-          main.copyWith(dueDate: due)
-        else
-          main,
-    ], now))
+    for (final section in groupTasksByDueDate(
+      [
+        for (final main in mainTasks)
+          if (dueOf(main) case final due? when main.dueDate == null)
+            main.copyWith(dueDate: due)
+          else
+            main,
+      ],
+      now,
+      dayBased: dayBased,
+    ))
       DueSection(section.group, [
         for (final task in section.tasks) byId[task.id]!,
       ]),

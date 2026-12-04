@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/app/router/pushed_pages.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/text/html_to_text.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
@@ -444,6 +445,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailStartDate,
                     clearLabel: l10n.taskEditClearStartDate,
                     icon: Icons.event_available_outlined,
+                    kind: TaskDateKind.start,
                     value: draft.startDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>
@@ -453,6 +455,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailDueDate,
                     clearLabel: l10n.taskEditClearDueDate,
                     icon: Icons.calendar_today_outlined,
+                    kind: TaskDateKind.due,
                     value: draft.dueDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>
@@ -523,21 +526,25 @@ class _Form extends ConsumerWidget {
                       onAdd: onPickAssignees,
                     ),
                   ),
-                  TaskFormHeading(
-                    icon: Icons.alarm,
-                    text: l10n.taskDetailReminders,
-                  ),
-                  RemindersSection(
-                    reminders: draft.reminders,
-                    dates: draft.reminderDates,
-                    onEdit: (index) => onPickReminder(index: index),
-                    onRemove: (index) => onChanged(
-                      (draft) => draft.copyWith(
-                        reminders: [...draft.reminders]..removeAt(index),
-                      ),
+                  // This fork (#105): no reminders; the draft keeps those
+                  // the task has and saves them as they are.
+                  if (!remindersHiddenIn(context)) ...[
+                    TaskFormHeading(
+                      icon: Icons.alarm,
+                      text: l10n.taskDetailReminders,
                     ),
-                    onAdd: onPickReminder,
-                  ),
+                    RemindersSection(
+                      reminders: draft.reminders,
+                      dates: draft.reminderDates,
+                      onEdit: (index) => onPickReminder(index: index),
+                      onRemove: (index) => onChanged(
+                        (draft) => draft.copyWith(
+                          reminders: [...draft.reminders]..removeAt(index),
+                        ),
+                      ),
+                      onAdd: onPickReminder,
+                    ),
+                  ],
                   TaskFormHeading(
                     key: fieldKeys[TaskEditField.repeat],
                     icon: Icons.repeat,
@@ -557,6 +564,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailEndDate,
                     clearLabel: l10n.taskEditClearEndDate,
                     icon: Icons.event_busy_outlined,
+                    kind: TaskDateKind.end,
                     value: draft.endDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>

@@ -9,6 +9,8 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/repositories/trash_repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -208,6 +210,7 @@ Future<bool> rescheduleTasks(
     ],
   );
   if (picked == null || !context.mounted) return false;
+  final remindersHidden = remindersHiddenIn(context);
   final DateTime? Function(Task task) dueOf;
   switch (picked) {
     case _DueOn(:final day):
@@ -216,6 +219,7 @@ Future<bool> rescheduleTasks(
         current: task.dueDate,
         now: now,
         defaultTime: display.defaultDueTime,
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       ).toUtc();
     case _PickDue():
       final chosen = await pickDateTime(
@@ -223,6 +227,7 @@ Future<bool> rescheduleTasks(
         current: null,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyKind(context, TaskDateKind.due),
       );
       if (chosen == null || !context.mounted) return false;
       dueOf = (_) => chosen.toUtc();
@@ -237,7 +242,9 @@ Future<bool> rescheduleTasks(
   if (changes.isEmpty) return false;
   final merging = {
     for (final change in changes)
-      if (dueChangeMergesReminders(change.task, change.due)) change.task.id,
+      // This fork (#105): not asked about hidden reminders.
+      if (!remindersHidden && dueChangeMergesReminders(change.task, change.due))
+        change.task.id,
   };
   if (merging.isNotEmpty) {
     final confirmed = await confirmAdaptive(

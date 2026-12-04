@@ -55,14 +55,28 @@ final class TaskSummary {
     final project = shows(TableColumn.project) ? projectTitle : null;
     final percent = (task.percentDone * 100).round();
     final due = inTable ? null : task.dueDate;
-    final dueText = due == null ? null : formatter.relative(due, now: now);
+    final dueText = due == null ? null : formatter.taskRelative(due, now: now);
     TableDate? dated(TableColumn column, DateTime? date) {
       if (date == null || !shows(column)) return null;
-      final text = formatter.relative(date, now: now);
+      // This fork (#104): the start, end and due dates have no time; done,
+      // created and updated keep theirs.
+      final dateOnly = switch (column) {
+        TableColumn.dueDate ||
+        TableColumn.startDate ||
+        TableColumn.endDate => true,
+        _ => false,
+      };
+      final text = dateOnly
+          ? formatter.taskRelative(date, now: now)
+          : formatter.relative(date, now: now);
       return (
         column: column,
         text: text,
-        spoken: formatter.semanticsLabel(date) ?? text,
+        spoken:
+            (dateOnly
+                ? formatter.taskSemanticsLabel(date)
+                : formatter.semanticsLabel(date)) ??
+            text,
       );
     }
 
@@ -70,9 +84,14 @@ final class TaskSummary {
       task: task,
       projectTitle: project,
       dueText: dueText,
-      dueTone: DueTone.of(task, now: now),
-      spokenDue: due == null ? null : formatter.semanticsLabel(due) ?? dueText,
-      overdue: task.isOverdue(now),
+      dueTone: DueTone.of(task, now: now, dayBased: formatter.dateOnly),
+      spokenDue: due == null
+          ? null
+          : formatter.taskSemanticsLabel(due) ?? dueText,
+      // This fork (#104): by the day where task dates have no time.
+      overdue: formatter.dateOnly
+          ? isOverdueByDay(task, now)
+          : task.isOverdue(now),
       // The web table shows every priority, Unset and done tasks' too.
       showsPriority: inTable
           ? shows(TableColumn.priority)

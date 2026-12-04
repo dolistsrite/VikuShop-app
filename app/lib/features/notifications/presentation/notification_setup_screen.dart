@@ -8,6 +8,8 @@ import 'package:vikunja_mobile/core/auth/auth_providers.dart';
 import 'package:vikunja_mobile/core/notifications/local_notification_gateway_provider.dart';
 import 'package:vikunja_mobile/core/notifications/notification_gateway.dart';
 import 'package:vikunja_mobile/core/notifications/subscriber_reminders.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/notifications/application/notifications_onboarding.dart';
 import 'package:vikunja_mobile/features/notifications/application/os_notification_capabilities.dart';
 import 'package:vikunja_mobile/features/onboarding/presentation/connect/connect_header.dart';
@@ -63,7 +65,13 @@ class _NotificationSetupScreenState
 
   /// Only Android distinguishes exact alarms; the gateway answers true
   /// elsewhere.
+  ///
+  /// This fork (#104, #105): only reminders and due dates are scheduled at an
+  /// instant. Without both, nothing needs an exact alarm, and the step is
+  /// left out.
   bool _needsExactAlarms(NotificationCapabilities capabilities) =>
+      (!ref.read(remindersHiddenProvider) ||
+          !ref.read(dateOnlyInEffectProvider)) &&
       capabilities.permission == NotificationPermission.granted &&
       !capabilities.exactAlarms &&
       Theme.of(context).platform == TargetPlatform.android;
@@ -117,10 +125,17 @@ class _NotificationSetupScreenState
     );
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // This fork (#104, #105): no reminders, and due dates without a time.
+    final remindersHidden = ref.watch(remindersHiddenProvider);
+    final dateOnly = ref.watch(dateOnlyInEffectProvider);
     final (title, body) = switch (_step) {
       _Step.permission => (
         l10n.notificationSetupTitle,
         l10n.notificationSetupBody,
+      ),
+      _Step.exactAlarms when remindersHidden => (
+        l10n.notificationSetupExactTitleFork,
+        l10n.notificationSetupExactBodyLateFork,
       ),
       _Step.exactAlarms => (
         l10n.notificationSetupExactTitle,
@@ -165,14 +180,16 @@ class _NotificationSetupScreenState
                   ),
                   if (_step == _Step.permission) ...[
                     const SizedBox(height: 24),
-                    _Point(
-                      icon: Icons.alarm_outlined,
-                      text: l10n.notificationSetupReminders,
-                    ),
-                    _Point(
-                      icon: Icons.event_outlined,
-                      text: l10n.notificationSetupDueDates,
-                    ),
+                    if (!remindersHidden)
+                      _Point(
+                        icon: Icons.alarm_outlined,
+                        text: l10n.notificationSetupReminders,
+                      ),
+                    if (!dateOnly)
+                      _Point(
+                        icon: Icons.event_outlined,
+                        text: l10n.notificationSetupDueDates,
+                      ),
                     _Point(
                       icon: Icons.person_outline,
                       text: followsSubscriptions

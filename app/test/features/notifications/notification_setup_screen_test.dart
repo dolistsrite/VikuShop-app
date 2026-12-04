@@ -58,6 +58,8 @@ void main() {
     WidgetTester tester, {
     SyncFakes? sync,
     ServerConnection? server,
+    bool remindersHidden = false,
+    bool dateOnly = false,
   }) async {
     await auth.seedAccount(
       server ?? fullServer270(),
@@ -68,6 +70,8 @@ void main() {
       auth: auth,
       sync: sync,
       notifications: notifications,
+      remindersHidden: remindersHidden,
+      dateOnly: dateOnly,
     );
   }
 
@@ -280,6 +284,53 @@ void main() {
       expect(onboarded(), isTrue);
       expect(location(tester), AppRoutes.overview);
     }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+  });
+
+  // This fork (#104, #105).
+  group('without reminders and due dates at an instant', () {
+    testWidgets('the setup lists neither', (tester) async {
+      await pumpSetup(tester, remindersHidden: true, dateOnly: true);
+
+      expect(find.text(en.notificationSetupReminders), findsNothing);
+      expect(find.text(en.notificationSetupDueDates), findsNothing);
+      expect(find.text(en.notificationSetupOnlyYours), findsOneWidget);
+    });
+
+    testWidgets('the due dates stay listed while they have a time', (
+      tester,
+    ) async {
+      await pumpSetup(tester, remindersHidden: true);
+
+      expect(find.text(en.notificationSetupReminders), findsNothing);
+      expect(find.text(en.notificationSetupDueDates), findsOneWidget);
+    });
+
+    group('on Android', () {
+      setUp(() => notifications.answerRequestWith(grantedInexact));
+
+      testWidgets('there is no exact-alarm step', (tester) async {
+        await pumpSetup(tester, remindersHidden: true, dateOnly: true);
+
+        await tapButton(tester, en.notificationSetupTurnOn);
+
+        expect(onboarded(), isTrue);
+        expect(location(tester), AppRoutes.overview);
+      }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+      testWidgets('where a due date still has a time, the step says '
+          'notifications', (tester) async {
+        await pumpSetup(tester, remindersHidden: true);
+
+        await tapButton(tester, en.notificationSetupTurnOn);
+
+        expect(find.text(en.notificationSetupExactTitleFork), findsOneWidget);
+        expect(
+          find.text(en.notificationSetupExactBodyLateFork),
+          findsOneWidget,
+        );
+        expect(find.text(en.notificationSetupExactTitle), findsNothing);
+      }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+    });
   });
 
   testWidgets('in German', (tester) async {

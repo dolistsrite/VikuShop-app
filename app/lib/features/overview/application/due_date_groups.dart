@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_logic/vikunja_logic.dart' show isOverdueByDay;
 
 enum DueGroup { overdue, today, nextSevenDays, later, noDueDate }
 
@@ -15,14 +16,21 @@ final class DueSection {
 /// calendar at [now]. Only sections with tasks are returned, in [DueGroup]
 /// order; tasks keep their order within a section. A done task, one marked
 /// done here while its Undo is offered, stays in the section it had while
-/// open.
-List<DueSection> groupTasksByDueDate(List<Task> tasks, DateTime now) {
+/// open. This fork (#104): with [dayBased] a task is overdue from the day
+/// after its due day, not from its due minute (`isOverdueByDay`).
+List<DueSection> groupTasksByDueDate(
+  List<Task> tasks,
+  DateTime now, {
+  bool dayBased = false,
+}) {
   final local = now.toLocal();
   final tomorrow = DateTime(local.year, local.month, local.day + 1);
   final afterSevenDays = DateTime(local.year, local.month, local.day + 8);
   final groups = {for (final group in DueGroup.values) group: <Task>[]};
   for (final task in tasks) {
-    groups[_groupOf(task, local, tomorrow, afterSevenDays)]!.add(task);
+    groups[_groupOf(task, local, tomorrow, afterSevenDays, dayBased)]!.add(
+      task,
+    );
   }
   return [
     for (final group in DueGroup.values)
@@ -35,10 +43,13 @@ DueGroup _groupOf(
   DateTime now,
   DateTime tomorrow,
   DateTime afterSevenDays,
+  bool dayBased,
 ) {
   final due = task.dueDate?.toLocal();
   if (due == null) return DueGroup.noDueDate;
-  if (!due.isAfter(now)) return DueGroup.overdue;
+  if (dayBased ? isOverdueByDay(task, now) : !due.isAfter(now)) {
+    return DueGroup.overdue;
+  }
   if (due.isBefore(tomorrow)) return DueGroup.today;
   if (due.isBefore(afterSevenDays)) return DueGroup.nextSevenDays;
   return DueGroup.later;

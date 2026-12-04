@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 
-export 'package:vikunja_logic/vikunja_logic.dart' show nearestBreakpointHour;
+export 'package:vikunja_logic/vikunja_logic.dart'
+    show TaskDateKind, dayBoundary, nearestBreakpointHour;
 
 /// The web's `buildDateShortcuts` keys, in its order.
 enum DateShortcut {
@@ -87,12 +88,18 @@ List<DateShortcutOption> buildDateShortcuts(DateTime now) {
 /// [defaultTime], else the breakpoint for [now]; on today never one that
 /// has passed, which becomes 23:59 (`notPassedToday`, QA-8; local time,
 /// seconds dropped).
+///
+/// This fork (#104): with [dateOnlyOf], the kind of date that is set where
+/// dates have no time, it is the boundary of [day] instead (`dayBoundary`),
+/// whatever [current] or [defaultTime] say.
 DateTime dayWithTime(
   DateTime day, {
   required DateTime? current,
   required DateTime now,
   required ClockTime? defaultTime,
+  TaskDateKind? dateOnlyOf,
 }) => switch (current?.toLocal()) {
+  _ when dateOnlyOf != null => dayBoundary(day, dateOnlyOf),
   final local? => notPassedToday(
     DateTime(day.year, day.month, day.day, local.hour, local.minute),
     now: now,

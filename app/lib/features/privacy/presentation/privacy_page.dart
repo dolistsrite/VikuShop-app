@@ -12,6 +12,7 @@ import 'package:vikunja_mobile/core/security/app_lock_controller.dart';
 import 'package:vikunja_mobile/core/security/device_authenticator.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_note.dart';
@@ -226,7 +227,9 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> {
                   if (settings.appLock && platform == TargetPlatform.android)
                     SettingsNote(
                       icon: Icons.notifications_outlined,
-                      text: l10n.privacyAppLockNoDone,
+                      text: remindersHiddenIn(context)
+                          ? l10n.privacyAppLockNoDoneFork
+                          : l10n.privacyAppLockNoDone,
                     ),
                   SettingsNote(
                     icon: Icons.visibility_off_outlined,

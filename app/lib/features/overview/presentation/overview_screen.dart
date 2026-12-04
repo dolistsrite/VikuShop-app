@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/layout/main_action.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/empty_state.dart';
@@ -126,6 +127,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
                       final sections = groupTasksByDueDate(
                         withLeavingTasks(value.tasks),
                         now,
+                        dayBased: dateOnlyIn(context),
                       );
                       return _TaskSections(
                         overview: value,

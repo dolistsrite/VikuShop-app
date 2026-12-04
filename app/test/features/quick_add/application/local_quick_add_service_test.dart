@@ -64,6 +64,8 @@ void main() {
     UserSettings settings = const UserSettings(),
     DateTime? at,
     bool guest = false,
+    bool dateOnly = false,
+    bool remindersHidden = false,
     QuickAddGrammar grammar = fakeGrammar,
   }) => LocalQuickAddService(
     snapshot: QuickAddSnapshot(
@@ -77,11 +79,46 @@ void main() {
     users: users,
     now: () => at ?? now,
     guest: guest,
+    dateOnly: dateOnly,
+    remindersHidden: remindersHidden,
     grammar: grammar,
     random: ZeroRandom(),
   );
 
   group('plan', () {
+    // This fork (#104).
+    test('a due date from the text is the end of its day while task dates '
+        'have no time', () {
+      final plan = service(dateOnly: true).plan('Milch tomorrow');
+
+      expect(plan.dueDate, DateTime(2026, 10, 13, 23, 59).toUtc());
+      expect(plan.dueDate!.isUtc, isTrue);
+    });
+
+    test('a repeat without a date makes today due at 23:59 while task dates '
+        'have no time', () {
+      final plan = service(dateOnly: true).plan('Water plants every week');
+
+      expect(plan.dueDate, DateTime(2026, 10, 12, 23, 59).toUtc());
+    });
+
+    test('keeps the time of the date with the switch off', () {
+      expect(service().plan('Milch tomorrow').dueDate, tomorrowAt9);
+    });
+
+    // This fork (#105).
+    test('no default reminders with reminders hidden', () {
+      final plan = service(
+        remindersHidden: true,
+        settings: const UserSettings(
+          quickAddDefaultReminders: [Duration(minutes: -15)],
+        ),
+      ).plan('Milch tomorrow');
+
+      expect(plan.dueDate, isNotNull);
+      expect(plan.reminders, isEmpty);
+    });
+
     test('every field of a line', () {
       const line =
           'Reifen wechseln *wichtig *neu +Garage @alice !3 tomorrow every week';
@@ -719,6 +756,19 @@ void main() {
         (-2, const TaskChanges(labels: IdSetChange(added: {11}))),
         (-3, const TaskChanges(labels: IdSetChange(added: {11}))),
       ]);
+    });
+
+    // This fork (#105): a share intent's reminders are dropped too.
+    test('no reminders of the share intent with reminders hidden', () async {
+      const extras = QuickAddExtras(
+        reminders: [TaskReminder(relativePeriod: Duration(minutes: -5))],
+      );
+
+      await service(remindersHidden: true).submit('a', extras: extras);
+      await service().submit('a', extras: extras);
+
+      expect(tasks.creates.first.reminders, isEmpty);
+      expect(tasks.creates.last.reminders, hasLength(1));
     });
 
     test("the sheet's start date goes to every task", () async {

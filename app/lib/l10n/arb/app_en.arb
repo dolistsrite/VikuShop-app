@@ -10315,6 +10315,10 @@
   "@relativeTomorrow": {
     "description": "A relative time on the next calendar day, at least 22 hours from now, for dates and times across the app, in place of \"in 1 day\"; lowercase, as it can stand inside a sentence, for example \"Due tomorrow\"."
   },
+  "relativeToday": "today",
+  "@relativeToday": {
+    "description": "A relative time on the same calendar day, for task dates without a time, in place of \"in 3 hours\"; lowercase, as it can stand inside a sentence, for example \"Due today\"."
+  },
   "relativeYesterday": "yesterday",
   "@relativeYesterday": {
     "description": "A relative time on the previous calendar day, at least 22 hours ago, for dates and times across the app, in place of \"1 day ago\"; lowercase, as it can stand inside a sentence, for example \"Overdue, due yesterday\"."
@@ -10698,5 +10702,23 @@
   "projectCompleteExpiredConfirm": "Complete",
   "@projectCompleteExpiredConfirm": {"description": "Confirm button of the question before Complete expired marks tasks as done."},
   "projectCompleteExpiredDone": "{count, plural, one{{count} expired offer completed} other{{count} expired offers completed}}",
-  "@projectCompleteExpiredDone": {"description": "Snackbar after Complete expired marked tasks as done, with an Undo action; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}}
+  "@projectCompleteExpiredDone": {"description": "Snackbar after Complete expired marked tasks as done, with an Undo action; count is how many, for example 3.", "placeholders": {"count": {"type": "int", "example": "3"}}},
+  "notificationSetupExactTitleFork": "Notifications right on time",
+  "@notificationSetupExactTitleFork": {"description": "Title of the notification setup's step about exact alarms in this fork, which has no reminders (replaces notificationSetupExactTitle there)."},
+  "notificationSetupExactBodyLateFork": "Without exact alarms, Android may show notifications up to an hour late. You can allow them in the system settings; the app works either way.",
+  "@notificationSetupExactBodyLateFork": {"description": "Body of the notification setup's step about exact alarms in this fork, which has no reminders (replaces notificationSetupExactBodyLate there). Exact alarms is Android's name for the permission (Alarms & reminders in the system settings)."},
+  "notificationsForOwnTasksFork": "Notifications cover the tasks you created or are assigned to.",
+  "@notificationsForOwnTasksFork": {"description": "Account tab, first line of the Notifications section in this fork, which has no reminders, for an account on a server older than Vikunja 2.8.0 (replaces notificationsForOwnTasks). Not shown for guests through a shared link."},
+  "notificationsFollowedTasksNoteFork": "Notifications cover the tasks you follow; unfollow a task to stop its notifications.",
+  "@notificationsFollowedTasksNoteFork": {"description": "Account tab, first line of the Notifications section in this fork, which has no reminders, for an account on Vikunja 2.8.0 or later (replaces notificationsFollowedTasksNote). Not shown for guests through a shared link."},
+  "notificationsChannelOffFork": "Notifications are off in the system settings",
+  "@notificationsChannelOffFork": {"description": "Status line in the Notifications section of the Account tab on Android in this fork (replaces notificationsRemindersChannelOff), beside the button notificationsOpenSettings: the user turned off the app's notification category in the system settings."},
+  "notificationsMayBeLateFork": "Notifications may be late",
+  "@notificationsMayBeLateFork": {"description": "Status line in the Notifications section of the Account tab on Android in this fork (replaces notificationsMayBeLate), beside the button notificationsAllowExactAlarms: the app may not set exact alarms."},
+  "notificationChannelNotificationsFork": "Notifications",
+  "@notificationChannelNotificationsFork": {"description": "Name of the Android notification channel for what the app schedules on the device in this fork, which has no reminders (replaces notificationChannelReminders). The channel's id is unchanged."},
+  "notificationChannelNotificationsDescriptionFork": "Notifications about your tasks",
+  "@notificationChannelNotificationsDescriptionFork": {"description": "Description of the Android notification channel in this fork, which has no reminders (replaces notificationChannelRemindersDescription)."},
+  "privacyAppLockNoDoneFork": "While the app lock is on, notifications offer no Done, so no task is marked done without unlocking. Snooze still works.",
+  "@privacyAppLockNoDoneFork": {"description": "Android only, while the app lock is on, in this fork, which has no reminders (replaces privacyAppLockNoDone): info line under the app lock switch on the privacy page and in the notification settings. Done and Snooze are the actions of these notifications (notificationActionDone, notificationActionSnooze10Minutes)."}
 }

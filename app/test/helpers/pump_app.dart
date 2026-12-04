@@ -12,8 +12,10 @@ import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
@@ -79,6 +81,7 @@ List<Override> appOverrides({
   NotificationFakes? notifications,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -88,6 +91,7 @@ List<Override> appOverrides({
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool remindersHidden = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -99,6 +103,9 @@ List<Override> appOverrides({
   // This fork ends a new start on a Sunday; upstream tests set the start
   // alone.
   autoEndOnSundayInEffectProvider.overrideWithValue(autoEndOnSunday),
+  // This fork asks for and shows task dates without a time; upstream's
+  // tests pick and read times.
+  dateOnlyInEffectProvider.overrideWithValue(dateOnly),
   // This fork's new task sheet is compact; the upstream tests are about
   // its rows of chips.
   compactNewTaskProvider.overrideWithValue(compactNewTask),
@@ -118,6 +125,8 @@ List<Override> appOverrides({
   subtaskLabelsWithTaskProvider.overrideWithValue(subtaskLabelsWithTask),
   upcomingCountAllShownProvider.overrideWithValue(upcomingCountAllShown),
   completeExpiredProvider.overrideWithValue(completeExpired),
+  // This fork shows no reminders; the upstream tests are about them.
+  remindersHiddenProvider.overrideWithValue(remindersHidden),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -140,6 +149,7 @@ Future<void> pumpVikunjaApp(
   bool settle = true,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -149,6 +159,7 @@ Future<void> pumpVikunjaApp(
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool remindersHidden = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -161,6 +172,7 @@ Future<void> pumpVikunjaApp(
           notifications: notifications,
           searchShowsDone: searchShowsDone,
           autoEndOnSunday: autoEndOnSunday,
+          dateOnly: dateOnly,
           compactNewTask: compactNewTask,
           fullHeightTaskDetail: fullHeightTaskDetail,
           compactViewControls: compactViewControls,
@@ -170,6 +182,7 @@ Future<void> pumpVikunjaApp(
           subtaskLabelsWithTask: subtaskLabelsWithTask,
           upcomingCountAllShown: upcomingCountAllShown,
           completeExpired: completeExpired,
+          remindersHidden: remindersHidden,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -247,6 +260,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool oneSubtaskLevel = false,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -256,6 +270,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool remindersHidden = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -276,6 +291,7 @@ Future<AuthFakes> pumpSignedInApp(
     oneSubtaskLevel: oneSubtaskLevel,
     searchShowsDone: searchShowsDone,
     autoEndOnSunday: autoEndOnSunday,
+    dateOnly: dateOnly,
     compactNewTask: compactNewTask,
     fullHeightTaskDetail: fullHeightTaskDetail,
     compactViewControls: compactViewControls,
@@ -285,6 +301,7 @@ Future<AuthFakes> pumpSignedInApp(
     subtaskLabelsWithTask: subtaskLabelsWithTask,
     upcomingCountAllShown: upcomingCountAllShown,
     completeExpired: completeExpired,
+    remindersHidden: remindersHidden,
   );
   return fakes;
 }

@@ -48,6 +48,8 @@ final class LocalQuickAddService implements QuickAddService {
     required this._users,
     required this._now,
     this._guest = false,
+    this._dateOnly = false,
+    this._remindersHidden = false,
     this._grammar = const QuickAddGrammar(),
     Random? random,
   }) : _random = random ?? Random();
@@ -64,8 +66,20 @@ final class LocalQuickAddService implements QuickAddService {
   final UserRepository _users;
   final DateTime Function() _now;
   final bool _guest;
+
+  /// This fork (#104): the due date of a plan is the end of its day, where
+  /// task dates have no time; the parser stays upstream's.
+  final bool _dateOnly;
+
+  /// This fork (#105): no default reminders for a due date.
+  final bool _remindersHidden;
   final QuickAddGrammar _grammar;
   final Random _random;
+
+  /// [due] at 23:59 of its local day while task dates have no time.
+  DateTime? _dayEnd(DateTime? due) => !_dateOnly || due == null
+      ? due
+      : dayBoundary(due.toLocal(), TaskDateKind.due).toUtc();
 
   @override
   QuickAddPlan plan(
@@ -168,12 +182,13 @@ final class LocalQuickAddService implements QuickAddService {
       }
     }
 
-    final dueDate =
-        parsed.date?.toUtc() ??
-        fallbackDueDate?.toUtc() ??
-        (parsed.repeats == null
-            ? null
-            : atDefaultTime(now, now: now, defaultTime: defaultTime).toUtc());
+    final dueDate = _dayEnd(
+      parsed.date?.toUtc() ??
+          fallbackDueDate?.toUtc() ??
+          (parsed.repeats == null
+              ? null
+              : atDefaultTime(now, now: now, defaultTime: defaultTime).toUtc()),
+    );
     return QuickAddPlan(
       input: line,
       parsed: parsed,
@@ -194,11 +209,12 @@ final class LocalQuickAddService implements QuickAddService {
   }
 
   List<TaskReminder> get _defaultReminders => [
-    for (final period in _snapshot.settings.quickAddDefaultReminders)
-      TaskReminder(
-        relativePeriod: period,
-        relativeTo: ReminderRelativeTo.dueDate,
-      ),
+    if (!_remindersHidden)
+      for (final period in _snapshot.settings.quickAddDefaultReminders)
+        TaskReminder(
+          relativePeriod: period,
+          relativeTo: ReminderRelativeTo.dueDate,
+        ),
   ];
 
   @override
@@ -300,8 +316,10 @@ final class LocalQuickAddService implements QuickAddService {
             priority: TaskPriority.fromValue(plan.priority ?? 0),
             repeatAfter: repeat?.repeatAfter ?? extras.repeatAfter,
             repeatMode: repeat?.mode ?? extras.repeatMode,
+            // This fork (#105): reminders of a share intent are dropped too
+            // while reminders are hidden.
             reminders: [
-              ...extras.reminders,
+              if (!_remindersHidden) ...extras.reminders,
               for (final reminder in plan.reminders)
                 if (!extras.reminders.any(
                   (other) => sameReminder(other, reminder),

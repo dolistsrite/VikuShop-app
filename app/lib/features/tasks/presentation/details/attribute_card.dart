@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/user_avatar.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_row_content.dart';
@@ -46,6 +47,8 @@ List<Widget> attributeSection(
   VoidCallback? onChangeAssignees,
 }) {
   final l10n = context.l10n;
+  // This fork (#105): no reminder rows, set or unset.
+  final remindersHidden = remindersHiddenIn(context);
   final colors = Theme.of(context).colorScheme;
   final repeat = formatRepeat(l10n, task);
   final percent = (task.percentDone * 100).round();
@@ -62,8 +65,8 @@ List<Widget> attributeSection(
     icon: icon,
     iconColor: iconColor,
     label: label,
-    text: formatter.absolute(moment),
-    semanticsText: semanticsText ?? formatter.semanticsLabel(moment),
+    text: formatter.taskAbsolute(moment),
+    semanticsText: semanticsText ?? formatter.taskSemanticsLabel(moment),
     style: style,
     onTap: onTap,
     tapHint: tapHint,
@@ -72,7 +75,7 @@ List<Widget> attributeSection(
     final onEdit? => () => onEdit(field),
     null => null,
   };
-  final dueTone = DueTone.of(task, now: now);
+  final dueTone = DueTone.of(task, now: now, dayBased: formatter.dateOnly);
   // This fork: the start and end date in place where they may be.
   final changeStartDate = onChangeStartDate ?? edit(TaskEditField.startDate);
   final changeEndDate = onChangeEndDate ?? edit(TaskEditField.endDate);
@@ -102,7 +105,7 @@ List<Widget> attributeSection(
           l10n.taskDetailRowDue,
           dueDate,
           semanticsText: dueTone == DueTone.overdue
-              ? l10n.taskOverdueSemantics(formatter.spokenAbsolute(dueDate))
+              ? l10n.taskOverdueSemantics(formatter.taskSpokenAbsolute(dueDate))
               : null,
           // This fork: in the values' plain weight; the colour alone signals,
           // today's as the list's due badge.
@@ -190,7 +193,7 @@ List<Widget> attributeSection(
           tapHint: l10n.taskDetailChangeRepeat,
         ),
       ),
-    if (task.reminders.isNotEmpty)
+    if (!remindersHidden && task.reminders.isNotEmpty)
       (
         AttributeSlot.reminders,
         _Attribute.text(
@@ -244,7 +247,9 @@ List<Widget> attributeSection(
   final addPriority = task.priority == TaskPriority.unset
       ? onChangePriority
       : null;
-  final addFirstReminder = task.reminders.isEmpty ? onAddReminder : null;
+  final addFirstReminder = !remindersHidden && task.reminders.isEmpty
+      ? onAddReminder
+      : null;
   final addLabel = task.labels.isEmpty ? onChangeLabels : null;
   final addAssignees = task.assignees.isEmpty ? changeAssignees : null;
   final unset = AddAttributeLine(

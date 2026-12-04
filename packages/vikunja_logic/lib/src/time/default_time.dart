@@ -56,3 +56,31 @@ DateTime notPassedToday(DateTime date, {required DateTime now}) =>
         date.day == now.day
     ? DateTime(now.year, now.month, now.day, 23, 59)
     : date;
+
+/// Which date of a task a day is for.
+enum TaskDateKind { start, end, due }
+
+/// This fork (#104): [day] at the boundary of the day for dates asked for
+/// without a time: 00:00 for a start, 23:59 for an end or due date, in the
+/// local time of [day]. A date of a day is never overdue before the day ends.
+DateTime dayBoundary(DateTime day, TaskDateKind kind) => switch (kind) {
+  TaskDateKind.start => DateTime(day.year, day.month, day.day),
+  TaskDateKind.end ||
+  TaskDateKind.due => DateTime(day.year, day.month, day.day, 23, 59),
+};
+
+/// This fork (#104): whether an open [task] is overdue by the calendar day,
+/// where task dates have no time: its due day, in local time, lies before
+/// today's. A task due at any time today is not overdue, so a date set
+/// without a time (or an older one with a time) stays due until the day ends.
+/// `Task.isOverdue` keeps the minute-exact rule for where dates carry a time.
+bool isOverdueByDay(Task task, DateTime now) {
+  final due = task.dueDate?.toLocal();
+  if (task.done || due == null) return false;
+  final today = now.toLocal();
+  return DateTime(
+    due.year,
+    due.month,
+    due.day,
+  ).isBefore(DateTime(today.year, today.month, today.day));
+}

@@ -6,6 +6,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/features/common/presentation/avatar_stack.dart';
 import 'package:vikunja_mobile/features/common/presentation/initials_avatar.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
@@ -64,6 +65,7 @@ void main() {
     bool pending = false,
     ValueChanged<bool>? onDoneChanged,
     bool inCard = false,
+    bool dateOnly = false,
   }) async {
     final row = TaskRow(
       task: task,
@@ -80,7 +82,12 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeAccountIdProvider.overrideWithValue(null)],
+        overrides: [
+          activeAccountIdProvider.overrideWithValue(null),
+          // This fork's due dates have no time; upstream's rows say how many
+          // hours away they are.
+          dateOnlyInEffectProvider.overrideWithValue(dateOnly),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
@@ -248,6 +255,29 @@ void main() {
     await pumpRow(tester, richTask(done: true));
     expect(find.byIcon(Icons.error_outline), findsNothing);
     expect(find.byIcon(Icons.calendar_today_outlined), findsOneWidget);
+  });
+
+  // This fork (#104).
+  testWidgets('with dates without a time the due date has no time and is '
+      'overdue only from the next day', (tester) async {
+    // 10:00 today, as a date with a time that was set before.
+    await pumpRow(
+      tester,
+      sampleTask(id: 1, title: 'Today', due: DateTime(2026, 10, 10, 10)),
+      dateOnly: true,
+    );
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.text('today'), findsOneWidget);
+    expect(find.textContaining(':'), findsNothing);
+
+    await pumpRow(
+      tester,
+      sampleTask(id: 1, title: 'Late', due: DateTime(2026, 10, 9, 23, 59)),
+      dateOnly: true,
+    );
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.text('yesterday'), findsOneWidget);
+    expect(find.textContaining(':'), findsNothing);
   });
 
   testWidgets('the texts are one semantics node that reads everything', (

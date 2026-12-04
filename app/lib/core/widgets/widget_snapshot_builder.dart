@@ -286,12 +286,13 @@ final class _AccountBuild {
       title: l10n.sectionOverdue,
       tasks: [
         for (final task in await activeOpenTasks)
-          if (task.isOverdue(now)) task,
+          if (dayBased ? isOverdueByDay(task, now) : task.isOverdue(now)) task,
       ],
       empty: WidgetText(l10n.widgetOverdueEmptyTitle),
       joining: _byInstant([
         for (final task in await activeOpenTasks)
-          if (task.dueDate case final due? when due.isAfter(now)) (task, due),
+          if (task.dueDate case final due? when dayBased || due.isAfter(now))
+            (task, dayBased ? _dayAfter(due) : due),
       ]),
     ),
     ProjectTasksKind(:final projectId) => await _project(kind, projectId),
@@ -325,7 +326,7 @@ final class _AccountBuild {
       )).tasks;
     }
     return [
-      for (final section in groupTasksByDueDate(tasks, now))
+      for (final section in groupTasksByDueDate(tasks, now, dayBased: dayBased))
         if (section.group == DueGroup.overdue ||
             section.group == DueGroup.today)
           ...section.tasks,
@@ -339,8 +340,18 @@ final class _AccountBuild {
       now: now,
       showOverdue: true,
       showWithoutDueDate: false,
+      dayBased: dayBased,
     );
     return [...selection.overdue, ...selection.inRange];
+  }
+
+  /// This fork (#104): whether task dates are days, so that a task is overdue
+  /// from the local midnight after its due day.
+  bool get dayBased => formatter.dateOnly;
+
+  DateTime _dayAfter(DateTime due) {
+    final local = due.toLocal();
+    return DateTime(local.year, local.month, local.day + 1);
   }
 
   DateTime _upcomingEnd(int days) => evaluateDatemath('now+${days}d', now);

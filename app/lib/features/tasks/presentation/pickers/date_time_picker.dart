@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vikunja_logic/vikunja_logic.dart' show withDefaultTime;
+import 'package:vikunja_logic/vikunja_logic.dart'
+    show TaskDateKind, dayBoundary, withDefaultTime;
 import 'package:vikunja_mobile/app/l10n/picker_localizations.dart';
 import 'package:vikunja_mobile/features/tasks/application/date_shortcuts.dart';
 import 'package:vikunja_mobile/features/tasks/application/display_settings.dart';
@@ -14,11 +15,17 @@ import 'package:vikunja_mobile/features/tasks/presentation/pickers/cupertino_pic
 /// Backing out of the time keeps the picked day as a date-only pick
 /// ([dayWithTime]): at the time the clock started from, except a time on
 /// today that has passed, which becomes 23:59 (QA-8).
+///
+/// This fork (#104): with [dateOnlyOf], the kind of task date that is set
+/// where dates have no time, only the day is asked for (the Material date
+/// picker, a Cupertino date wheel) and the result is the boundary of that
+/// day (`dayBoundary`). Reminders pass none and keep the time.
 Future<DateTime?> pickDateTime(
   BuildContext context, {
   required DateTime? current,
   required DateTime now,
   required DisplaySettings display,
+  TaskDateKind? dateOnlyOf,
 }) {
   // The default time even when it has passed today: the user picks the
   // day first, and the time next.
@@ -26,20 +33,28 @@ Future<DateTime?> pickDateTime(
       current?.toLocal() ??
       withDefaultTime(now, now: now, defaultTime: display.defaultDueTime);
   return switch (Theme.of(context).platform) {
-    TargetPlatform.iOS || TargetPlatform.macOS => showCupertinoPickerSheet(
-      context,
-      mode: CupertinoDatePickerMode.dateAndTime,
-      initial: initial,
-      use24Hour:
-          display.use24HourFormat ??
-          MediaQuery.alwaysUse24HourFormatOf(context),
-    ),
+    TargetPlatform.iOS || TargetPlatform.macOS =>
+      showCupertinoPickerSheet(
+        context,
+        mode: dateOnlyOf == null
+            ? CupertinoDatePickerMode.dateAndTime
+            : CupertinoDatePickerMode.date,
+        initial: initial,
+        use24Hour:
+            display.use24HourFormat ??
+            MediaQuery.alwaysUse24HourFormatOf(context),
+      ).then(
+        (day) => day == null || dateOnlyOf == null
+            ? day
+            : dayBoundary(day, dateOnlyOf),
+      ),
     _ => _pickWithMaterialDialogs(
       context,
       current: current,
       initial: initial,
       now: now,
       display: display,
+      dateOnlyOf: dateOnlyOf,
     ),
   };
 }
@@ -50,6 +65,7 @@ Future<DateTime?> _pickWithMaterialDialogs(
   required DateTime initial,
   required DateTime now,
   required DisplaySettings display,
+  required TaskDateKind? dateOnlyOf,
 }) async {
   final formats = pickerFormatsBuilder(
     firstDayOfWeekIndex: display.firstDayOfWeekIndex,
@@ -69,6 +85,7 @@ Future<DateTime?> _pickWithMaterialDialogs(
     builder: formats,
   );
   if (day == null || !context.mounted) return null;
+  if (dateOnlyOf != null) return dayBoundary(day, dateOnlyOf);
   final time = await showTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(initial),

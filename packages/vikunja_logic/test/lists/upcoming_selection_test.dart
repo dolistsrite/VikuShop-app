@@ -293,4 +293,33 @@ void main() {
 
     expect(idsOf(selection.inRange), [14, 15]);
   });
+
+  // This fork (#104).
+  test('by the day, a task due earlier today is not overdue', () {
+    final today = task(
+      31,
+      title: 'today 10:00',
+      dueDate: DateTime(2026, 10, 13, 10),
+    );
+    final yesterday = task(
+      32,
+      title: 'yesterday 23:59',
+      dueDate: DateTime(2026, 10, 12, 23, 59),
+    );
+    UpcomingSelection select({required bool dayBased}) => selectUpcoming(
+      [today, yesterday],
+      range: DateRange(
+        from: DateTime(2026, 10, 13),
+        to: DateTime(2026, 10, 14),
+      ),
+      now: _now,
+      showOverdue: true,
+      showWithoutDueDate: false,
+      dayBased: dayBased,
+    );
+
+    expect(idsOf(select(dayBased: true).overdue), [32]);
+    expect(idsOf(select(dayBased: true).inRange), [31]);
+    expect(idsOf(select(dayBased: false).overdue), [32, 31]);
+  });
 }
