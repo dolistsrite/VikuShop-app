@@ -7,9 +7,14 @@ import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 /// This fork: the padding of an outlined field at the top of a picker's list.
 /// Its floating label sits on the outline, half above the field, and was cut
 /// off by the list's edge; room above, growing with the text size, keeps it
-/// whole.
-EdgeInsets pickerFieldPadding(BuildContext context) =>
-    EdgeInsets.fromLTRB(16, MediaQuery.textScalerOf(context).scale(8), 16, 8);
+/// whole. On a page of its own ([SheetPageScope]) there is no drag handle
+/// above the title row, so the field keeps more room below it.
+EdgeInsets pickerFieldPadding(BuildContext context) => EdgeInsets.fromLTRB(
+  16,
+  MediaQuery.textScalerOf(context).scale(SheetPageScope.of(context) ? 16 : 8),
+  16,
+  8,
+);
 
 /// A picker over the page: a Cupertino sheet on iOS, a modal bottom sheet
 /// elsewhere, both above the keyboard. With [heightFactor] the content gets
@@ -93,14 +98,12 @@ class PickerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final label = actionLabel;
-    // This fork: on a page of its own, a back arrow unless [leading] goes
-    // back a step itself.
-    final leading =
-        this.leading ??
-        (SheetPageScope.of(context) ? const BackButton() : null);
+    // This fork: on a page of its own, the page's title row, with a back
+    // arrow unless [leading] goes back a step itself.
+    final page = SheetPageScope.of(context);
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        leading == null ? 16 : 4,
+        leading == null && !page ? 16 : 4,
         0,
         8,
         4,
@@ -109,13 +112,19 @@ class PickerHeader extends StatelessWidget {
         alignment: MainAxisAlignment.spaceBetween,
         overflowAlignment: OverflowBarAlignment.end,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ?leading,
-              Flexible(child: SheetTitle(title, withBack: false)),
-            ],
-          ),
+          if (page)
+            PageHeaderRow(
+              leading: leading,
+              title: SheetTitle(title, withBack: false),
+            )
+          else
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?leading,
+                Flexible(child: SheetTitle(title, withBack: false)),
+              ],
+            ),
           if (label != null)
             switch (theme.platform) {
               // CupertinoButton never tells a screen reader it is disabled.

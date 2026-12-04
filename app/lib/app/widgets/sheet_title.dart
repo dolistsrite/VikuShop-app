@@ -20,12 +20,9 @@ class SheetTitle extends StatelessWidget {
       child: Text(text, style: Theme.of(context).textTheme.titleLarge),
     );
     if (!withBack || !SheetPageScope.of(context)) return title;
-    return Row(
-      children: [
-        const BackButton(),
-        const SizedBox(width: 4),
-        Expanded(child: title),
-      ],
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: PageHeaderRow(title: title),
     );
   }
 }

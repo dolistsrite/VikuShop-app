@@ -126,7 +126,9 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
     );
     final move = widget.move;
     final searchField = Padding(
-      padding: EdgeInsets.fromLTRB(16, move ? 8 : 0, 16, 8),
+      padding: move
+          ? pickerFieldPadding(context)
+          : const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: TextField(
         controller: _query,
         textInputAction: TextInputAction.search,

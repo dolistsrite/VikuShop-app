@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/details/detail_section_rows.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/details/reaction_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -196,6 +197,108 @@ void main() {
     expect(after.bottom, closeTo(screen.height - 300, 1));
     expect(after.top, before.top);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('with the keyboard up the last rows still scroll into view '
+      'above it', (tester) async {
+    data.tasks.all = [
+      sampleTask(id: 1, title: 'Groceries'),
+      // Done, so that the overview stays short; the dialog shows them.
+      for (var id = 2; id < 30; id++)
+        sampleTask(id: id, title: 'Item $id', done: true),
+    ];
+    await openTask(tester);
+    await openRelations(tester);
+    final picker = find.byType(AddRelationSheet);
+    await tester.tap(
+      find.descendant(of: picker, matching: find.byType(Switch)),
+    );
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final list = find.descendant(of: picker, matching: find.byType(Scrollable));
+    await tester.drag(list.first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final rows = tester
+        .widgetList<Text>(
+          find.descendant(of: picker, matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .whereType<String>()
+        .where((title) => title.startsWith('Item '))
+        .toList();
+    final last = find.descendant(of: picker, matching: find.text(rows.last));
+    expect(tester.getRect(last).bottom, lessThanOrEqualTo(screen.height - 300));
+  });
+
+  testWidgets('every page has the same title row: the arrow at 4 dp, the '
+      'title at 56 dp, 48 dp tall', (tester) async {
+    await openTask(tester);
+
+    Future<(double, double, double)> rowOn(Future<void> Function() open) async {
+      await open();
+      final back = find.byType(BackButton).last;
+      final title = find
+          .ancestor(of: back, matching: find.byType(PageHeaderRow))
+          .first;
+      final heading = find.descendant(
+        of: title,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.header == true,
+        ),
+      );
+      final result = (
+        tester.getTopLeft(back).dx,
+        tester.getTopLeft(heading.first).dx,
+        tester.getSize(title).height,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    final detail = tester.element(find.byType(TaskDetailSheet).last);
+    // A picker with a PickerHeader and Done.
+    final picker = await rowOn(() async {
+      unawaited(pickLabels(detail, selected: const []));
+      await tester.pumpAndSettle();
+    });
+    // A sheet with only a SheetTitle, inside its list's 16 dp padding.
+    final titleOnly = await rowOn(() async {
+      unawaited(pickReaction(detail));
+      await tester.pumpAndSettle();
+    });
+    // The relation dialog.
+    final relation = await rowOn(() => openRelations(tester));
+
+    for (final row in [picker, titleOnly, relation]) {
+      expect(row.$1, PageHeaderRow.leadingInset);
+      expect(row.$2, PageHeaderRow.titleInset);
+      expect(row.$3, greaterThanOrEqualTo(48));
+    }
+  });
+
+  testWidgets('the back arrow of a title-only page is tapped where it is '
+      'drawn, and a screen reader finds it there', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openTask(tester);
+    unawaited(pickReaction(tester.element(find.byType(TaskDetailSheet).last)));
+    await tester.pumpAndSettle();
+
+    final back = find.byType(BackButton).last;
+    final rect = tester.getRect(back);
+    expect(rect.left, PageHeaderRow.leadingInset);
+    expect(tester.getSemantics(back).rect.width, greaterThanOrEqualTo(48));
+    // A tap 2 dp inside its left edge, outside the content's padding box.
+    await tester.tapAt(rect.centerLeft + const Offset(2, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetPageScope), findsNothing);
+    semantics.dispose();
   });
 
   testWidgets('at 200 % text both pages lay out without overflow', (
