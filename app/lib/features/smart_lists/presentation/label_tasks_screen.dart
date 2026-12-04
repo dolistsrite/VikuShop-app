@@ -77,6 +77,11 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
         task,
   ];
 
+  /// This fork: the main tasks with their open subtasks, flat.
+  static List<Task> _withBelow(List<OpenArticle> articles) => [
+    for (final article in articles) ...[article.task, ...article.openBelow],
+  ];
+
   /// Everyone assigned to one of [tasks], by name.
   List<User> _people(List<Task> tasks) {
     final byId = <int, User>{
@@ -147,14 +152,7 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
         ? ref.watch(topLevelOpenTasksProvider)
         : const AsyncLoading<List<OpenArticle>>();
     final all = articled
-        ? articles.whenData(
-            (value) => [
-              for (final article in value) ...[
-                article.task,
-                ...article.openBelow,
-              ],
-            ],
-          )
+        ? articles.whenData(_withBelow)
         : labelId == null
         ? ref.watch(openTasksProvider)
         : ref.watch(labelTasksProvider(labelId));
@@ -169,16 +167,24 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
       null => l10n.smartListAllOpen,
       _ => label?.title ?? '',
     };
-    final shown = articles.whenData(
-      (value) => shownArticles(
-        value,
-        now: now,
-        validToday: _validToday,
-        person: _person,
-      ),
-    );
+    // This fork: "Assigned to me" waits for the signed-in user instead of
+    // showing everything meanwhile.
+    final waitingForUser =
+        widget.assignedToMe && !_personChosen && _person == null;
+    final shown = waitingForUser
+        ? const AsyncLoading<List<OpenArticle>>()
+        : articles.whenData(
+            (value) => shownArticles(
+              value,
+              now: now,
+              validToday: _validToday,
+              person: _person,
+            ),
+          );
     final tasks = articled
         ? shown.whenData((value) => [for (final article in value) article.task])
+        : waitingForUser
+        ? const AsyncLoading<List<Task>>()
         : all.whenData((tasks) => _filtered(tasks, now));
     final belowById = {
       for (final article in shown.value ?? const <OpenArticle>[])
@@ -187,13 +193,7 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
     final selectable = [
       for (final task
           in articled
-              ? [
-                  for (final article
-                      in shown.value ?? const <OpenArticle>[]) ...[
-                    article.task,
-                    ...article.openBelow,
-                  ],
-                ]
+              ? _withBelow(shown.value ?? const <OpenArticle>[])
               : tasks.value ?? const <Task>[])
         if (taskChangeable(task, projectsById)) task,
     ];

@@ -37,6 +37,25 @@ List<Task> _shownBelow(OpenArticle article, bool Function(Task) started) => [
     if (started(task)) task,
 ];
 
+/// This fork: how many articles the list of projects counts for "All open"
+/// ([person] null) or "Assigned to me": the shown ones when [byStart] (the
+/// lists' default chip), else every open task, as before.
+int articleCount(
+  List<OpenArticle> articles, {
+  required DateTime now,
+  required bool byStart,
+  int? person,
+}) => byStart
+    ? shownArticles(articles, now: now, person: person).length
+    : person == null
+    ? articles.length
+    : shownArticles(
+        articles,
+        now: now,
+        validToday: false,
+        person: person,
+      ).length;
+
 /// The articles' main tasks in the sections of [now]'s due dates. An
 /// article sorts by its main task's due date, else by the earliest due date
 /// of its open subtasks: the offers of a shopping list carry the dates

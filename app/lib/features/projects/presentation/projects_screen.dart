@@ -839,19 +839,10 @@ class _SectionsState extends ConsumerState<_Sections> {
     // the counts count what the lists show then (shownArticles).
     final now = ref.watch(clockTickProvider);
     final counted = ref.watch(topLevelCountsProvider);
-    final openCount = counted
-        ? shownArticles(open, now: now).length
-        : open.length;
+    final openCount = articleCount(open, now: now, byStart: counted);
     final assignedCount = me == null
         ? 0
-        : (counted ? shownArticles(open, now: now, person: me) : open)
-              .where(
-                (article) => [
-                  article.task,
-                  ...article.openBelow,
-                ].any((task) => task.assignees.any((user) => user.id == me)),
-              )
-              .length;
+        : articleCount(open, now: now, byStart: counted, person: me);
     final l10n = context.l10n;
     final sending = _sending;
     final projects = sending == null

@@ -168,6 +168,30 @@ void main() {
     expect(find.text('3 subtasks'), findsNothing);
   });
 
+  group('articleCount', () {
+    test('counts the shown articles, or every open one when switched off', () {
+      final milk = main(1, 'Milk');
+      final later = main(
+        2,
+        'Later',
+      ).copyWith(startDate: now.add(const Duration(days: 3)));
+      final articles = [
+        (
+          task: milk,
+          openBelow: [
+            offer(3, milk, assignees: [me]),
+          ],
+        ),
+        (task: later, openBelow: <Task>[]),
+      ];
+      expect(articleCount(articles, now: now, byStart: true), 1);
+      expect(articleCount(articles, now: now, byStart: false), 2);
+      expect(articleCount(articles, now: now, byStart: true, person: 7), 1);
+      expect(articleCount(articles, now: now, byStart: false, person: 7), 1);
+      expect(articleCount(articles, now: now, byStart: true, person: 8), 0);
+    });
+  });
+
   group('groupArticlesByDueDate', () {
     test('sorts by the main task, else the earliest open offer', () {
       final noon = DateTime(2026, 10, 10, 12);
