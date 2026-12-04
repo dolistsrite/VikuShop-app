@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 
 part 'projects_provider.g.dart';
 
@@ -79,13 +80,24 @@ Stream<BoardSource> boardSource(Ref ref, int projectId, int viewId) =>
 /// Stays loading while no account is signed in.
 @riverpod
 Stream<ProjectProgress> projectProgress(Ref ref, int projectId) =>
-    ref.watch(taskRepositoryProvider)?.watchProjectProgress(projectId) ??
+    ref
+        .watch(taskRepositoryProvider)
+        ?.watchProjectProgress(
+          projectId,
+          // This fork (#17).
+          topLevelOnly: ref.watch(topLevelCountsProvider),
+        ) ??
     const Stream.empty();
 
 /// Stays loading while no account is signed in.
 @riverpod
 Stream<Map<int, int>> openTaskCounts(Ref ref) =>
-    ref.watch(taskRepositoryProvider)?.watchOpenTaskCounts() ??
+    ref
+        .watch(taskRepositoryProvider)
+        ?.watchOpenTaskCounts(
+          // This fork (#17).
+          topLevelOnly: ref.watch(topLevelCountsProvider),
+        ) ??
     const Stream.empty();
 
 /// [listKey] from `listKeyFor`; the defaults while nobody is signed in.

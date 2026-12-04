@@ -365,12 +365,15 @@ final class LocalTaskRepository
   Stream<List<Task>> watchFavoriteTasks() => _db.tasksDao.watchFavoriteTasks();
 
   @override
-  Stream<ProjectProgress> watchProjectProgress(int projectId) =>
-      _db.tasksDao.watchProjectProgress(projectId);
+  Stream<ProjectProgress> watchProjectProgress(
+    int projectId, {
+    bool topLevelOnly = false,
+  }) =>
+      _db.tasksDao.watchProjectProgress(projectId, topLevelOnly: topLevelOnly);
 
   @override
-  Stream<Map<int, int>> watchOpenTaskCounts() =>
-      _db.tasksDao.watchOpenTaskCounts();
+  Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false}) =>
+      _db.tasksDao.watchOpenTaskCounts(topLevelOnly: topLevelOnly);
 
   @override
   Stream<SavedFilterTasks> watchSavedFilterTasks(

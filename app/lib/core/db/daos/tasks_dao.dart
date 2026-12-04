@@ -912,11 +912,21 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
 
   /// A project's own tasks as the lists show them (created here included,
   /// queued deletions not), and how many of them are done.
-  Stream<ProjectProgress> watchProjectProgress(int projectId) {
+  ///
+  /// This fork (#17): with [topLevelOnly], only those the list shows at its
+  /// top level, without the subtasks nested below them (offers).
+  Stream<ProjectProgress> watchProjectProgress(
+    int projectId, {
+    bool topLevelOnly = false,
+  }) {
     final count = tasks.id.count();
     final query = selectOnly(tasks)
       ..addColumns([tasks.done, count])
-      ..where(tasks.projectId.equals(projectId) & _visible)
+      ..where(
+        tasks.projectId.equals(projectId) &
+            _visible &
+            (topLevelOnly ? _atTopLevel : const Constant(true)),
+      )
       ..groupBy([tasks.done]);
     return query.watch().map((rows) {
       var done = 0;
@@ -932,11 +942,17 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
 
   /// By project id, the open tasks the lists show; projects without any
   /// are left out.
-  Stream<Map<int, int>> watchOpenTaskCounts() {
+  ///
+  /// This fork (#17): [topLevelOnly] as in [watchProjectProgress].
+  Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false}) {
     final count = tasks.id.count();
     final query = selectOnly(tasks)
       ..addColumns([tasks.projectId, count])
-      ..where(tasks.done.equals(false) & _visible)
+      ..where(
+        tasks.done.equals(false) &
+            _visible &
+            (topLevelOnly ? _atTopLevel : const Constant(true)),
+      )
       ..groupBy([tasks.projectId]);
     // Drift runs the query again on every write to the tasks table.
     return query
@@ -948,6 +964,33 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
           },
         )
         .distinct(mapEquals);
+  }
+
+  /// This fork (#17): not nested below a parent task of its own project
+  /// that the lists show, as `showsAtTopLevel` keeps a list's rows.
+  Expression<bool> get _atTopLevel {
+    final parent = alias(tasks, 'top_level_parent');
+    final child = alias(tasks, 'top_level_child');
+    final nested =
+        selectOnly(taskRelations).join([
+            innerJoin(
+              parent,
+              parent.id.equalsExp(taskRelations.otherTaskId),
+              useColumns: false,
+            ),
+            innerJoin(
+              child,
+              child.id.equalsExp(taskRelations.taskId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([taskRelations.taskId])
+          ..where(
+            taskRelations.kind.equals(TaskRelationKind.parentTask.wireName) &
+                parent.projectId.equalsExp(child.projectId) &
+                parent.pendingDelete.equals(false),
+          );
+    return tasks.id.isNotInQuery(nested);
   }
 
   Future<List<int>> _ids(Expression<bool> where) {

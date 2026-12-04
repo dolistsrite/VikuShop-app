@@ -1142,18 +1142,33 @@ final class FakeTaskRepository implements TaskRepository, PendingTaskIdsSource {
       _replaying(() => _all, _changes.stream).map((_) => favoriteTasks);
 
   @override
-  Stream<ProjectProgress> watchProjectProgress(int projectId) =>
-      _replaying(() => _all, _changes.stream).map((_) {
-        final own = _all.where((task) => task.projectId == projectId);
-        return (done: own.where((task) => task.done).length, total: own.length);
-      });
+  Stream<ProjectProgress> watchProjectProgress(
+    int projectId, {
+    bool topLevelOnly = false,
+  }) => _replaying(() => _all, _changes.stream).map((_) {
+    final own = _all.where(
+      (task) =>
+          task.projectId == projectId && (!topLevelOnly || _atTopLevel(task)),
+    );
+    return (done: own.where((task) => task.done).length, total: own.length);
+  });
+
+  /// This fork (#17): not below a parent task of its own project, as
+  /// `TasksDao` counts with `topLevelOnly`.
+  bool _atTopLevel(Task task) {
+    final ownIds = {
+      for (final other in _all)
+        if (other.projectId == task.projectId) other.id,
+    };
+    return !task.parentTasks.any((parent) => ownIds.contains(parent.id));
+  }
 
   @override
-  Stream<Map<int, int>> watchOpenTaskCounts() =>
+  Stream<Map<int, int>> watchOpenTaskCounts({bool topLevelOnly = false}) =>
       _replaying(() => _all, _changes.stream).map((_) {
         final counts = <int, int>{};
         for (final task in _all) {
-          if (!task.done) {
+          if (!task.done && (!topLevelOnly || _atTopLevel(task))) {
             counts.update(task.projectId, (n) => n + 1, ifAbsent: () => 1);
           }
         }

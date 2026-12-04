@@ -139,6 +139,32 @@ void main() {
     expect(data.listPreferences.saves, isEmpty);
   });
 
+  testWidgets('this fork (#13): a subtask, e.g. an offer, names the task it '
+      'belongs to before its project', (tester) async {
+    final parent = sampleTask(id: 20, title: 'Milk');
+    data.tasks.all = [
+      ...data.tasks.all,
+      parent,
+      sampleTask(id: 21, title: '1,49 € · #Aldi', due: now).copyWith(
+        relatedTasks: {
+          TaskRelationKind.parentTask: [parent],
+        },
+      ),
+    ];
+    await pumpUpcoming(tester);
+
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('1,49 € · #Aldi'),
+          matching: find.byType(TaskRow),
+        ),
+        matching: find.text('Milk · Work'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the range button in the app bar reads as one button with the '
       'range', (tester) async {
     final semantics = tester.ensureSemantics();
