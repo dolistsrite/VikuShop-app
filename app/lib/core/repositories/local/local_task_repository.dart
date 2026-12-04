@@ -70,7 +70,11 @@ final class LocalTaskRepository
     this._uploads,
     this._maxUploadBytes = defaultMaxUploadBytes,
     this._trash,
-  }) : _now = now ?? DateTime.now;
+    // This fork (#20).
+    bool relatedLabels = false,
+  }) : _now = now ?? DateTime.now {
+    _db.tasksDao.relatedLabels = relatedLabels;
+  }
 
   /// How long [restoreTask] waits for a delete on its way to the server.
   static const restoreWait = Duration(seconds: 30);

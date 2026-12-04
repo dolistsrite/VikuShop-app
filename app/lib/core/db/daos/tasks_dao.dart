@@ -94,6 +94,11 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
     users,
   };
 
+  /// This fork (#20): the related tasks of every task loaded carry their
+  /// labels, so that a subtask's row built from them has its final height
+  /// at once. Off as upstream; the repository sets it.
+  bool relatedLabels = false;
+
   /// A task queued for deletion is gone as far as every reader is
   /// concerned; the counts still include it, see [count].
   Expression<bool> get _visible => tasks.pendingDelete.equals(false);
@@ -1809,6 +1814,7 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
       await _loadReminders(chunk, remindersByTask);
       await _loadRelations(chunk, relatedByTask);
     }
+    if (relatedLabels) await _loadRelatedLabels(relatedByTask);
     return [
       for (final (:task, :createdBy) in rows)
         taskFromRow(
@@ -1820,6 +1826,31 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
           relatedTasks: relatedByTask[task.id] ?? const {},
         ),
     ];
+  }
+
+  /// This fork (#20): gives the related tasks, bare rows, their labels.
+  Future<void> _loadRelatedLabels(
+    Map<int, Map<TaskRelationKind, List<Task>>> relatedByTask,
+  ) async {
+    final labelsByTask = <int, List<Label>>{};
+    final ids = {
+      for (final byKind in relatedByTask.values)
+        for (final related in byKind.values)
+          for (final task in related) task.id,
+    };
+    for (final chunk in chunksOf(ids.toList())) {
+      await _loadLabels(chunk, labelsByTask);
+    }
+    for (final byKind in relatedByTask.values) {
+      for (final related in byKind.values) {
+        for (var i = 0; i < related.length; i++) {
+          final labels = labelsByTask[related[i].id];
+          if (labels != null) {
+            related[i] = related[i].copyWith(labels: labels);
+          }
+        }
+      }
+    }
   }
 
   Future<void> _loadLabels(List<int> ids, Map<int, List<Label>> into) async {

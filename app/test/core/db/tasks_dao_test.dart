@@ -144,6 +144,37 @@ void main() {
       expect(foundChild.labels, [urgent]);
     });
 
+    test('this fork (#20): with relatedLabels the nested tasks carry their '
+        'labels', () async {
+      const parent = Task(id: 10, title: 'Parent', projectId: 5);
+      await upsert([
+        const Task(
+          id: 10,
+          title: 'Parent',
+          projectId: 5,
+          relatedTasks: {
+            TaskRelationKind.subtask: [
+              Task(id: 11, title: 'Child', projectId: 5),
+            ],
+          },
+        ),
+        const Task(
+          id: 11,
+          title: 'Child',
+          projectId: 5,
+          labels: [urgent],
+          relatedTasks: {
+            TaskRelationKind.parentTask: [parent],
+          },
+        ),
+      ]);
+
+      expect((await db.tasksDao.find(10))!.subtasks.single.labels, isEmpty);
+      db.tasksDao.relatedLabels = true;
+      expect((await db.tasksDao.find(10))!.subtasks.single.labels, [urgent]);
+      expect((await db.tasksDao.find(11))!.parentTasks.single.labels, isEmpty);
+    });
+
     test('lists longer than one chunk are hydrated completely', () async {
       await upsert([
         for (var id = 1; id <= 1203; id++)
