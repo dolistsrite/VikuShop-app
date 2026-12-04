@@ -50,6 +50,7 @@ final class LocalQuickAddService implements QuickAddService {
     this._guest = false,
     this._dateOnly = false,
     this._remindersHidden = false,
+    this._titleLabelColors = false,
     this._grammar = const QuickAddGrammar(),
     Random? random,
   }) : _random = random ?? Random();
@@ -73,6 +74,10 @@ final class LocalQuickAddService implements QuickAddService {
 
   /// This fork (#105): no default reminders for a due date.
   final bool _remindersHidden;
+
+  /// This fork (#109): a new label gets the colour its title gives, as the
+  /// pickers already show it, not one at random.
+  final bool _titleLabelColors;
   final QuickAddGrammar _grammar;
   final Random _random;
 
@@ -250,6 +255,7 @@ final class LocalQuickAddService implements QuickAddService {
       users: _users,
       labels: _labels,
       random: _random,
+      titleColors: _titleLabelColors,
       guest: _guest,
     );
     final ready = [
@@ -615,6 +621,7 @@ final class _Submission {
     required this._users,
     required this._labels,
     required this._random,
+    required this._titleColors,
     required bool guest,
   }) : _reachable = !guest,
        _createsLabels = !guest;
@@ -622,6 +629,7 @@ final class _Submission {
   final UserRepository _users;
   final LabelRepository _labels;
   final Random _random;
+  final bool _titleColors;
   final bool _createsLabels;
   bool _reachable;
   final _searches = <(int, String), User?>{};
@@ -684,7 +692,12 @@ final class _Submission {
         continue;
       }
       _created[title.toLowerCase()] = await _labels.findOrCreate(
-        NewLabel(title: title, hexColor: randomLabelColor(_random)),
+        NewLabel(
+          title: title,
+          hexColor: _titleColors
+              ? titleLabelColor(title)
+              : randomLabelColor(_random),
+        ),
       );
     }
   }

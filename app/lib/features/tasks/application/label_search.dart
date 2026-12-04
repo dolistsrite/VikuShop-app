@@ -11,6 +11,15 @@ const int maxLabelTitleLength = Label.maxTitleLength;
 String randomLabelColor(Random random) =>
     okabeItoColors[random.nextInt(okabeItoColors.length)];
 
+/// This fork (#109): the colour a new label gets from its [title], the same
+/// one each time, so that the label looks as it will before it is created.
+String titleLabelColor(String title) =>
+    okabeItoColors[title.toLowerCase().runes.fold(
+          0,
+          (a, b) => (a * 31 + b) & 0x7fffffff,
+        ) %
+        okabeItoColors.length];
+
 /// [labels] whose title contains the trimmed [query], ignoring case and
 /// accents.
 List<Label> filterLabels(List<Label> labels, String query) {

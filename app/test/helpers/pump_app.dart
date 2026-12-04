@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_form_always.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
+import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
@@ -96,6 +97,7 @@ List<Override> appOverrides({
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
+  bool plainNewLabel = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -135,6 +137,8 @@ List<Override> appOverrides({
   repeatsHiddenProvider.overrideWithValue(repeatsHidden),
   // This fork's form shows the description and labels at once.
   newTaskFormAlwaysProvider.overrideWithValue(newTaskFormAlways),
+  // This fork shows a label to create like any other.
+  plainNewLabelProvider.overrideWithValue(plainNewLabel),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -170,6 +174,7 @@ Future<void> pumpVikunjaApp(
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
+  bool plainNewLabel = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -195,6 +200,7 @@ Future<void> pumpVikunjaApp(
           remindersHidden: remindersHidden,
           repeatsHidden: repeatsHidden,
           newTaskFormAlways: newTaskFormAlways,
+          plainNewLabel: plainNewLabel,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -285,6 +291,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
+  bool plainNewLabel = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -318,6 +325,7 @@ Future<AuthFakes> pumpSignedInApp(
     remindersHidden: remindersHidden,
     repeatsHidden: repeatsHidden,
     newTaskFormAlways: newTaskFormAlways,
+    plainNewLabel: plainNewLabel,
   );
   return fakes;
 }

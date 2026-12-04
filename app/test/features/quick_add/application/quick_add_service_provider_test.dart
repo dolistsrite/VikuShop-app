@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
@@ -66,6 +67,7 @@ void main() {
         dateOnlyInEffectProvider.overrideWithValue(false),
         remindersHiddenProvider.overrideWithValue(false),
         repeatsHiddenProvider.overrideWithValue(false),
+        plainNewLabelProvider.overrideWithValue(false),
         activeAccountIsGuestProvider.overrideWithValue(guest),
         ...repositories(
           projects: signedIn ? projects : null,
@@ -162,6 +164,7 @@ void main() {
       dateOnlyInEffectProvider.overrideWithValue(false),
       remindersHiddenProvider.overrideWithValue(false),
       repeatsHiddenProvider.overrideWithValue(false),
+      plainNewLabelProvider.overrideWithValue(false),
       activeAccountIsGuestProvider.overrideWithValue(false),
       ...repositories(
         projects: FakeProjectRepository(engine)..all = [other],

@@ -8,6 +8,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/hex_color.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/features/tasks/application/label_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/label_search.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
@@ -143,7 +144,17 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
       final id =
           _selected.map((label) => label.id).fold(_firstIdToCreate + 1, min) -
           1;
-      setState(() => _selected.add(Label(id: id, title: title)));
+      // This fork (#109): coloured as it will be, and shown as a label.
+      final plain = ref.read(plainNewLabelProvider);
+      setState(
+        () => _selected.add(
+          Label(
+            id: id,
+            title: title,
+            hexColor: plain ? titleLabelColor(title) : '',
+          ),
+        ),
+      );
       return;
     }
     setState(() {
@@ -205,6 +216,7 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
     final query = _query.text;
     // This fork: in a stable order.
     final shown = _order.apply(filterLabels(known, query), (label) => label.id);
+    final plainNewLabel = ref.watch(plainNewLabelProvider);
     final guest = ref.watch(activeAccountIsGuestProvider);
     final createTitle = guest ? null : labelTitleToCreate(known, query);
     final tooLong =
@@ -276,7 +288,7 @@ class _LabelPickerState extends ConsumerState<LabelPicker> {
                   value: _isSelected(label),
                   onChanged: (_) => _toggle(label),
                   secondary: _ColorDot(hexColor: label.hexColor),
-                  title: isLabelToCreate(label)
+                  title: isLabelToCreate(label) && !plainNewLabel
                       ? Text(
                           l10n.quickAddNewLabel(label.title),
                           semanticsLabel: l10n.quickAddNewLabelSemantics(

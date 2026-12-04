@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/hex_color.dart';
+import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 
 /// The draft's labels in their colours, each removable, and the way to the
@@ -48,7 +49,8 @@ class _RemovableLabelChip extends StatelessWidget {
     final l10n = context.l10n;
     final color = parseHexColor(label.hexColor);
     final foreground = color == null ? null : contrastingTextColor(color);
-    final toCreate = isLabelToCreate(label);
+    // This fork (#109): a label still to create looks like any other.
+    final toCreate = isLabelToCreate(label) && !plainNewLabelIn(context);
     return InputChip(
       label: Text(
         toCreate ? l10n.quickAddNewLabel(label.title) : label.title,
