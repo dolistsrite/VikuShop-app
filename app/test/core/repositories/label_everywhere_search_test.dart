@@ -51,6 +51,22 @@ void main() {
     },
   );
 
+  test('the spelling Ueberall (no umlaut) counts as well', () async {
+    await db.labelsDao.upsertAll([const Label(id: 6, title: 'Ueberall')]);
+    await db.tasksDao.upsertAll([
+      sampleTask(
+        id: 7,
+        title: 'Tape',
+        labels: [const Label(id: 6, title: 'Ueberall')],
+      ),
+    ]);
+    final search = LocalTaskSearch(db, labelEverywhere: true);
+
+    expect(await ids(search, '*Aldi'), [1, 3, 4, 7]);
+    expect(await ids(search, '*Aldo'), isEmpty);
+    expect(await ids(search, '*ueberall'), [7]);
+  });
+
   test('a search for the label itself is a normal one', () async {
     final search = LocalTaskSearch(db, labelEverywhere: true);
 

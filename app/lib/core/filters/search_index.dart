@@ -93,8 +93,9 @@ final class SearchQuery {
 }
 
 /// This fork (#103): the label whose tasks a search for a label (`*Aldi`)
-/// shows too, folded as the search compares: "Überall", and "Everywhere".
-const everywhereLabels = {'uberall', 'everywhere'};
+/// shows too, folded as the search compares: "Überall", "Ueberall"
+/// (no umlaut key), "Everywhere".
+const everywhereLabels = {'uberall', 'ueberall', 'everywhere'};
 
 /// One task as the search compares it.
 final class _SearchableTask {
