@@ -171,14 +171,8 @@ void main() {
     });
 
     test('an end and a due date are at 23:59', () {
-      expect(
-        dayBoundary(day, TaskDateKind.end),
-        DateTime(2026, 12, 4, 23, 59),
-      );
-      expect(
-        dayBoundary(day, TaskDateKind.due),
-        DateTime(2026, 12, 4, 23, 59),
-      );
+      expect(dayBoundary(day, TaskDateKind.end), DateTime(2026, 12, 4, 23, 59));
+      expect(dayBoundary(day, TaskDateKind.due), DateTime(2026, 12, 4, 23, 59));
     });
 
     test('keeps the calendar day, also at the edges of it', () {

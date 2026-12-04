@@ -55,9 +55,7 @@ final class TaskSummary {
     final project = shows(TableColumn.project) ? projectTitle : null;
     final percent = (task.percentDone * 100).round();
     final due = inTable ? null : task.dueDate;
-    final dueText = due == null
-        ? null
-        : formatter.taskRelative(due, now: now);
+    final dueText = due == null ? null : formatter.taskRelative(due, now: now);
     TableDate? dated(TableColumn column, DateTime? date) {
       if (date == null || !shows(column)) return null;
       // This fork (#104): the start, end and due dates have no time; done,

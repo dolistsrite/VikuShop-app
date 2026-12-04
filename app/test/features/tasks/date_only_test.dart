@@ -133,9 +133,8 @@ void main() {
 
     test('relative as before with the switch off', () {
       expect(
-        formatter(
-          dateOnly: false,
-        ).taskRelative(DateTime(2026, 10, 19, 23, 59), now: now),
+        formatter(dateOnly: false)
+            .taskRelative(DateTime(2026, 10, 19, 23, 59), now: now),
         'in 14 hours',
       );
     });

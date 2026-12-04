@@ -33,18 +33,21 @@ Future<DateTime?> pickDateTime(
       current?.toLocal() ??
       withDefaultTime(now, now: now, defaultTime: display.defaultDueTime);
   return switch (Theme.of(context).platform) {
-    TargetPlatform.iOS || TargetPlatform.macOS => showCupertinoPickerSheet(
-      context,
-      mode: dateOnlyOf == null
-          ? CupertinoDatePickerMode.dateAndTime
-          : CupertinoDatePickerMode.date,
-      initial: initial,
-      use24Hour:
-          display.use24HourFormat ??
-          MediaQuery.alwaysUse24HourFormatOf(context),
-    ).then((day) => day == null || dateOnlyOf == null
-        ? day
-        : dayBoundary(day, dateOnlyOf)),
+    TargetPlatform.iOS || TargetPlatform.macOS =>
+      showCupertinoPickerSheet(
+        context,
+        mode: dateOnlyOf == null
+            ? CupertinoDatePickerMode.dateAndTime
+            : CupertinoDatePickerMode.date,
+        initial: initial,
+        use24Hour:
+            display.use24HourFormat ??
+            MediaQuery.alwaysUse24HourFormatOf(context),
+      ).then(
+        (day) => day == null || dateOnlyOf == null
+            ? day
+            : dayBoundary(day, dateOnlyOf),
+      ),
     _ => _pickWithMaterialDialogs(
       context,
       current: current,
