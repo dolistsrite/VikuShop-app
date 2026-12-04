@@ -97,18 +97,37 @@ Future<void> showNewTaskSheet(
     useRootNavigator: true,
     routeSettings: const RouteSettings(name: newTaskSheetRouteName),
     isScrollControlled: true,
-    useSafeArea: true,
+    // This fork (#80): at full height the page reaches under the status
+    // bar, where the barrier behind it showed as a grey bar, and cannot be
+    // dragged away; its content stays below the status bar.
+    useSafeArea: !full,
+    enableDrag: !full,
     showDragHandle: !full,
     shape: full ? const RoundedRectangleBorder() : null,
     transitionAnimationController: animation,
-    builder: (_) => NewTaskSheet(
-      projectId: projectId,
-      column: column,
-      dueDay: dueDay,
-      animation: animation,
-      onOpenAdded: (task) {
-        if (context.mounted) openTaskDetail(context, task: task);
-      },
+    // The sheet's route takes the top padding from its content, so the
+    // status bar's height comes from the view.
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.only(
+        top: full
+            ? MediaQueryData.fromView(View.of(sheetContext)).padding.top
+            : 0,
+      ),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        left: full,
+        right: full,
+        child: NewTaskSheet(
+          projectId: projectId,
+          column: column,
+          dueDay: dueDay,
+          animation: animation,
+          onOpenAdded: (task) {
+            if (context.mounted) openTaskDetail(context, task: task);
+          },
+        ),
+      ),
     ),
   );
 }

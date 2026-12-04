@@ -145,17 +145,38 @@ Future<void> showTaskDetail(
         // Over the tab bar, not inside the tab's own navigator.
         useRootNavigator: true,
         isScrollControlled: true,
-        useSafeArea: true,
+        // This fork (#80): at full height the page reaches under the status
+        // bar, where the barrier behind it showed as a grey bar; its
+        // content stays below it.
+        useSafeArea: !full,
+        // Nor can a page be dragged away.
+        enableDrag: !full,
         showDragHandle: !full,
         shape: full ? const RoundedRectangleBorder() : null,
         sheetAnimationStyle: full ? AnimationStyle.noAnimation : null,
         // The page's colour, under the cards of the sections.
         backgroundColor: Theme.of(context).colorScheme.surface,
-        builder: (context) => _DraggableTaskDetail(
-          task: task,
-          messengerBelow: messengerBelow,
-          commentId: commentId,
-          board: board,
+        // As useSafeArea would, at full height only, where it is off. The
+        // sheet's route takes the top padding from its content, so the
+        // status bar's height comes from the view.
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            top: full
+                ? MediaQueryData.fromView(View.of(context)).padding.top
+                : 0,
+          ),
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            left: full,
+            right: full,
+            child: _DraggableTaskDetail(
+              task: task,
+              messengerBelow: messengerBelow,
+              commentId: commentId,
+              board: board,
+            ),
+          ),
         ),
       );
   }
@@ -215,7 +236,8 @@ class _DraggableTaskDetailState extends ConsumerState<_DraggableTaskDetail> {
     controller: _sheet,
     expand: false,
     initialChildSize: _full ? 1 : 0.65,
-    minChildSize: 0.3,
+    // This fork (#80): a page at full height stays put.
+    minChildSize: _full ? 1 : 0.3,
     maxChildSize: _full ? 1 : _fullSize,
     builder: (context, scrollController) => TaskDetailSheet(
       task: widget.task,
