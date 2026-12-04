@@ -237,11 +237,21 @@ final class SearchIndex {
     }
     bool matches((Object, String, String) entry) =>
         parsed.matchesText(entry.$2) || parsed.matchesText(entry.$3);
+    // This fork (#103): only a search that hits an existing label (other
+    // than Everywhere) is widened; a typo like `*zzz` finds nothing.
+    final widen =
+        labelEverywhere &&
+        parsed.labelsOnly &&
+        _tasks.any(
+          (entry) => entry.labels.any(
+            (label) =>
+                !everywhereLabels.contains(label) && parsed.matchesText(label),
+          ),
+        );
     return (
       tasks: [
         for (final entry in _tasks)
-          if (entry.matches(parsed, labelEverywhere: labelEverywhere))
-            entry.task,
+          if (entry.matches(parsed, labelEverywhere: widen)) entry.task,
       ]..sort(compareSearchedTasks),
       projects: [
         for (final entry in _projects)
