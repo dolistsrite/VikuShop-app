@@ -193,7 +193,8 @@ void main() {
       const PrivacySettings(appLock: true),
     );
     await pumpPage(tester, remindersHidden: true, dateOnly: true);
-    expect(find.text(en.privacyAppLockNoDoneFork), findsOneWidget);
+    // Nothing can offer Done: no note on the page, none in the account tab.
+    expect(find.text(en.privacyAppLockNoDoneFork), findsNothing);
     expect(find.text(en.privacyAppLockNoDone), findsNothing);
 
     await tester.pageBack();
@@ -201,6 +202,18 @@ void main() {
     await openTab(tester, en.tabAccount);
 
     expect(find.text(en.privacyAppLockNoDoneFork), findsNothing);
+    expect(find.text(en.privacyAppLockNoDone), findsNothing);
+  });
+
+  // This fork (#104, #105).
+  testWidgets('with due dates at their time but no reminders the note on Done '
+      'does not name reminders', (tester) async {
+    await storePrivacySettings(
+      auth.preferences,
+      const PrivacySettings(appLock: true),
+    );
+    await pumpPage(tester, remindersHidden: true);
+    expect(find.text(en.privacyAppLockNoDoneFork), findsOneWidget);
     expect(find.text(en.privacyAppLockNoDone), findsNothing);
   });
 

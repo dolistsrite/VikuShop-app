@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
+import 'package:vikunja_mobile/core/notifications/done_notifications.dart';
 import 'package:vikunja_mobile/core/notifications/local_notification_gateway_provider.dart';
 import 'package:vikunja_mobile/core/security/app_excursions.dart';
 import 'package:vikunja_mobile/core/security/app_lock_controller.dart';
 import 'package:vikunja_mobile/core/security/device_authenticator.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/features/account_settings/presentation/account_settings_rows.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
@@ -224,7 +226,13 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> {
                       onTap: () =>
                           unawaited(_chooseLockAfter(settings.lockAfter)),
                     ),
-                  if (settings.appLock && platform == TargetPlatform.android)
+                  // This fork: only where a notification can have Done.
+                  if (settings.appLock &&
+                      platform == TargetPlatform.android &&
+                      doneNotificationsPossible(
+                        remindersHidden: remindersHiddenIn(context),
+                        dateOnly: dateOnlyIn(context),
+                      ))
                     SettingsNote(
                       icon: Icons.notifications_outlined,
                       text: remindersHiddenIn(context)

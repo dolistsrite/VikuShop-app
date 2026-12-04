@@ -28,6 +28,8 @@ import 'package:vikunja_mobile/core/notifications/notification_providers.dart';
 import 'package:vikunja_mobile/core/notifications/session_reminders.dart';
 import 'package:vikunja_mobile/core/platform/app_part.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/storage/comment_drafts.dart';
 import 'package:vikunja_mobile/core/support/session_end_log.dart';
 import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
@@ -160,6 +162,10 @@ void main() {
         clockProvider.overrideWithValue(() => now),
         notificationGatewayProvider.overrideWithValue(gateway),
         widgetHostProvider.overrideWithValue(host),
+        // Upstream behaviour: the fork's day-only and no-reminder switches
+        // are off (they default on, see the fork tests below).
+        dateOnlyInEffectProvider.overrideWithValue(false),
+        remindersHiddenProvider.overrideWithValue(false),
       ],
     );
     addTearDown(started.dispose);
