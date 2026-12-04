@@ -48,6 +48,7 @@ final class LocalQuickAddService implements QuickAddService {
     required this._users,
     required this._now,
     this._guest = false,
+    this._dateOnly = false,
     this._grammar = const QuickAddGrammar(),
     Random? random,
   }) : _random = random ?? Random();
@@ -64,8 +65,17 @@ final class LocalQuickAddService implements QuickAddService {
   final UserRepository _users;
   final DateTime Function() _now;
   final bool _guest;
+
+  /// This fork (#104): the due date of a plan is the end of its day, where
+  /// task dates have no time; the parser stays upstream's.
+  final bool _dateOnly;
   final QuickAddGrammar _grammar;
   final Random _random;
+
+  /// [due] at 23:59 of its local day while task dates have no time.
+  DateTime? _dayEnd(DateTime? due) => !_dateOnly || due == null
+      ? due
+      : dayBoundary(due.toLocal(), TaskDateKind.due).toUtc();
 
   @override
   QuickAddPlan plan(
@@ -168,12 +178,13 @@ final class LocalQuickAddService implements QuickAddService {
       }
     }
 
-    final dueDate =
-        parsed.date?.toUtc() ??
-        fallbackDueDate?.toUtc() ??
-        (parsed.repeats == null
-            ? null
-            : atDefaultTime(now, now: now, defaultTime: defaultTime).toUtc());
+    final dueDate = _dayEnd(
+      parsed.date?.toUtc() ??
+          fallbackDueDate?.toUtc() ??
+          (parsed.repeats == null
+              ? null
+              : atDefaultTime(now, now: now, defaultTime: defaultTime).toUtc()),
+    );
     return QuickAddPlan(
       input: line,
       parsed: parsed,

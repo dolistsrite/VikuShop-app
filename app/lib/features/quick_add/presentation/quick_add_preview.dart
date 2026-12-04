@@ -266,7 +266,7 @@ class QuickAddPreview extends ConsumerWidget {
       icon: const Icon(Icons.calendar_today_outlined),
       label: l10n.quickAddDueLabel(date, relative),
       semanticsLabel: l10n.quickAddDueSemantics(
-        formatter.semanticsLabel(due) ?? date,
+        formatter.taskSemanticsLabel(due) ?? date,
         relative,
       ),
       onRemove: plan.dueDateFromText

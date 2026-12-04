@@ -444,6 +444,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailStartDate,
                     clearLabel: l10n.taskEditClearStartDate,
                     icon: Icons.event_available_outlined,
+                    kind: TaskDateKind.start,
                     value: draft.startDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>
@@ -453,6 +454,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailDueDate,
                     clearLabel: l10n.taskEditClearDueDate,
                     icon: Icons.calendar_today_outlined,
+                    kind: TaskDateKind.due,
                     value: draft.dueDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>
@@ -557,6 +559,7 @@ class _Form extends ConsumerWidget {
                     label: l10n.taskDetailEndDate,
                     clearLabel: l10n.taskEditClearEndDate,
                     icon: Icons.event_busy_outlined,
+                    kind: TaskDateKind.end,
                     value: draft.endDate,
                     shortcuts: shortcuts,
                     onChanged: (value) =>

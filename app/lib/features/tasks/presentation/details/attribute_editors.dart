@@ -7,6 +7,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -152,6 +153,7 @@ Future<void> editDueDate(
             current: task.dueDate,
             now: now,
             defaultTime: display.defaultDueTime,
+            dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
           ),
         ),
   ];
@@ -163,8 +165,8 @@ Future<void> editDueDate(
         SheetOption(
           value: _DueAt(moment),
           label: shortcutLabel(l10n, option.shortcut),
-          subtitle: formatter.absolute(moment),
-          subtitleSemanticsLabel: formatter.semanticsLabel(moment),
+          subtitle: formatter.taskAbsolute(moment),
+          subtitleSemanticsLabel: formatter.taskSemanticsLabel(moment),
           selected: option.day == dueDay,
         ),
       SheetOption(value: const _PickDue(), label: l10n.newTaskPickDate),
@@ -185,6 +187,7 @@ Future<void> editDueDate(
         current: task.dueDate,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
       );
       if (chosen == null) return;
       moment = chosen;
@@ -217,7 +220,7 @@ Future<void> editDueDate(
     announcer.say(
       moment == null
           ? l10n.taskDetailDueDateRemoved
-          : l10n.taskDueSemantics(formatter.spokenAbsolute(moment)),
+          : l10n.taskDueSemantics(formatter.taskSpokenAbsolute(moment)),
     );
     return;
   }
@@ -229,9 +232,9 @@ Future<void> editDueDate(
         content: moment == null
             ? Text(l10n.taskDetailDueDateRemoved)
             : Text(
-                l10n.taskDueDateChanged(formatter.absolute(moment)),
+                l10n.taskDueDateChanged(formatter.taskAbsolute(moment)),
                 semanticsLabel: l10n.taskDueDateChanged(
-                  formatter.spokenAbsolute(moment),
+                  formatter.taskSpokenAbsolute(moment),
                 ),
               ),
         // This fork (#75): time to read the date and reach Undo.
@@ -317,6 +320,10 @@ Future<void> editTaskDate(
             current: current,
             now: now,
             defaultTime: display.defaultDueTime,
+            dateOnlyOf: dateOnlyOf(
+              context,
+              start ? TaskDateKind.start : TaskDateKind.end,
+            ),
           ),
         ),
   ];
@@ -328,8 +335,8 @@ Future<void> editTaskDate(
         SheetOption(
           value: _DueAt(moment),
           label: shortcutLabel(l10n, option.shortcut),
-          subtitle: formatter.absolute(moment),
-          subtitleSemanticsLabel: formatter.semanticsLabel(moment),
+          subtitle: formatter.taskAbsolute(moment),
+          subtitleSemanticsLabel: formatter.taskSemanticsLabel(moment),
           selected: option.day == currentDay,
         ),
       SheetOption(value: const _PickDue(), label: l10n.newTaskPickDate),
@@ -355,6 +362,10 @@ Future<void> editTaskDate(
         current: current,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyOf(
+          context,
+          start ? TaskDateKind.start : TaskDateKind.end,
+        ),
       );
       if (chosen == null) return;
       moment = chosen;
@@ -428,7 +439,7 @@ Future<void> editTaskDate(
       : l10n.taskDetailEndDateRemoved;
   if (messenger == null || !messenger.mounted) {
     announcer.say(
-      moment == null ? removed : changed(moment, formatter.spokenAbsolute),
+      moment == null ? removed : changed(moment, formatter.taskSpokenAbsolute),
     );
     return;
   }
@@ -440,8 +451,8 @@ Future<void> editTaskDate(
         content: moment == null
             ? Text(removed)
             : Text(
-                changed(moment, formatter.absolute),
-                semanticsLabel: changed(moment, formatter.spokenAbsolute),
+                changed(moment, formatter.taskAbsolute),
+                semanticsLabel: changed(moment, formatter.taskSpokenAbsolute),
               ),
         // This fork (#75): time to read the date and reach Undo.
         duration: detailUndoSnackBarDuration,

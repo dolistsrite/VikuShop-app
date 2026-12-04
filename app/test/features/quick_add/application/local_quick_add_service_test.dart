@@ -64,6 +64,7 @@ void main() {
     UserSettings settings = const UserSettings(),
     DateTime? at,
     bool guest = false,
+    bool dateOnly = false,
     QuickAddGrammar grammar = fakeGrammar,
   }) => LocalQuickAddService(
     snapshot: QuickAddSnapshot(
@@ -77,11 +78,32 @@ void main() {
     users: users,
     now: () => at ?? now,
     guest: guest,
+    dateOnly: dateOnly,
     grammar: grammar,
     random: ZeroRandom(),
   );
 
   group('plan', () {
+    // This fork (#104).
+    test('a due date from the text is the end of its day while task dates '
+        'have no time', () {
+      final plan = service(dateOnly: true).plan('Milch tomorrow');
+
+      expect(plan.dueDate, DateTime(2026, 10, 13, 23, 59).toUtc());
+      expect(plan.dueDate!.isUtc, isTrue);
+    });
+
+    test('a repeat without a date makes today due at 23:59 while task dates '
+        'have no time', () {
+      final plan = service(dateOnly: true).plan('Water plants every week');
+
+      expect(plan.dueDate, DateTime(2026, 10, 12, 23, 59).toUtc());
+    });
+
+    test('keeps the time of the date with the switch off', () {
+      expect(service().plan('Milch tomorrow').dueDate, tomorrowAt9);
+    });
+
     test('every field of a line', () {
       const line =
           'Reifen wechseln *wichtig *neu +Garage @alice !3 tomorrow every week';

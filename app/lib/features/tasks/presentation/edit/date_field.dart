@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/tasks/application/date_shortcuts.dart';
 import 'package:vikunja_mobile/features/tasks/application/display_settings.dart';
@@ -28,6 +29,7 @@ class DateField extends ConsumerWidget {
     required this.label,
     required this.clearLabel,
     required this.icon,
+    required this.kind,
     required this.value,
     required this.shortcuts,
     required this.onChanged,
@@ -40,6 +42,10 @@ class DateField extends ConsumerWidget {
   /// field.
   final String clearLabel;
   final IconData icon;
+
+  /// This fork (#104): which date it is, for the boundary of a day where
+  /// task dates have no time.
+  final TaskDateKind kind;
   final DateTime? value;
   final List<DateShortcutOption> shortcuts;
   final ValueChanged<DateTime?> onChanged;
@@ -50,6 +56,7 @@ class DateField extends ConsumerWidget {
       current: value,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
+      dateOnlyOf: dateOnlyOf(context, kind),
     );
     if (picked != null) onChanged(picked);
   }
@@ -75,7 +82,10 @@ class DateField extends ConsumerWidget {
         DateShortcutChips(
           options: shortcuts,
           selectedDay: selectedDay,
-          selectedTime: value == null ? null : formatter.timeOfDay(value),
+          // This fork (#104): no time to show where dates have none.
+          selectedTime: value == null || formatter.dateOnly
+              ? null
+              : formatter.timeOfDay(value),
           fieldLabel: label,
           onSelected: (option) {
             if (option == null) {
@@ -95,6 +105,7 @@ class DateField extends ConsumerWidget {
                 current: value,
                 now: now,
                 defaultTime: defaultTime,
+                dateOnlyOf: dateOnlyOf(context, kind),
               ),
             );
           },
@@ -105,10 +116,10 @@ class DateField extends ConsumerWidget {
                 avatarBoxConstraints: _chipIconBox,
                 deleteIconBoxConstraints: _chipIconBox,
                 label: Text(
-                  formatter.absolute(value),
+                  formatter.taskAbsolute(value),
                   semanticsLabel: l10n.dateFieldChipSemantics(
                     label,
-                    formatter.spokenAbsolute(value),
+                    formatter.taskSpokenAbsolute(value),
                   ),
                 ),
                 selected: true,

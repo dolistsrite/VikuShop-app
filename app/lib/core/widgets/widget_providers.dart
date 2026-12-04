@@ -13,6 +13,7 @@ import 'package:vikunja_mobile/core/notifications/local_notification_gateway_pro
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/security/privacy_providers.dart';
 import 'package:vikunja_mobile/core/settings/appearance_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/core/widgets/no_widget_host.dart';
 import 'package:vikunja_mobile/core/widgets/plugin_widget_host.dart';
@@ -63,6 +64,7 @@ Future<WidgetTexts> widgetTexts(Ref ref) async {
     alwaysUse24HourFormat: await ref.watch(
       widgetAlwaysUse24HourFormatProvider.future,
     ),
+    dateOnly: ref.watch(dateOnlyInEffectProvider),
   );
 }
 

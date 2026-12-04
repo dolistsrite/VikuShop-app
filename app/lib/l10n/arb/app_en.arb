@@ -10315,6 +10315,10 @@
   "@relativeTomorrow": {
     "description": "A relative time on the next calendar day, at least 22 hours from now, for dates and times across the app, in place of \"in 1 day\"; lowercase, as it can stand inside a sentence, for example \"Due tomorrow\"."
   },
+  "relativeToday": "today",
+  "@relativeToday": {
+    "description": "A relative time on the same calendar day, for task dates without a time, in place of \"in 3 hours\"; lowercase, as it can stand inside a sentence, for example \"Due today\"."
+  },
   "relativeYesterday": "yesterday",
   "@relativeYesterday": {
     "description": "A relative time on the previous calendar day, at least 22 hours ago, for dates and times across the app, in place of \"1 day ago\"; lowercase, as it can stand inside a sentence, for example \"Overdue, due yesterday\"."

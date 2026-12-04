@@ -13,6 +13,7 @@ import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
@@ -294,6 +295,9 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         current: null,
         now: ref.read(clockProvider)(),
         defaultTime: ref.read(displaySettingsProvider).defaultDueTime,
+        dateOnlyOf: ref.read(dateOnlyInEffectProvider)
+            ? TaskDateKind.due
+            : null,
       ).toUtc();
     }
     _text.addListener(_onTextChanged);
@@ -537,6 +541,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _due,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
+      dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
     );
     if (picked != null && mounted) setState(() => _due = picked.toUtc());
   }
@@ -547,6 +552,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _start,
       now: ref.read(clockProvider)(),
       display: ref.read(displaySettingsProvider),
+      dateOnlyOf: dateOnlyOf(context, TaskDateKind.start),
     );
     if (picked != null && mounted) setState(() => _start = picked.toUtc());
   }
@@ -565,11 +571,12 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
     for (final option in shortcuts) {
       if (option.day != day) continue;
       final shortcut = shortcutLabel(l10n, option.shortcut);
-      return local == day
+      // This fork (#104): no time to name where dates have none.
+      return local == day || formatter.dateOnly
           ? shortcut
           : l10n.shortcutAtTime(shortcut, formatter.timeOfDay(local));
     }
-    return formatter.absolute(value);
+    return formatter.taskAbsolute(value);
   }
 
   /// The start or due date's choices in a sheet: the shortcuts with their
@@ -671,6 +678,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       current: _due,
       now: now,
       defaultTime: defaultTime,
+      dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
     ).toUtc();
   }
 
@@ -1283,7 +1291,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                 value: _compactDate(l10n, formatter, shortcuts, _start),
                 valueSemanticsLabel: _start == null
                     ? l10n.newTaskCompactNotSet
-                    : formatter.semanticsLabel(_start!),
+                    : formatter.taskSemanticsLabel(_start!),
                 onPressed: () =>
                     unawaited(_chooseDate(start: true, shortcuts: shortcuts)),
               ),
@@ -1294,7 +1302,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                 value: _compactDate(l10n, formatter, shortcuts, shownDue),
                 valueSemanticsLabel: shownDue == null
                     ? l10n.newTaskCompactNotSet
-                    : formatter.semanticsLabel(shownDue),
+                    : formatter.taskSemanticsLabel(shownDue),
                 onPressed: dueLocked
                     ? null
                     : () => unawaited(
@@ -1340,7 +1348,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
           DateShortcutChips(
             options: shortcuts,
             selectedDay: dueDay,
-            selectedTime: shownDue == null
+            // This fork (#104): no time to show where dates have none.
+            selectedTime: shownDue == null || formatter.dateOnly
                 ? null
                 : formatter.timeOfDay(shownDue),
             enabled: !dueLocked,
@@ -1356,8 +1365,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                   avatarBoxConstraints: _chipIconBox,
                   deleteIconBoxConstraints: _chipIconBox,
                   label: Text(
-                    formatter.absolute(due),
-                    semanticsLabel: formatter.semanticsLabel(due),
+                    formatter.taskAbsolute(due),
+                    semanticsLabel: formatter.taskSemanticsLabel(due),
                   ),
                   selected: true,
                   onDeleted: dueLocked

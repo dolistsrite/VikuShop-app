@@ -56,3 +56,15 @@ DateTime notPassedToday(DateTime date, {required DateTime now}) =>
         date.day == now.day
     ? DateTime(now.year, now.month, now.day, 23, 59)
     : date;
+
+/// Which date of a task a day is for.
+enum TaskDateKind { start, end, due }
+
+/// This fork (#104): [day] at the boundary of the day for dates asked for
+/// without a time: 00:00 for a start, 23:59 for an end or due date, in the
+/// local time of [day]. A date of a day is never overdue before the day ends.
+DateTime dayBoundary(DateTime day, TaskDateKind kind) => switch (kind) {
+  TaskDateKind.start => DateTime(day.year, day.month, day.day),
+  TaskDateKind.end ||
+  TaskDateKind.due => DateTime(day.year, day.month, day.day, 23, 59),
+};

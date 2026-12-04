@@ -19,29 +19,37 @@ final class WidgetTexts {
     required this.l10n,
     required this.material,
     required this.alwaysUse24HourFormat,
+    this.dateOnly = false,
   });
 
   /// [material] needs the locale's date data, which its delegate loads.
   static Future<WidgetTexts> load(
     AppLocalizations l10n, {
     required bool alwaysUse24HourFormat,
+    bool dateOnly = false,
   }) async => WidgetTexts(
     l10n: l10n,
     material: await appMaterialLocalizationsDelegate.load(
       localeOfTag(l10n.localeName),
     ),
     alwaysUse24HourFormat: alwaysUse24HourFormat,
+    dateOnly: dateOnly,
   );
 
   final AppLocalizations l10n;
   final MaterialLocalizations material;
   final bool alwaysUse24HourFormat;
 
+  /// This fork (#104): due dates without a time, see
+  /// `dateOnlyInEffectProvider`.
+  final bool dateOnly;
+
   MomentFormatter formatter(DisplaySettings settings) => MomentFormatter(
     l10n: l10n,
     material: material,
     settings: settings,
     alwaysUse24HourFormat: alwaysUse24HourFormat,
+    dateOnly: dateOnly,
   );
 
   /// The absolute format the user picked on the web, else a label that
@@ -52,10 +60,16 @@ final class WidgetTexts {
     required DateTime now,
     required MomentFormatter formatter,
   }) {
-    if (formatter.chosenAbsolute(due) case final chosen?) return chosen;
+    if (formatter.chosenAbsolute(due, withTime: !formatter.dateOnly)
+        case final chosen?) {
+      return chosen;
+    }
     final local = due.toLocal();
     final today = now.toLocal();
-    String at(String day) => l10n.widgetDueAt(day, formatter.timeOfDay(due));
+    // This fork (#104): the day alone where due dates have no time.
+    String at(String day) => formatter.dateOnly
+        ? day
+        : l10n.widgetDueAt(day, formatter.timeOfDay(due));
     return switch (calendarDaysBetween(today, local)) {
       0 => at(l10n.sectionToday),
       1 => at(l10n.sectionTomorrow),
@@ -77,10 +91,13 @@ final class WidgetTexts {
     final local = due.toLocal();
     final today = now.toLocal();
     return switch (calendarDaysBetween(today, local)) {
-      >= -1 && < 7 => l10n.widgetDueAt(
-        _shortDate(local, today),
-        formatter.timeOfDay(due),
-      ),
+      >= -1 && < 7 =>
+        formatter.dateOnly
+            ? _shortDate(local, today)
+            : l10n.widgetDueAt(
+                _shortDate(local, today),
+                formatter.timeOfDay(due),
+              ),
       _ => null,
     };
   }

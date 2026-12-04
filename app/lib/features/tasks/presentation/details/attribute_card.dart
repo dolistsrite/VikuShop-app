@@ -62,8 +62,8 @@ List<Widget> attributeSection(
     icon: icon,
     iconColor: iconColor,
     label: label,
-    text: formatter.absolute(moment),
-    semanticsText: semanticsText ?? formatter.semanticsLabel(moment),
+    text: formatter.taskAbsolute(moment),
+    semanticsText: semanticsText ?? formatter.taskSemanticsLabel(moment),
     style: style,
     onTap: onTap,
     tapHint: tapHint,
@@ -102,7 +102,7 @@ List<Widget> attributeSection(
           l10n.taskDetailRowDue,
           dueDate,
           semanticsText: dueTone == DueTone.overdue
-              ? l10n.taskOverdueSemantics(formatter.spokenAbsolute(dueDate))
+              ? l10n.taskOverdueSemantics(formatter.taskSpokenAbsolute(dueDate))
               : null,
           // This fork: in the values' plain weight; the colour alone signals,
           // today's as the list's due badge.

@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/repositories/trash_repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
@@ -148,6 +149,7 @@ Future<bool> rescheduleTasks(
         current: task.dueDate,
         now: now,
         defaultTime: display.defaultDueTime,
+        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
       ).toUtc();
     case _PickDue():
       final chosen = await pickDateTime(
@@ -155,6 +157,7 @@ Future<bool> rescheduleTasks(
         current: null,
         now: now,
         display: display,
+        dateOnlyOf: dateOnlyOf(context, TaskDateKind.due),
       );
       if (chosen == null || !context.mounted) return false;
       dueOf = (_) => chosen.toUtc();

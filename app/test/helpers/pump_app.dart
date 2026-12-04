@@ -12,6 +12,7 @@ import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
 import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
 import 'package:vikunja_mobile/core/settings/task_detail_layout_settings.dart';
@@ -78,6 +79,7 @@ List<Override> appOverrides({
   NotificationFakes? notifications,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -97,6 +99,9 @@ List<Override> appOverrides({
   // This fork ends a new start on a Sunday; upstream tests set the start
   // alone.
   autoEndOnSundayInEffectProvider.overrideWithValue(autoEndOnSunday),
+  // This fork asks for and shows task dates without a time; upstream's
+  // tests pick and read times.
+  dateOnlyInEffectProvider.overrideWithValue(dateOnly),
   // This fork's new task sheet is compact; the upstream tests are about
   // its rows of chips.
   compactNewTaskProvider.overrideWithValue(compactNewTask),
@@ -137,6 +142,7 @@ Future<void> pumpVikunjaApp(
   bool settle = true,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -157,6 +163,7 @@ Future<void> pumpVikunjaApp(
           notifications: notifications,
           searchShowsDone: searchShowsDone,
           autoEndOnSunday: autoEndOnSunday,
+          dateOnly: dateOnly,
           compactNewTask: compactNewTask,
           fullHeightTaskDetail: fullHeightTaskDetail,
           compactViewControls: compactViewControls,
@@ -242,6 +249,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool oneSubtaskLevel = false,
   bool searchShowsDone = true,
   bool autoEndOnSunday = false,
+  bool dateOnly = false,
   bool compactNewTask = false,
   bool fullHeightTaskDetail = false,
   bool compactViewControls = false,
@@ -270,6 +278,7 @@ Future<AuthFakes> pumpSignedInApp(
     oneSubtaskLevel: oneSubtaskLevel,
     searchShowsDone: searchShowsDone,
     autoEndOnSunday: autoEndOnSunday,
+    dateOnly: dateOnly,
     compactNewTask: compactNewTask,
     fullHeightTaskDetail: fullHeightTaskDetail,
     compactViewControls: compactViewControls,

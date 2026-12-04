@@ -161,4 +161,35 @@ void main() {
       }
     });
   });
+
+  group('dayBoundary', () {
+    // This fork (#104).
+    final day = DateTime(2026, 12, 4, 17, 30, 12);
+
+    test('a start is at 00:00', () {
+      expect(dayBoundary(day, TaskDateKind.start), DateTime(2026, 12, 4));
+    });
+
+    test('an end and a due date are at 23:59', () {
+      expect(
+        dayBoundary(day, TaskDateKind.end),
+        DateTime(2026, 12, 4, 23, 59),
+      );
+      expect(
+        dayBoundary(day, TaskDateKind.due),
+        DateTime(2026, 12, 4, 23, 59),
+      );
+    });
+
+    test('keeps the calendar day, also at the edges of it', () {
+      expect(
+        dayBoundary(DateTime(2026, 12, 31, 23, 59), TaskDateKind.start),
+        DateTime(2026, 12, 31),
+      );
+      expect(
+        dayBoundary(DateTime(2027), TaskDateKind.due),
+        DateTime(2027, 1, 1, 23, 59),
+      );
+    });
+  });
 }
