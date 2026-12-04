@@ -1549,7 +1549,8 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 4),
+                          // #33: the title on the rows' text edge (72 dp).
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: Checkbox(
                             key: const ValueKey('detail-done-circle'),
                             shape: const CircleBorder(),

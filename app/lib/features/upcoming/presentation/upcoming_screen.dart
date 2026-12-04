@@ -574,7 +574,10 @@ class _UpcomingSections extends StatelessWidget {
                   top: false,
                   child: Center(
                     child: EmptyState(
-                      icon: Icons.event_available,
+                      // This fork (#67): event_available marks a start
+                      // date; an empty list shows the done tick like
+                      // the overview.
+                      icon: Icons.task_alt,
                       title: empty.title,
                       body: empty.body,
                     ),
