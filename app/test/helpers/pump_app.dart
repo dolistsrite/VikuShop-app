@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/app/vikunja_app.dart';
 import 'package:vikunja_mobile/app/widgets/chips_wrap.dart';
 import 'package:vikunja_mobile/core/links/external_link_opener.dart';
 import 'package:vikunja_mobile/core/network/network_providers.dart';
+import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
@@ -82,6 +83,7 @@ List<Override> appOverrides({
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool subtaskLabelsWithTask = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -109,6 +111,7 @@ List<Override> appOverrides({
   // line that scrolls.
   chipsWrapProvider.overrideWithValue(chipsWrap),
   topLevelCountsProvider.overrideWithValue(topLevelCounts),
+  subtaskLabelsWithTaskProvider.overrideWithValue(subtaskLabelsWithTask),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -137,6 +140,7 @@ Future<void> pumpVikunjaApp(
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool subtaskLabelsWithTask = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -155,6 +159,7 @@ Future<void> pumpVikunjaApp(
           sheetsAsPages: sheetsAsPages,
           chipsWrap: chipsWrap,
           topLevelCounts: topLevelCounts,
+          subtaskLabelsWithTask: subtaskLabelsWithTask,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -238,6 +243,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool subtaskLabelsWithTask = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -264,6 +270,7 @@ Future<AuthFakes> pumpSignedInApp(
     sheetsAsPages: sheetsAsPages,
     chipsWrap: chipsWrap,
     topLevelCounts: topLevelCounts,
+    subtaskLabelsWithTask: subtaskLabelsWithTask,
   );
   return fakes;
 }

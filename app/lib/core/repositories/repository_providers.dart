@@ -30,6 +30,7 @@ import 'package:vikunja_mobile/core/repositories/local/local_project_repository.
 import 'package:vikunja_mobile/core/repositories/local/local_task_repository.dart';
 import 'package:vikunja_mobile/core/repositories/local/local_user_repository.dart';
 import 'package:vikunja_mobile/core/repositories/project_repository.dart';
+import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/repositories/user_repository.dart';
 import 'package:vikunja_mobile/core/sync/guest_read_client.dart';
@@ -506,6 +507,8 @@ TaskRepository accountTaskRepository(Ref ref, String accountId) {
     uploads: ref.watch(accountUploadFilesProvider(accountId)),
     maxUploadBytes: maxUploadBytes,
     trash: ref.watch(trashPortProvider(accountId)),
+    // This fork (#20).
+    relatedLabels: ref.watch(subtaskLabelsWithTaskProvider),
   );
   ref
     ..onDispose(repository.dispose)
