@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/repositories/list_preferences_providers.dart
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/repositories/task_repository.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/new_task_form_always.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
@@ -1108,6 +1109,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
     final tokenPlan = token == null
         ? null
         : _planOfTokenLine(token, lines, taskLines) ?? plan;
+    final formAlways = ref.watch(newTaskFormAlwaysProvider);
     // Out of sight, an invalid repeat does not disable Add: Add shows it.
     final canAdd =
         service != null &&
@@ -1413,9 +1415,11 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
             ],
           ),
         ],
-        if (_moreOptions) ...[
+        // This fork (#111): the description and the labels are always
+        // there; what stays under "More options" is the rest.
+        if (formAlways || _moreOptions) ...[
           Padding(
-            key: _moreOptionsKey,
+            key: formAlways ? null : _moreOptionsKey,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: TextField(
               controller: _description,
@@ -1446,6 +1450,9 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
               onAdd: () => unawaited(_pickLabels()),
             ),
           ),
+        ],
+        if (_moreOptions) ...[
+          if (formAlways) SizedBox.shrink(key: _moreOptionsKey),
           // This fork (#105): no reminders in the form.
           if (!remindersHiddenIn(context)) ...[
             TaskFormHeading(icon: Icons.alarm, text: l10n.taskDetailReminders),
@@ -1476,6 +1483,10 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
       ],
     );
 
+    // This fork (#111): with the reminders and the repeat hidden nothing is
+    // left under "More options", and the switch for it goes.
+    final hasMoreOptions =
+        !formAlways || !remindersHiddenIn(context) || !repeatsHiddenIn(context);
     final bottomBar = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1497,26 +1508,29 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           // Stacks the two buttons at large text scales.
           child: OverflowBar(
-            alignment: MainAxisAlignment.spaceBetween,
+            alignment: hasMoreOptions
+                ? MainAxisAlignment.spaceBetween
+                : MainAxisAlignment.end,
             overflowAlignment: OverflowBarAlignment.end,
             overflowSpacing: 8,
             children: [
-              MergeSemantics(
-                child: Semantics(
-                  expanded: _moreOptions,
-                  child: TextButton.icon(
-                    onPressed: _toggleMoreOptions,
-                    icon: Icon(
-                      _moreOptions ? Icons.expand_less : Icons.expand_more,
-                    ),
-                    label: Text(
-                      _moreOptions
-                          ? l10n.newTaskFewerOptions
-                          : l10n.newTaskMoreOptions,
+              if (hasMoreOptions)
+                MergeSemantics(
+                  child: Semantics(
+                    expanded: _moreOptions,
+                    child: TextButton.icon(
+                      onPressed: _toggleMoreOptions,
+                      icon: Icon(
+                        _moreOptions ? Icons.expand_less : Icons.expand_more,
+                      ),
+                      label: Text(
+                        _moreOptions
+                            ? l10n.newTaskFewerOptions
+                            : l10n.newTaskMoreOptions,
+                      ),
                     ),
                   ),
                 ),
-              ),
               FilledButton(
                 onPressed: canAdd ? () => unawaited(_add()) : null,
                 child: Text(
@@ -1566,7 +1580,8 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                   // due date and priority rows do; the field keeps its
                   // caret in view itself. The longer form starts at its top,
                   // as does the form at full height.
-                  reverse: !full && !_moreOptions,
+                  // This fork (#111): the long form always starts at its top.
+                  reverse: !full && !_moreOptions && !formAlways,
                   slivers: [SliverToBoxAdapter(child: content)],
                 ),
               ),
