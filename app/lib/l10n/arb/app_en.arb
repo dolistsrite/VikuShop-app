@@ -9669,9 +9669,13 @@
       }
     }
   },
-  "newTaskCompactNone": "None",
+  "newTaskCompactNone": "–",
   "@newTaskCompactNone": {
     "description": "Value of a date button in the compact new task sheet (start date, due date and priority side by side) while no date is set."
+  },
+  "newTaskCompactDue": "Due date",
+  "@newTaskCompactDue": {
+    "description": "Name of the due date button in the compact new task sheet; short, since three buttons share a row."
   },
   "appLanguageTitle": "App language",
   "@appLanguageTitle": {
