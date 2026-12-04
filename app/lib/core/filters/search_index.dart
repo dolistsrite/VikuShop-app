@@ -92,6 +92,10 @@ final class SearchQuery {
   bool matchesText(String foldedText) => foldedText.contains(folded);
 }
 
+/// This fork (#103): the label whose tasks a search for a label (`*Aldi`)
+/// shows too, folded as the search compares: "Überall", and "Everywhere".
+const everywhereLabels = {'uberall', 'everywhere'};
+
 /// One task as the search compares it.
 final class _SearchableTask {
   new(this.task, {required String projectIdentifier, _SearchableTask? before})
@@ -119,8 +123,16 @@ final class _SearchableTask {
       identical(title, before.title) &&
       identical(description, before.description);
 
-  bool matches(SearchQuery query) => query.labelsOnly
-      ? labels.any(query.matchesText)
+  /// This fork (#103): the task has the label "Überall" ("Everywhere").
+  bool get isEverywhere => labels.any(everywhereLabels.contains);
+
+  bool matches(SearchQuery query, {bool labelEverywhere = false}) =>
+      query.labelsOnly
+      // "*Überall" itself is searched as any label is.
+      ? labels.any(query.matchesText) ||
+            (labelEverywhere &&
+                isEverywhere &&
+                !everywhereLabels.contains(query.folded))
       : query.matchesText(title) ||
             labels.any(query.matchesText) ||
             query.matchesText(description) ||
@@ -213,7 +225,7 @@ final class SearchIndex {
     List<SavedFilterRef> savedFilters,
     List<Label> labels,
   })
-  search(String query) {
+  search(String query, {bool labelEverywhere = false}) {
     final parsed = SearchQuery.parse(query);
     if (parsed.isEmpty) {
       return (
@@ -228,7 +240,8 @@ final class SearchIndex {
     return (
       tasks: [
         for (final entry in _tasks)
-          if (entry.matches(parsed)) entry.task,
+          if (entry.matches(parsed, labelEverywhere: labelEverywhere))
+            entry.task,
       ]..sort(compareSearchedTasks),
       projects: [
         for (final entry in _projects)

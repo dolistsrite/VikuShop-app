@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/core/repositories/subtask_labels_with_task.dart';
 import 'package:vikunja_mobile/core/settings/auto_end_date_settings.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/new_task_form_always.dart';
+import 'package:vikunja_mobile/core/settings/label_everywhere.dart';
 import 'package:vikunja_mobile/core/settings/new_task_layout_settings.dart';
 import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
 import 'package:vikunja_mobile/core/settings/project_controls_settings.dart';
@@ -98,6 +99,7 @@ List<Override> appOverrides({
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
+  bool labelEverywhere = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -139,6 +141,8 @@ List<Override> appOverrides({
   newTaskFormAlwaysProvider.overrideWithValue(newTaskFormAlways),
   // This fork shows a label to create like any other.
   plainNewLabelProvider.overrideWithValue(plainNewLabel),
+  // This fork's label search also finds the label "Everywhere".
+  labelEverywhereProvider.overrideWithValue(labelEverywhere),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -175,6 +179,7 @@ Future<void> pumpVikunjaApp(
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
+  bool labelEverywhere = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -201,6 +206,7 @@ Future<void> pumpVikunjaApp(
           repeatsHidden: repeatsHidden,
           newTaskFormAlways: newTaskFormAlways,
           plainNewLabel: plainNewLabel,
+          labelEverywhere: labelEverywhere,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -292,6 +298,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
+  bool labelEverywhere = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -326,6 +333,7 @@ Future<AuthFakes> pumpSignedInApp(
     repeatsHidden: repeatsHidden,
     newTaskFormAlways: newTaskFormAlways,
     plainNewLabel: plainNewLabel,
+    labelEverywhere: labelEverywhere,
   );
   return fakes;
 }

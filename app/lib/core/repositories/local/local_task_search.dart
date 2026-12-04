@@ -15,11 +15,15 @@ import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 /// previous one, and shared by every query; only the tasks shown are
 /// loaded whole.
 final class LocalTaskSearch implements TaskSearch {
-  new(this._db, {DateTime Function()? now})
+  new(this._db, {DateTime Function()? now, this._labelEverywhere = false})
     : _filters = LocalFilters(_db, now: now ?? DateTime.now);
 
   final AppDatabase _db;
   final LocalFilters _filters;
+
+  /// This fork (#103): a search for a label also shows the tasks with the
+  /// label "Überall".
+  final bool _labelEverywhere;
   SearchIndex? _lastIndex;
 
   // The sync writes its checkpoints to the same table as the saved
@@ -56,7 +60,7 @@ final class LocalTaskSearch implements TaskSearch {
       return _index.stream.map((_) => SearchResults(query: query));
     }
     return _index.stream.asyncMap((index) async {
-      final found = index.search(query);
+      final found = index.search(query, labelEverywhere: _labelEverywhere);
       final shown = found.tasks.take(SearchResults.maxTasks).toList();
       final loaded = await _db.tasksDao.findAll([
         for (final task in shown) task.id,
