@@ -290,7 +290,6 @@ final class FakeTaskSearch implements TaskSearch {
       tasks: tasks.all,
       projects: projects.all,
       savedFilters: projects.savedFilters,
-      labels: _labels,
       archivedProjectIds: {
         ...tasks.archivedProjectIds,
         for (final project in projects.all)

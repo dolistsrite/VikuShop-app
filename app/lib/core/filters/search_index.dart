@@ -143,7 +143,6 @@ final class SearchIndex {
     required Iterable<Project> projects,
     required Set<int> archivedProjectIds,
     Iterable<SavedFilterRef> savedFilters = const [],
-    Iterable<Label> labels = const [],
     SearchIndex? previous,
   }) {
     final identifiers = {
@@ -185,14 +184,7 @@ final class SearchIndex {
             foldForSearch(htmlToPlainText(filter.description)),
           ),
       ],
-      labels: [
-        for (final label in labels)
-          (
-            label,
-            foldForSearch(label.title),
-            foldForSearch(htmlToPlainText(label.description)),
-          ),
-      ],
+      // This fork (#85): no labels, which are never hits of their own.
     );
   }
 
@@ -201,7 +193,6 @@ final class SearchIndex {
     required this.foldedTasks,
     required this._projects,
     required this._savedFilters,
-    required this._labels,
   });
 
   /// How many tasks this index folded itself, the rest coming from the
@@ -212,7 +203,6 @@ final class SearchIndex {
   final List<_SearchableTask> _tasks;
   final List<(Project, String, String)> _projects;
   final List<(SavedFilterRef, String, String)> _savedFilters;
-  final List<(Label, String, String)> _labels;
 
   /// The matching tasks in the results' order (open first, then nearest
   /// due date, none last, then newest first) and the rest in theirs; an
@@ -248,11 +238,9 @@ final class SearchIndex {
         for (final entry in _savedFilters)
           if (!parsed.labelsOnly && matches(entry)) entry.$1,
       ]..sort((a, b) => _byTitle(a.title, b.title, a.projectId, b.projectId)),
-      // This fork (#84): "*aldi" finds tasks only, not the label itself.
-      labels: [
-        for (final entry in _labels)
-          if (!parsed.labelsOnly && matches(entry)) entry.$1,
-      ]..sort((a, b) => _byTitle(a.title, b.title, a.id, b.id)),
+      // This fork (#84, #85): a label is never a hit of its own; its tasks
+      // are found by it instead.
+      labels: const [],
     );
   }
 

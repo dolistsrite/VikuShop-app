@@ -43,7 +43,7 @@ final class LocalTaskSearch implements TaskSearch {
       projects: projects,
       archivedProjectIds: archivedProjectIds(projects).toSet(),
       savedFilters: savedFilters,
-      labels: await _db.labelsDao.loadAll(),
+      // This fork (#85): no labels, which are never hits of their own.
       previous: _lastIndex,
     );
   }
