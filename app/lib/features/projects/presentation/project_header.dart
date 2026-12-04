@@ -7,6 +7,7 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/layout/window_layout.dart';
+import 'package:vikunja_mobile/app/widgets/compact_chip_target.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
 import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_view_labels.dart';
@@ -377,8 +378,9 @@ Widget _viewControls(
   bool compact = false,
 }) {
   final l10n = context.l10n;
-  return SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
+  // This fork (#78): compact, the chips wrap instead of scrolling sideways.
+  return _ChipLine(
+    wrap: compact,
     // Scrolled, the chips run to the screen's edges.
     clipBehavior: Clip.none,
     child: Row(
@@ -495,6 +497,35 @@ Future<void> _chooseOption(
   }
 }
 
+/// This fork (#78): [child]'s chips in one line that scrolls sideways, as
+/// upstream, or with [wrap] on as many lines as they need, so that none is
+/// cut off at the edge without a hint that the line scrolls.
+class _ChipLine extends StatelessWidget {
+  const new({
+    required this.wrap,
+    required this.clipBehavior,
+    required this.child,
+  });
+
+  final bool wrap;
+  final Clip clipBehavior;
+  final Row child;
+
+  @override
+  Widget build(BuildContext context) => wrap
+      ? Wrap(
+          spacing: child.spacing,
+          children: [
+            for (final chip in child.children) CompactChipTarget(child: chip),
+          ],
+        )
+      : SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: clipBehavior,
+          child: child,
+        );
+}
+
 /// The compact chips' density and label padding: text only, as narrow as
 /// their tap targets allow.
 const compactChipDensity = VisualDensity(horizontal: -4, vertical: -2);
@@ -564,6 +595,8 @@ class ControlsWithViewsChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => Row(
+      // #78: beside the first line of chips where they wrap.
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: switch (controls) {
@@ -576,7 +609,8 @@ class ControlsWithViewsChip extends StatelessWidget {
         // short instead of running over the edge.
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
-          child: viewsChip,
+          // This fork (#24).
+          child: CompactChipTarget(child: viewsChip),
         ),
       ],
     ),
