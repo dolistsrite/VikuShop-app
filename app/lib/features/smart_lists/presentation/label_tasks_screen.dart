@@ -22,6 +22,7 @@ import 'package:vikunja_mobile/features/sync/application/outbox_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/account_context_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/label_providers.dart';
 import 'package:vikunja_mobile/features/tasks/application/minimum_priority_provider.dart';
+import 'package:vikunja_mobile/features/tasks/application/task_validity.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/bulk_task_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_list_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_selection.dart';
@@ -66,9 +67,7 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
 
   List<Task> _filtered(List<Task> tasks, DateTime now) => [
     for (final task in tasks)
-      if ((!_validToday ||
-              task.startDate == null ||
-              !task.startDate!.isAfter(now)) &&
+      if ((!_validToday || !startsAfter(task, now)) &&
           (_person == null || task.assignees.any((user) => user.id == _person)))
         task,
   ];

@@ -3,6 +3,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
+import 'package:vikunja_mobile/features/tasks/application/task_validity.dart';
 
 /// The project's views, as the web orders its view tabs. The app shows
 /// every kind it knows, and a view of a kind it does not know is never
@@ -106,9 +107,7 @@ ProjectListModel buildProjectListModel(
   bool foldAll = false,
 }) {
   bool notStarted(Task task) =>
-      preferences.hideNotStarted &&
-      now != null &&
-      (task.startDate?.isAfter(now) ?? false);
+      preferences.hideNotStarted && now != null && startsAfter(task, now);
   Task placed(Task task) => task.done && leaving.containsKey(task.id)
       ? task.copyWith(done: false, doneAt: null)
       : task;

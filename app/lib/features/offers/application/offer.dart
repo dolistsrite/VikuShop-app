@@ -60,7 +60,7 @@ final class Offer {
   /// How many to buy.
   final int? count;
 
-  /// The shops, as label titles without the hash.
+  /// The shops, as label titles without the hash (or star).
   final List<String> stores;
 
   /// The day the offer was seen or is valid from.
@@ -127,7 +127,20 @@ final _amount = RegExp(
   unicode: true,
 );
 final _unitPriceNote = RegExp(r'\(\s*\d+(?:[.,]\d+)?\s*€\s*/[^)]*\)');
-final _store = RegExp(r'#([\p{L}\d][\p{L}\d_-]*)', unicode: true);
+// A price per unit as formatOfferTitle writes it, without brackets, such
+// as "8,28 €/kg"; only dropped after the price itself was found.
+final _unitPrice = RegExp(
+  r'\d+(?:[.,]\d+)?\s*€\s*/\s*(?:kg|l|stück|wl|100\s*blatt|rolle)'
+  r'(?![\p{L}\d])',
+  caseSensitive: false,
+  unicode: true,
+);
+// A shop: "#Aldi", or "*Aldi" (this fork's label prefix) at the start, after
+// a space or after the separator "·".
+final _store = RegExp(
+  r'(?:#|(?<![^\s·])\*)([\p{L}\d][\p{L}\d_-]*)',
+  unicode: true,
+);
 final _date = RegExp(r'\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\b');
 final _count = RegExp(r'\b(\d+)\s*[x×](?!\w)', caseSensitive: false);
 
@@ -135,9 +148,12 @@ double _number(String text) => double.parse(text.replaceAll(',', '.'));
 
 /// What a hand-typed offer title says, such as
 /// "1.49€/180g (8.28€/kg) #Aldi Wintertraum 30.11.26": the price, the
-/// amount and its unit, the shops (each `#tag`), the date, and the rest
-/// as a note; a price per unit in brackets is dropped, as the offer works
-/// it out. Parts it cannot find stay null.
+/// amount and its unit, the shops (each `#tag` or `*tag`), the date, and
+/// the rest as a note; a price per unit in brackets, or after the price as
+/// [formatOfferTitle] writes it, is dropped, as the offer works it out. The
+/// separators "·" of [formatOfferTitle] are dropped too, so that its titles
+/// read back as the same offer. A day the month does not have is no date.
+/// Parts it cannot find stay null.
 Offer parseOfferTitle(String title) {
   var rest = title;
   String take(RegExpMatch match) {
@@ -150,6 +166,7 @@ Offer parseOfferTitle(String title) {
   if (_price.firstMatch(rest) case final match?) {
     price = _number(match[1]!);
     take(match);
+    _unitPrice.allMatches(rest).toList().reversed.forEach(take);
   }
   double? amount;
   OfferUnit? unit;
@@ -172,14 +189,21 @@ Offer parseOfferTitle(String title) {
   DateTime? date;
   if (_date.firstMatch(rest) case final match?) {
     final year = int.parse(match[3]!);
-    date = DateTime(
-      year < 100 ? 2000 + year : year,
-      int.parse(match[2]!),
-      int.parse(match[1]!),
-    );
-    take(match);
+    final month = int.parse(match[2]!);
+    final day = int.parse(match[1]!);
+    final read = DateTime(year < 100 ? 2000 + year : year, month, day);
+    // DateTime rolls 31.02. over into March: not a date, then.
+    if (read.month == month && read.day == day) {
+      date = read;
+      take(match);
+    }
   }
-  final note = rest.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final note = [
+    for (final part in rest.split('·'))
+      if (part.replaceAll(RegExp(r'\s+'), ' ').trim() case final text
+          when text.isNotEmpty)
+        text,
+  ].join(' · ');
   return Offer(
     price: price,
     amount: amount,

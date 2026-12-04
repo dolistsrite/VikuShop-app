@@ -103,5 +103,55 @@ void main() {
     expect(back.count, offer.count);
     expect(back.stores, offer.stores);
     expect(back.date, offer.date);
+    // Neither the separators nor the price per unit stay behind.
+    expect(back.note, offer.note);
+    expect(back, offer);
+  });
+
+  test('a formatted title reads back the same, over and over', () {
+    final offer = Offer(
+      price: 2.5,
+      amount: 300,
+      unit: OfferUnit.sheet,
+      stores: const ['Aldi'],
+      date: DateTime(2026, 11, 30),
+      note: 'Zewa · weich',
+    );
+    final once = formatOfferTitle(offer);
+    final back = parseOfferTitle(once);
+    expect(back, offer);
+    expect(formatOfferTitle(back), once);
+  });
+
+  test('a day the month does not have is no date and stays in the note', () {
+    final offer = parseOfferTitle('1.49€ #Aldi 31.02.26');
+    expect(offer.date, isNull);
+    expect(offer.note, '31.02.26');
+    expect(parseOfferTitle('1.49€ 29.02.28').date, DateTime(2028, 2, 29));
+    expect(parseOfferTitle('1.49€ 29.02.27').date, isNull);
+  });
+
+  test('a price per unit alone stays the price', () {
+    final offer = parseOfferTitle('2.99€/kg #Aldi');
+    expect(offer.price, 2.99);
+    expect(offer.stores, ['Aldi']);
+  });
+
+  group('shops', () {
+    test('read with a star too, the label prefix of this fork', () {
+      final offer = parseOfferTitle('1.49€/180g *Aldi #Lidl *Aldi 30.11.26');
+      expect(offer.stores, ['Aldi', 'Lidl']);
+      expect(offer.note, isEmpty);
+    });
+
+    test('a star inside a word or before a sign is no shop', () {
+      final offer = parseOfferTitle('2*3 Pack * Sonder');
+      expect(offer.stores, isEmpty);
+      expect(offer.note, '2*3 Pack * Sonder');
+    });
+
+    test('are still written with a hash', () {
+      expect(formatOfferTitle(const Offer(stores: ['Aldi'])), '#Aldi');
+    });
   });
 }
