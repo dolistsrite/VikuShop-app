@@ -36,6 +36,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart
 import 'package:vikunja_mobile/features/tasks/presentation/task_list_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_selection.dart';
+import 'package:vikunja_mobile/features/upcoming/application/upcoming_count_all_shown.dart';
 import 'package:vikunja_mobile/features/upcoming/application/upcoming_providers.dart';
 import 'package:vikunja_mobile/features/upcoming/application/upcoming_sections.dart';
 import 'package:vikunja_mobile/features/upcoming/presentation/date_range_labels.dart';
@@ -193,6 +194,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen>
     final projectsById = {for (final project in projects) project.id: project};
     final now = ref.watch(clockTickProvider);
     final minimumPriority = ref.watch(minimumPriorityProvider);
+    final countAllShown = ref.watch(upcomingCountAllShownProvider);
     final pendingIds =
         ref.watch(pendingTaskIdsProvider).unwrapPrevious().value ?? const {};
     final unread =
@@ -351,7 +353,14 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen>
                   null => l10n.upcomingSubtitle(
                     name,
                     dates,
-                    selection.inRange.where(open).length,
+                    [
+                      ...selection.inRange,
+                      // This fork: all the screen lists.
+                      if (countAllShown) ...[
+                        ...selection.overdue,
+                        ...selection.withoutDueDate,
+                      ],
+                    ].where(open).length,
                   ),
                   final day => l10n.upcomingDaySubtitle(
                     dayDate(context, day, now),

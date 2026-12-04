@@ -20,6 +20,7 @@ import 'package:vikunja_mobile/features/onboarding/application/current_server.da
 import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/upcoming/application/upcoming_count_all_shown.dart';
 
 import 'auth_fakes.dart';
 import 'fakes.dart';
@@ -82,6 +83,7 @@ List<Override> appOverrides({
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool upcomingCountAllShown = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -109,6 +111,7 @@ List<Override> appOverrides({
   // line that scrolls.
   chipsWrapProvider.overrideWithValue(chipsWrap),
   topLevelCountsProvider.overrideWithValue(topLevelCounts),
+  upcomingCountAllShownProvider.overrideWithValue(upcomingCountAllShown),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -137,6 +140,7 @@ Future<void> pumpVikunjaApp(
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool upcomingCountAllShown = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -155,6 +159,7 @@ Future<void> pumpVikunjaApp(
           sheetsAsPages: sheetsAsPages,
           chipsWrap: chipsWrap,
           topLevelCounts: topLevelCounts,
+          upcomingCountAllShown: upcomingCountAllShown,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -238,6 +243,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool sheetsAsPages = false,
   bool chipsWrap = false,
   bool topLevelCounts = false,
+  bool upcomingCountAllShown = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -264,6 +270,7 @@ Future<AuthFakes> pumpSignedInApp(
     sheetsAsPages: sheetsAsPages,
     chipsWrap: chipsWrap,
     topLevelCounts: topLevelCounts,
+    upcomingCountAllShown: upcomingCountAllShown,
   );
   return fakes;
 }
