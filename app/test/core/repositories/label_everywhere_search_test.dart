@@ -45,8 +45,9 @@ void main() {
       expect(await ids(search, '*Aldi'), [1, 3, 4]);
       expect(await ids(search, '*aldi'), [1, 3, 4]);
       expect(await ids(search, '*lidl'), [2, 3, 4]);
-      // Only the label itself, not one that starts with it.
-      expect(await ids(search, '*zzz'), [3, 4]);
+      // A typo with no label of its own finds nothing, Everywhere included.
+      expect(await ids(search, '*zzz'), isEmpty);
+      expect(await ids(search, '*Aldo'), isEmpty);
     },
   );
 
