@@ -5318,6 +5318,10 @@
   "accountSettingsTimezone": "Time zone",
   "accountSettingsTimezoneServerDefault": "The server's default",
   "accountSettingsTimezoneHelp": "For saved filters, emails and reminders sent by the server. The app shows times in this device's zone.",
+  "accountSettingsTimezoneHelpNoReminders": "For saved filters and emails sent by the server. The app shows times in this device's zone.",
+  "@accountSettingsTimezoneHelpNoReminders": {
+    "description": "Explains the Time zone setting in Account settings when the app shows no reminders; like the other text without the reminders."
+  },
   "accountSettingsTimezoneSearch": "Search time zones",
   "accountSettingsTimezoneDevice": "This device",
   "accountSettingsTimezoneSameAsDevice": "Same time as this device",
