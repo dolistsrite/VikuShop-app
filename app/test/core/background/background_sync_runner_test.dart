@@ -26,6 +26,8 @@ import 'package:vikunja_mobile/core/notifications/notification_os_ids.dart';
 import 'package:vikunja_mobile/core/notifications/session_reminders.dart';
 import 'package:vikunja_mobile/core/platform/app_part.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
+import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/sync/sync_checkpoint.dart';
 import 'package:vikunja_mobile/core/sync/sync_engine.dart';
 import 'package:vikunja_mobile/core/sync/sync_engine_impl.dart';
@@ -94,7 +96,10 @@ void main() {
     );
   });
 
-  ProviderContainer newContainer({bool headless = false}) => ProviderContainer(
+  ProviderContainer newContainer({
+    bool headless = false,
+    bool fork = false,
+  }) => ProviderContainer(
     overrides: [
       if (headless) ...backgroundRunOverrides,
       ...auth.overrides,
@@ -119,6 +124,12 @@ void main() {
       notificationGatewayProvider.overrideWithValue(gateway),
       widgetHostProvider.overrideWithValue(widgets),
       refreshCutoffProvider.overrideWith((ref) => makeCutoff()),
+      // Upstream behaviour: this fork's day-only and no-reminder switches
+      // are off (they default on; the fork tests are separate).
+      if (!fork) ...[
+        dateOnlyInEffectProvider.overrideWithValue(false),
+        remindersHiddenProvider.overrideWithValue(false),
+      ],
     ],
   );
 
@@ -871,6 +882,34 @@ void main() {
     expect(
       gateway.pending[notificationOsIdFor(entry.id, '1:due')]?.fireAt,
       dueAt.add(const Duration(days: 1)),
+    );
+  });
+
+  test('this fork: the background plan, with the fork switches as the app '
+      'has them, plans neither a due nor a reminder notification', () async {
+    container = newContainer(headless: true, fork: true);
+    final entry = await signedIn(1, syncedAt: monday);
+    final db = databases[entry.id]!;
+    await db.projectsDao.upsertAll([sampleProject(id: 7, title: 'Work')]);
+    await db.tasksDao.upsertAll([
+      sampleTask(
+        id: 1,
+        title: 'Water',
+        projectId: 7,
+        due: monday.add(const Duration(hours: 2)),
+        reminders: [
+          TaskReminder(reminder: monday.add(const Duration(hours: 1))),
+        ],
+        createdBy: const User(id: 1, username: 'u1'),
+      ),
+    ], syncRunId: 'run');
+
+    expect(await runner().run(), BackgroundRunOutcome.completed);
+
+    expect(gateway.pending[notificationOsIdFor(entry.id, '1:due')], isNull);
+    expect(
+      gateway.pending[notificationOsIdFor(entry.id, '1:reminder:0')],
+      isNull,
     );
   });
 
