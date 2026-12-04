@@ -32,16 +32,42 @@ Future<TaskRelationRef?> pickRelation(
   ),
 );
 
+/// This fork (#83, #85): the new parent for [subtask], from the tasks that
+/// are no subtask themselves, in the relation search on a page of its own
+/// (the app's pages come without a transition); null when none is picked.
+Future<Task?> pickNewParent(BuildContext context, {required Task subtask}) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<Task>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(context.l10n.subtaskMoveTitle)),
+          body: SafeArea(
+            top: false,
+            child: AddRelationSheet(
+              task: subtask,
+              initialKind: TaskRelationKind.parentTask,
+              move: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
 class AddRelationSheet extends ConsumerStatefulWidget {
   const new({
     required this.task,
     this.scrollController,
     this.initialKind,
+    this.move = false,
     super.key,
   });
 
   final Task task;
   final ScrollController? scrollController;
+
+  /// This fork (#83): picks a new parent for a subtask, which it pops: no
+  /// kind to choose, only tasks without a parent of their own; the page's
+  /// app bar names it, and the search field stays at the top (#85).
+  final bool move;
 
   /// The kind chosen at first, else the user's default one.
   final TaskRelationKind? initialKind;
@@ -75,7 +101,8 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
 
   /// [kind] where it is offered, else Related.
   TaskRelationKind _offered(TaskRelationKind kind) =>
-      ref.read(oneSubtaskLevelProvider) &&
+      !widget.move &&
+          ref.read(oneSubtaskLevelProvider) &&
           !oneSubtaskLevelAllows(widget.task, kind)
       ? TaskRelationKind.related
       : kind;
@@ -101,45 +128,64 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
       kind: _kind,
       query: _query.text,
       includeDone: _includeDone,
-      oneSubtaskLevel: ref.watch(oneSubtaskLevelProvider),
+      oneSubtaskLevel: widget.move || ref.watch(oneSubtaskLevelProvider),
+    );
+    final move = widget.move;
+    final searchField = Padding(
+      padding: EdgeInsets.fromLTRB(16, move ? 8 : 0, 16, 8),
+      child: TextField(
+        controller: _query,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          labelText: l10n.addRelationSearch,
+          prefixIcon: const Icon(Icons.search),
+        ),
+        onChanged: (_) => setState(() {}),
+      ),
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PickerHeader(title: l10n.taskDetailAddRelation),
+        if (move)
+          searchField
+        else
+          PickerHeader(title: l10n.taskDetailAddRelation),
         Expanded(
           child: ListView(
             controller: widget.scrollController,
             padding: const EdgeInsets.only(bottom: 16),
             children: [
-              Padding(
-                padding: pickerFieldPadding(context),
-                child: DropdownButtonFormField<TaskRelationKind>(
-                  initialValue: _kind,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: l10n.addRelationKind),
-                  items: [
-                    for (final kind in _kinds)
-                      DropdownMenuItem(
-                        value: kind,
-                        child: Text(
-                          relationKindLabel(l10n, kind),
-                          overflow: TextOverflow.ellipsis,
+              if (!move)
+                Padding(
+                  padding: pickerFieldPadding(context),
+                  child: DropdownButtonFormField<TaskRelationKind>(
+                    initialValue: _kind,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.addRelationKind,
+                    ),
+                    items: [
+                      for (final kind in _kinds)
+                        DropdownMenuItem(
+                          value: kind,
+                          child: Text(
+                            relationKindLabel(l10n, kind),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                  ],
-                  onChanged: (kind) {
-                    if (kind != null) setState(() => _kind = kind);
-                  },
+                    ],
+                    onChanged: (kind) {
+                      if (kind != null) setState(() => _kind = kind);
+                    },
+                  ),
                 ),
-              ),
               // This fork: why a kind is missing, see [_kinds].
               for (final (kind, hint) in [
                 (TaskRelationKind.subtask, l10n.addRelationNoSubtask),
                 (TaskRelationKind.parentTask, l10n.addRelationNoParent),
               ])
-                if (!_kinds.contains(kind))
+                if (!move && !_kinds.contains(kind))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                     child: Text(
@@ -149,18 +195,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                       ),
                     ),
                   ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(
-                  controller: _query,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    labelText: l10n.addRelationSearch,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
+              if (!move) searchField,
               SwitchListTile.adaptive(
                 value: _includeDone,
                 onChanged: (value) => setState(() => _includeDone = value),
@@ -176,7 +211,7 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
                             ?.displayTitle(l10n),
                   onTap: () =>
                       Navigator.of(context)
-                          .pop(TaskRelationRef(_kind, other.id)),
+                          .pop(move ? other : TaskRelationRef(_kind, other.id)),
                 ),
               if (loaded && candidates.isEmpty)
                 Padding(

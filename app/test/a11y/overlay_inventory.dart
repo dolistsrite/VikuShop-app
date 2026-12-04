@@ -438,6 +438,18 @@ const overlayInventory = <String, OverlayCoverage>{
     'opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
+  // This fork (#83).
+  'features/tasks/presentation/relations/add_relation_sheet.dart '
+      'pickNewParent MaterialPageRoute': Exempt(
+    "a page of pickRelation's list without its kind field, the search "
+    'fixed at its top; opened, at 2x text too, in '
+    'test/features/tasks/subtask_menu_test.dart',
+  ),
+  'features/tasks/presentation/relations/relation_row.dart '
+      'RelationRow.build PopupMenuButton': Exempt(
+    '$_menuOfTextItems, each with an icon, 40 dp rows; opened, at 2x text '
+    'too, in test/features/tasks/subtask_menu_test.dart',
+  ),
   'features/tasks/presentation/rich_text/attachment_image_viewer.dart '
       'showAttachmentImage MaterialPageRoute': Swept(
     'image viewer',

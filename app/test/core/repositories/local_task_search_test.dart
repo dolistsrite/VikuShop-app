@@ -133,7 +133,8 @@ void main() {
     expect(ids(results), [63, 62, 61, 60]);
     expect([for (final p in results.projects) p.id], [5]);
     expect([for (final f in results.savedFilters) f.title], ['Cafés']);
-    expect([for (final l in results.labels) l.id], [3]);
+    // This fork (#85): a label is never a hit of its own.
+    expect(results.labels, isEmpty);
     expect(await find('CAFÉ').then(ids), [63, 62, 61, 60]);
     expect(await find('café decomposed').then(ids), [63]);
     expect(await find('café au').then(ids), [60]);
@@ -191,10 +192,12 @@ void main() {
         ..sort(),
       [52, 53, 54],
     );
-    // Only the labels' titles show for "*": no projects or saved filters.
+    // "*" finds tasks only (#84): no labels, projects or saved filters;
+    // the plain search shows no label either (#85).
     final labelsOnly = await find('*urgent');
     expect(ids(labelsOnly), [1, 54]);
-    expect(labelsOnly.labels, [urgent]);
+    expect(labelsOnly.labels, isEmpty);
+    expect(await find('urgent').then((r) => r.labels), isEmpty);
     expect(labelsOnly.savedFilters, isEmpty);
     expect(await find('*alpha').then((r) => r.projects), isEmpty);
     // A dot is plain text again.
@@ -217,8 +220,10 @@ void main() {
     final results = await find('alpha');
 
     expect([for (final p in results.projects) p.id], [2]);
-    expect(await find('urgent').then((r) => r.labels), [urgent]);
-    expect(await find('now').then((r) => r.labels), [urgent]);
+    // This fork (#85): labels are no hits of their own, by title or
+    // description.
+    expect(await find('urgent').then((r) => r.labels), isEmpty);
+    expect(await find('now').then((r) => r.labels), isEmpty);
     expect(
       await find('urgent')
           .then((r) => [for (final f in r.savedFilters) f.title]),
@@ -249,10 +254,9 @@ void main() {
           .then((r) => [for (final f in r.savedFilters) f.title]),
       ['Rich'],
     );
+    // This fork (#85): no label, by markup or text.
     expect(await find('em').then((r) => r.labels), isEmpty);
-    expect(await find('calm').then((r) => [for (final l in r.labels) l.id]), [
-      3,
-    ]);
+    expect(await find('calm').then((r) => r.labels), isEmpty);
   });
 
   test('a rebuilt index folds only the tasks whose text changed', () {

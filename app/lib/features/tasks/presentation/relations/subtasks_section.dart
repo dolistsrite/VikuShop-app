@@ -22,6 +22,7 @@ class SubtasksSection extends StatefulWidget {
     this.onDoneChanged,
     this.isReadOnly,
     this.onRemove,
+    this.actionsOf,
     this.onAdd,
     this.projectTitleOf,
     super.key,
@@ -32,6 +33,9 @@ class SubtasksSection extends StatefulWidget {
   final void Function(Task subtask, {required bool done})? onDoneChanged;
   final bool Function(Task subtask)? isReadOnly;
   final ValueChanged<Task>? onRemove;
+
+  /// This fork (#83): a subtask's ⋮ menu, in place of [onRemove]'s button.
+  final List<RelationRowAction> Function(Task subtask)? actionsOf;
 
   /// True when the subtask was added; it reports a failure itself.
   final Future<bool> Function(String title)? onAdd;
@@ -115,6 +119,7 @@ class _SubtasksSectionState extends State<SubtasksSection> {
                     leading: _doneControl(subtask),
                     onOpen: () => widget.onOpen(subtask),
                     onRemove: onRemove == null ? null : () => onRemove(subtask),
+                    actions: widget.actionsOf?.call(subtask),
                   ),
                 if (widget.onAdd != null)
                   Padding(

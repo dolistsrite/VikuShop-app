@@ -221,7 +221,14 @@ final class TaskDetailActions extends ChangeNotifier {
   /// the pane it shows on the screen beside it. On a server with the bin a
   /// queued delete can be undone from there; a task with a temporary id
   /// is said to go to the bin only as far as the server may have it.
-  Future<void> delete(TaskRepository repository, Task task) async {
+  ///
+  /// This fork (#83): a [subtask] from its row's menu goes alone; the sheet
+  /// stays and says it in its own messenger.
+  Future<void> delete(
+    TaskRepository repository,
+    Task task, {
+    bool subtask = false,
+  }) async {
     final trash = _ref.read(activeServerHasTrashProvider);
     final guest = _ref.read(activeAccountIsGuestProvider);
     final l10n = _context.l10n;
@@ -246,7 +253,7 @@ final class TaskDetailActions extends ChangeNotifier {
     });
     if (!deleted || !_context.mounted) return;
     // A done of the deleted task has nothing left to undo.
-    _handOverUndo = null;
+    if (!subtask || _undoTask?.id == task.id) _handOverUndo = null;
     // Gone while the dialog was up: a sync removed it, or its delete was
     // queued already. Nothing was deleted, so nothing is said to be.
     if (deletion == TaskDeletion.none) {
@@ -255,7 +262,9 @@ final class TaskDetailActions extends ChangeNotifier {
     }
     final place = _place();
     final ScaffoldMessengerState messenger;
-    if (place.paneDeleted case final paneDeleted?) {
+    if (subtask) {
+      messenger = _messenger.currentState ?? screenMessenger;
+    } else if (place.paneDeleted case final paneDeleted?) {
       paneDeleted(task.id);
       messenger = screenMessenger;
     } else {

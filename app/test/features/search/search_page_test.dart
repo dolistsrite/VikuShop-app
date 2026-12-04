@@ -14,7 +14,6 @@ import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_row.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tasks_screen.dart';
 import 'package:vikunja_mobile/features/search/presentation/search_page.dart';
-import 'package:vikunja_mobile/features/smart_lists/presentation/label_tasks_screen.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/smart_list_screen.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
@@ -130,8 +129,32 @@ void main() {
     }
   });
 
-  testWidgets('groups tasks, projects, saved filters and labels, open tasks '
-      'first, then by due date; archived projects stay out', (tester) async {
+  // This fork (#84, #85): a label is never a hit of its own; its tasks
+  // are.
+  testWidgets('"*reporting" and "reporting" show the tasks with the label, '
+      'never a Labels section', (tester) async {
+    await openSearch(tester);
+
+    await search(tester, '*reporting');
+
+    expect(headings(tester), [en.searchTasks]);
+    expect(taskTitles(tester), ['Quarterly report']);
+    expect(labelRow(5), findsNothing);
+
+    await search(tester, 'reporting');
+
+    expect(headings(tester), isNot(contains(en.searchLabels)));
+    expect(taskTitles(tester), contains('Quarterly report'));
+    expect(labelRow(5), findsNothing);
+
+    await search(tester, 'home');
+
+    expect(find.text(en.searchNoResultsTitle), findsOneWidget);
+  });
+
+  testWidgets('groups tasks, projects and saved filters (this fork: no '
+      'labels), open tasks first, then by due date; archived projects stay '
+      'out', (tester) async {
     await openSearch(tester);
 
     await search(tester, 'REPORT');
@@ -140,7 +163,6 @@ void main() {
       en.searchTasks,
       en.searchProjects,
       en.savedFiltersHeading,
-      en.searchLabels,
     ]);
     expect(taskTitles(tester), ['Quarterly report', 'Notes', 'Report draft']);
     expect(
@@ -159,16 +181,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Reports due'), findsOneWidget);
-    // This fork's chip above the results moves the labels below the fold.
-    await tester.dragUntilVisible(
-      labelRow(5),
-      find.descendant(
-        of: find.byType(SearchPage),
-        matching: find.byType(CustomScrollView),
-      ),
-      const Offset(0, -100),
-    );
-    expect(labelRow(5), findsOneWidget);
+    expect(labelRow(5), findsNothing);
     expect(find.text('Old report'), findsNothing);
   });
 
@@ -430,7 +443,9 @@ void main() {
 
     expect(
       tester.takeAnnouncements(),
-      contains(isAccessibilityAnnouncement(en.searchResultCount(6))),
+      // Three tasks, a project and a saved filter; this fork (#85): no
+      // label.
+      contains(isAccessibilityAnnouncement(en.searchResultCount(5))),
     );
   });
 
@@ -593,45 +608,6 @@ void main() {
 
       expect(find.byType(SmartListScreen), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Reports due'), findsOneWidget);
-    });
-
-    testWidgets("a label as its open tasks in a saved filter's scope: outside "
-        'archived projects, and favourites anywhere; back returns to the '
-        'search', (tester) async {
-      data.tasks.all = [
-        ...data.tasks.all,
-        sampleTask(
-          id: 13,
-          title: 'Old favourite report',
-          projectId: 3,
-          labels: [reporting],
-          favorite: true,
-        ),
-      ];
-      await openSearch(tester);
-      await search(tester, 'reporting');
-
-      await tester.tap(labelRow(5));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(LabelTasksScreen), findsOneWidget);
-      expect(find.widgetWithText(AppBar, 'Reporting'), findsOneWidget);
-      expect(taskTitles(tester), ['Quarterly report', 'Old favourite report']);
-
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(SearchPage), findsOneWidget);
-    });
-
-    testWidgets('a label without open tasks says so', (tester) async {
-      await openSearch(tester);
-      await search(tester, 'home');
-
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-
-      expect(find.text(en.labelTasksEmptyTitle), findsOneWidget);
-      expect(find.text(en.labelTasksEmptyBody('Home')), findsOneWidget);
     });
   });
 }

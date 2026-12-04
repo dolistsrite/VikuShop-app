@@ -2326,8 +2326,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('search with every kind of result and a label opened at '
-        '200 % in dark mode (${locale.languageCode})', (tester) async {
+    // This fork (#85): labels are no hits of their own, so no label row
+    // to open.
+    testWidgets('search with every kind of result at 200 % in dark mode '
+        '(${locale.languageCode})', (tester) async {
       useWorstCase(tester, locale);
       final data = richData();
       final label = sampleLabel(
@@ -2365,15 +2367,8 @@ void main() {
       await tester.enterText(find.byType(TextField), 'ti');
       await tester.pumpAndSettle();
       await scrollToEnd(tester, find.byType(CustomScrollView));
-      expect(find.text('A rather long label title'), findsOneWidget);
+      expect(find.text('A rather long label title'), findsNothing);
       expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('A rather long label title'));
-      await tester.pumpAndSettle();
-      await scrollToEnd(tester, find.byType(CustomScrollView));
-      expect(tester.takeException(), isNull);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'nothing like this');
       await tester.pumpAndSettle();
