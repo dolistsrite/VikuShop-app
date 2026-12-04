@@ -163,7 +163,8 @@ final class LocalTaskRepository
       );
 
   @override
-  Stream<List<Task>> watchOpenTasks() => _db.tasksDao.watchOpenTasks();
+  Stream<List<Task>> watchOpenTasks({bool topLevelOnly = false}) =>
+      _db.tasksDao.watchOpenTasks(topLevelOnly: topLevelOnly);
 
   @override
   Stream<List<Task>> watchSearchableTasks() =>

@@ -135,11 +135,19 @@ final class TasksDao extends DatabaseAccessor<AppDatabase>
 
   /// Open tasks across all projects: nearest due date first, tasks without
   /// one last, newest first within a date.
-  Stream<List<Task>> watchOpenTasks() =>
-      watchTables(_readTables, loadOpenTasks);
+  ///
+  /// This fork (#17): with [topLevelOnly], only those not nested below a
+  /// parent task of their own project, as the counts of a list leave them.
+  Stream<List<Task>> watchOpenTasks({bool topLevelOnly = false}) =>
+      watchTables(_readTables, () => loadOpenTasks(topLevelOnly: topLevelOnly));
 
-  Future<List<Task>> loadOpenTasks() =>
-      _load(where: tasks.done.equals(false) & _visible, orderBy: _byDueDate);
+  Future<List<Task>> loadOpenTasks({bool topLevelOnly = false}) => _load(
+    where:
+        tasks.done.equals(false) &
+        _visible &
+        (topLevelOnly ? _atTopLevel : const Constant(true)),
+    orderBy: _byDueDate,
+  );
 
   List<OrderingTerm> get _byDueDate => [
     OrderingTerm.asc(tasks.dueDate, nulls: NullsOrder.last),
