@@ -922,7 +922,7 @@
   "projectTasksEmptyTitle": "No open tasks",
   "projectTasksEmptyBody": "Everything in this list is done. Turn on “Show done” to see the done tasks.",
   "@projectTasksEmptyBody": {
-    "description": "Body of a project's empty state when all its tasks are done and done tasks are hidden. Show done is the name of the chip that shows them."
+    "description": "Body of a project's empty state when all its tasks are done and done tasks are hidden. The quoted words “Show done” are the name of the chip that shows them and must match the chip's label in the translation."
   },
   "projectTasksEmptyAllTitle": "No tasks",
   "projectTasksEmptyAllBody": "This list has no tasks yet.",
@@ -6013,7 +6013,7 @@
   },
   "upcomingSubtitle": "{range}, {dates} · {count, plural, =0{nothing open} one{{count} open} other{{count} open}}",
   "@upcomingSubtitle": {
-    "description": "Under Upcoming's app bar: the date range's name, its days and how many open tasks are due in it.",
+    "description": "Under Upcoming's app bar: the date range's name, its days and how many open tasks the screen lists: those due in the range and, in this app, the overdue ones and those without a due date, each task once.",
     "placeholders": {
       "range": {
         "type": "String",
@@ -9671,7 +9671,11 @@
   },
   "newTaskCompactNone": "–",
   "@newTaskCompactNone": {
-    "description": "Value of a date button in the compact new task sheet (start date, due date and priority side by side) while no date is set."
+    "description": "Value shown on a button of the compact new task sheet (start date, due date and priority side by side) while nothing is set: no date, no priority."
+  },
+  "newTaskCompactNotSet": "not set",
+  "@newTaskCompactNotSet": {
+    "description": "What screen readers say instead of the dash for the value of a button of the compact new task sheet (start date, due date or priority) while nothing is set. Read after the field's name, as in \"Due date: not set\"."
   },
   "newTaskCompactDue": "Due date",
   "@newTaskCompactDue": {

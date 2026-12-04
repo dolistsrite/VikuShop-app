@@ -289,6 +289,30 @@ void main() {
     expect(rowTitles(tester), ['Pay the bill']);
   });
 
+  testWidgets('this fork: an overdue, a dated and an undated task make a '
+      'subtitle count of 3, none of them counted twice', (tester) async {
+    data.tasks.all = [
+      sampleTask(id: 1, title: 'Pay the bill', due: DateTime(2026, 10, 12, 10)),
+      sampleTask(id: 2, title: 'Dentist', due: DateTime(2026, 10, 14, 9)),
+      sampleTask(id: 3, title: 'Someday'),
+    ];
+    usePhoneSurface(tester, logicalSize: const Size(360, 2000));
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      upcomingCountAllShown: true,
+    );
+    await openTab(tester, en.tabUpcoming);
+    await toggleMenuItem(tester, en.upcomingShowWithoutDate);
+
+    expect(
+      find.text(en.upcomingSubtitle(en.rangeNext7Days, 'Oct 13 – Oct 20', 3)),
+      findsOneWidget,
+    );
+    expect(rowTitles(tester), ['Pay the bill', 'Dentist', 'Someday']);
+  });
+
   testWidgets('a stored range opens as it was left', (tester) async {
     data.listPreferences.setUpcoming(
       const UpcomingPreferences(preset: DateRangePreset.tomorrow),

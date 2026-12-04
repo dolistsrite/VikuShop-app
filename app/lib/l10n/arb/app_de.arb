@@ -10436,6 +10436,7 @@
   "shrinkPhotosTitle": "Fotos verkleinern",
   "shrinkPhotosSubtitle": "Angehängte Fotos werden auf höchstens {pixels} Pixel verkleinert, das spart Platz auf dem Server",
   "newTaskCompactNone": "–",
+  "newTaskCompactNotSet": "nicht gesetzt",
   "newTaskCompactDue": "Fälligkeit",
   "projectSortChip": "Sortieren",
   "projectViewsChip": "Ansichten",

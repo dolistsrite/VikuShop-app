@@ -856,14 +856,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        fieldLabel(tester, 'start'),
-        '${en.taskDetailStartDate}: ${en.newTaskCompactNone}',
-      );
-      expect(
-        fieldLabel(tester, 'priority'),
-        '${en.taskDetailPriority}: ${en.newTaskCompactNone}',
-      );
+      // The dash is only for the eyes: screen readers hear "not set".
+      for (final (key, name) in [
+        ('start', en.taskDetailStartDate),
+        ('due', en.newTaskCompactDue),
+        ('priority', en.taskDetailPriority),
+      ]) {
+        expect(fieldLabel(tester, key), '$name: ${en.newTaskCompactNotSet}');
+      }
       semantics.dispose();
     });
 
@@ -877,8 +877,15 @@ void main() {
       await harness.open(tester, compact: true);
 
       expect(de.newTaskCompactNone, '\u2013');
-      expect(fieldLabel(tester, 'due'), '${de.newTaskCompactDue}: –');
-      expect(fieldLabel(tester, 'priority'), '${de.taskDetailPriority}: –');
+      expect(find.text(de.newTaskCompactNone), findsNWidgets(3));
+      expect(
+        fieldLabel(tester, 'due'),
+        '${de.newTaskCompactDue}: ${de.newTaskCompactNotSet}',
+      );
+      expect(
+        fieldLabel(tester, 'priority'),
+        '${de.taskDetailPriority}: ${de.newTaskCompactNotSet}',
+      );
       // The test font is far wider than a real one, so a cut cannot be
       // measured here; the name must be no longer than the start's, which
       // fits on the narrowest phone.

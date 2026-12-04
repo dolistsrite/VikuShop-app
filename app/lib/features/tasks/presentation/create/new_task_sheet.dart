@@ -1282,7 +1282,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                 label: l10n.taskDetailStartDate,
                 value: _compactDate(l10n, formatter, shortcuts, _start),
                 valueSemanticsLabel: _start == null
-                    ? null
+                    ? l10n.newTaskCompactNotSet
                     : formatter.semanticsLabel(_start!),
                 onPressed: () =>
                     unawaited(_chooseDate(start: true, shortcuts: shortcuts)),
@@ -1293,7 +1293,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                 label: l10n.newTaskCompactDue,
                 value: _compactDate(l10n, formatter, shortcuts, shownDue),
                 valueSemanticsLabel: shownDue == null
-                    ? null
+                    ? l10n.newTaskCompactNotSet
                     : formatter.semanticsLabel(shownDue),
                 onPressed: dueLocked
                     ? null
@@ -1315,6 +1315,11 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                     TaskPriority.fromValue(value),
                   ),
                   _ => l10n.newTaskCompactNone,
+                },
+                // The dash says nothing to a screen reader.
+                valueSemanticsLabel: switch (shownPriority) {
+                  final value? when value > 0 => null,
+                  _ => l10n.newTaskCompactNotSet,
                 },
                 onPressed: priorityLocked
                     ? null
