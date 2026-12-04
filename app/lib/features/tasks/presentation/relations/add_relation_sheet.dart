@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/overview/application/open_tasks_provider.dart';
@@ -36,19 +37,12 @@ Future<TaskRelationRef?> pickRelation(
 /// are no subtask themselves, in the relation search on a page of its own
 /// (the app's pages come without a transition); null when none is picked.
 Future<Task?> pickNewParent(BuildContext context, {required Task subtask}) =>
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<Task>(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: Text(context.l10n.subtaskMoveTitle)),
-          body: SafeArea(
-            top: false,
-            child: AddRelationSheet(
-              task: subtask,
-              initialKind: TaskRelationKind.parentTask,
-              move: true,
-            ),
-          ),
-        ),
+    showSheetPage<Task>(
+      context,
+      builder: (context) => AddRelationSheet(
+        task: subtask,
+        initialKind: TaskRelationKind.parentTask,
+        move: true,
       ),
     );
 
@@ -66,7 +60,7 @@ class AddRelationSheet extends ConsumerStatefulWidget {
 
   /// This fork (#83): picks a new parent for a subtask, which it pops: no
   /// kind to choose, only tasks without a parent of their own; the page's
-  /// app bar names it, and the search field stays at the top (#85).
+  /// title row names it, and the search field stays at the top (#85).
   final bool move;
 
   /// The kind chosen at first, else the user's default one.
@@ -147,10 +141,10 @@ class _AddRelationSheetState extends ConsumerState<AddRelationSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (move)
-          searchField
-        else
-          PickerHeader(title: l10n.taskDetailAddRelation),
+        PickerHeader(
+          title: move ? l10n.subtaskMoveTitle : l10n.taskDetailAddRelation,
+        ),
+        if (move) searchField,
         Expanded(
           child: ListView(
             controller: widget.scrollController,

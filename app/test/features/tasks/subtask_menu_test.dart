@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relations/add_relation_sheet.dart';
@@ -355,12 +356,17 @@ void main() {
       find.byType(BottomSheet, skipOffstage: false).evaluate(),
       hasLength(sheets),
     );
-    final page = find.ancestor(of: picker, matching: find.byType(Scaffold));
+    // Its title row names it, after a back arrow (a page of its own).
     expect(
-      find.descendant(
-        of: find.descendant(of: page, matching: find.byType(AppBar)),
-        matching: find.text(en.subtaskMoveTitle),
-      ),
+      find.ancestor(of: picker, matching: find.byType(SheetPageScope)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: picker, matching: find.text(en.subtaskMoveTitle)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: picker, matching: find.byType(BackButton)),
       findsOneWidget,
     );
     // The search field above the list, outside its scrolling.

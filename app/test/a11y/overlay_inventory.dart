@@ -37,6 +37,10 @@ const overlayInventory = <String, OverlayCoverage>{
       'showReadableCupertinoSheet showCupertinoSheet': Exempt(
     'the shared iOS sheet presenter; its callers are listed',
   ),
+  // This fork.
+  'app/layout/sheet_page.dart showSheetPage MaterialPageRoute': Exempt(
+    'the shared presenter of sheets as pages; its callers are listed',
+  ),
   'features/about/presentation/about_page.dart '
       'AboutPage._showLicences MaterialPageRoute': Exempt(
     "Flutter's LicensePage, whose app bars mark their titles as headers "
@@ -406,6 +410,13 @@ const overlayInventory = <String, OverlayCoverage>{
       'pickLabels showPickerSheet': Swept(
     'label picker',
   ),
+  // This fork.
+  'features/tasks/presentation/pickers/picker_sheet.dart '
+      'showPickerSheet showSheetPage': Exempt(
+    'the shared picker sheet presenter as a page; its callers are listed, '
+    'and pickers as pages are opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_test.dart',
+  ),
   'features/tasks/presentation/pickers/picker_sheet.dart '
       'showPickerSheet showReadableCupertinoSheet': Exempt(
     'the shared picker sheet presenter; its callers are listed',
@@ -440,7 +451,7 @@ const overlayInventory = <String, OverlayCoverage>{
   ),
   // This fork (#83).
   'features/tasks/presentation/relations/add_relation_sheet.dart '
-      'pickNewParent MaterialPageRoute': Exempt(
+      'pickNewParent showSheetPage': Exempt(
     "a page of pickRelation's list without its kind field, the search "
     'fixed at its top; opened, at 2x text too, in '
     'test/features/tasks/subtask_menu_test.dart',

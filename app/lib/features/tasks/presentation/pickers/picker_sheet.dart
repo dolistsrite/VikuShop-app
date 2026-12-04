@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 
 /// This fork: the padding of an outlined field at the top of a picker's list.
@@ -26,6 +27,10 @@ Future<T?> showPickerSheet<T>(
   builder,
   double? heightFactor,
 }) {
+  // This fork: a page of its own instead of a sheet.
+  if (sheetsAsPages(context)) {
+    return showSheetPage<T>(context, builder: (c) => builder(c, null));
+  }
   Widget aboveKeyboard(BuildContext context, Widget child) => Padding(
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
     child: child,
@@ -88,6 +93,11 @@ class PickerHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final label = actionLabel;
+    // This fork: on a page of its own, a back arrow unless [leading] goes
+    // back a step itself.
+    final leading =
+        this.leading ??
+        (SheetPageScope.of(context) ? const BackButton() : null);
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         leading == null ? 16 : 4,
@@ -103,7 +113,7 @@ class PickerHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ?leading,
-              Flexible(child: SheetTitle(title)),
+              Flexible(child: SheetTitle(title, withBack: false)),
             ],
           ),
           if (label != null)
