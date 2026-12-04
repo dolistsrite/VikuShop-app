@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
@@ -17,6 +18,13 @@ import 'package:vikunja_mobile/features/session/application/sign_out_controller.
 /// A Cupertino sheet on iOS, a modal bottom sheet elsewhere, over the tab
 /// bar.
 Future<void> showAccountSwitcher(BuildContext context) {
+  // This fork: a page of its own instead of a sheet.
+  if (sheetsAsPages(context)) {
+    return showSheetPage<void>(
+      context,
+      builder: (_) => const AccountSwitcherSheet(),
+    );
+  }
   switch (Theme.of(context).platform) {
     case TargetPlatform.iOS || TargetPlatform.macOS:
       return showReadableCupertinoSheet<void>(

@@ -101,6 +101,12 @@ const overlayInventory = <String, OverlayCoverage>{
     "a session's details as text rows over an End button; opened at 200 % "
     'in test/app/accessibility_smoke_test.dart',
   ),
+  // This fork.
+  'features/accounts/presentation/account_switcher_sheet.dart '
+      'showAccountSwitcher showSheetPage': Exempt(
+    'the account switcher as a page; opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_lists_test.dart',
+  ),
   'features/accounts/presentation/account_switcher_sheet.dart '
       'showAccountSwitcher showReadableCupertinoSheet': Swept(
     'account switcher',
@@ -271,8 +277,14 @@ const overlayInventory = <String, OverlayCoverage>{
     'opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
+  // This fork.
   'features/quick_add/presentation/quick_add_help_sheet.dart '
-      'showQuickAddHelp showModalBottomSheet': Exempt(
+      'showQuickAddHelp showSheetPage': Exempt(
+    'the quick-add help as a page; opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_lists_test.dart',
+  ),
+  'features/quick_add/presentation/quick_add_help_sheet.dart '
+      '_showQuickAddHelpSheet showModalBottomSheet': Exempt(
     'a scrolling text sheet; opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
@@ -379,6 +391,12 @@ const overlayInventory = <String, OverlayCoverage>{
     '$_sameAlertAsDelete; opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
+  // This fork.
+  'features/tasks/presentation/open/account_picker.dart '
+      'pickAccount showSheetPage': Exempt(
+    'the account picker for a link as a page; opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_lists_test.dart',
+  ),
   'features/tasks/presentation/open/account_picker.dart '
       'pickAccount showReadableCupertinoSheet': Exempt(
     'a list of labelled account rows for a link that names no '
@@ -424,6 +442,12 @@ const overlayInventory = <String, OverlayCoverage>{
   'features/tasks/presentation/pickers/picker_sheet.dart '
       'showPickerSheet showModalBottomSheet': Exempt(
     'the shared picker sheet presenter; its callers are listed',
+  ),
+  // This fork.
+  'features/tasks/presentation/pickers/project_picker.dart '
+      'pickProject showSheetPage': Exempt(
+    'the project picker as a page; opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_lists_test.dart',
   ),
   'features/tasks/presentation/pickers/project_picker.dart '
       'pickProject showReadableCupertinoSheet': Swept(
@@ -508,8 +532,14 @@ const overlayInventory = <String, OverlayCoverage>{
     '$_menuOfTextItems; opened at 200 % in '
     'test/app/accessibility_smoke_test.dart',
   ),
+  // This fork.
   'features/widgets/presentation/widget_configure_page.dart '
-      '_WidgetConfigurePageState._pick showModalBottomSheet': Exempt(
+      '_WidgetConfigurePageState._pick showSheetPage': Exempt(
+    'the widget choice list as a page; opened, at 200 % too, in '
+    'test/features/fork/sheet_pages_lists_test.dart',
+  ),
+  'features/widgets/presentation/widget_configure_page.dart '
+      '_WidgetConfigurePageState._pickInSheet showModalBottomSheet': Exempt(
     'a list of labelled choices like the option sheet; opened at '
     '200 % in test/app/accessibility_smoke_widgets_test.dart',
   ),

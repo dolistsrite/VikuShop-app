@@ -3,12 +3,39 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_spans.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_text_controller.dart';
 
+/// This fork: a page of its own instead of upstream's sheet
+/// ([_showQuickAddHelpSheet]).
 Future<void> showQuickAddHelp(
+  BuildContext context, {
+  required QuickAddMagicMode mode,
+  required QuickAddPrefixes prefixes,
+  required DateTime now,
+  bool guest = false,
+}) => sheetsAsPages(context)
+    ? showSheetPage<void>(
+        context,
+        builder: (_) => QuickAddHelpSheet(
+          mode: mode,
+          prefixes: prefixes,
+          now: now,
+          guest: guest,
+        ),
+      )
+    : _showQuickAddHelpSheet(
+        context,
+        mode: mode,
+        prefixes: prefixes,
+        now: now,
+        guest: guest,
+      );
+
+Future<void> _showQuickAddHelpSheet(
   BuildContext context, {
   required QuickAddMagicMode mode,
   required QuickAddPrefixes prefixes,

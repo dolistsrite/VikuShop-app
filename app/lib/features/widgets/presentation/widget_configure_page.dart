@@ -8,6 +8,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/theme/hex_color.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
@@ -236,7 +237,31 @@ class _WidgetConfigurePageState extends ConsumerState<WidgetConfigurePage> {
       ),
   ];
 
+  /// This fork: a page of its own instead of upstream's sheet
+  /// ([_pickInSheet]).
   Future<int?> _pick({
+    required String title,
+    required String empty,
+    required List<_Choice> choices,
+    required int? selectedId,
+  }) => sheetsAsPages(context)
+      ? showSheetPage<int>(
+          context,
+          builder: (_) => _ChoiceList(
+            title: title,
+            empty: empty,
+            choices: choices,
+            selectedId: selectedId,
+          ),
+        )
+      : _pickInSheet(
+          title: title,
+          empty: empty,
+          choices: choices,
+          selectedId: selectedId,
+        );
+
+  Future<int?> _pickInSheet({
     required String title,
     required String empty,
     required List<_Choice> choices,
@@ -581,14 +606,14 @@ class _ChoiceList extends StatelessWidget {
     required this.empty,
     required this.choices,
     required this.selectedId,
-    required this.scrollController,
+    this.scrollController,
   });
 
   final String title;
   final String empty;
   final List<_Choice> choices;
   final int? selectedId;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {

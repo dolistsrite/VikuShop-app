@@ -59,12 +59,14 @@ final class WidgetPagesHarness {
     WidgetTester tester, {
     String? location,
     List<Override> overrides = const [],
+    bool sheetsAsPages = false,
   }) async {
     await pumpSignedInApp(
       tester,
       sync: data,
       now: widgetsNow,
       overrides: [...this.overrides, ...overrides],
+      sheetsAsPages: sheetsAsPages,
     );
     if (location != null) {
       unawaited(routerOf(tester).push(location));

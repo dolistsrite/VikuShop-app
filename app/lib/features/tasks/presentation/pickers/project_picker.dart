@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
@@ -18,6 +19,13 @@ Future<Project?> pickProject(
   required int? selectedId,
 }) {
   final rows = selectableProjects(writableProjects(projects));
+  // This fork: a page of its own instead of a sheet.
+  if (sheetsAsPages(context)) {
+    return showSheetPage<Project>(
+      context,
+      builder: (_) => _ProjectList(rows: rows, selectedId: selectedId),
+    );
+  }
   switch (Theme.of(context).platform) {
     case TargetPlatform.iOS || TargetPlatform.macOS:
       return showReadableCupertinoSheet<Project>(
@@ -61,12 +69,12 @@ class _ProjectList extends StatelessWidget {
   const new({
     required this.rows,
     required this.selectedId,
-    required this.scrollController,
+    this.scrollController,
   });
 
   final List<ProjectTreeRow> rows;
   final int? selectedId;
-  final ScrollController scrollController;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {

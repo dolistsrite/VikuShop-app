@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
+import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/account_tile.dart';
@@ -15,6 +16,14 @@ Future<String?> pickAccount(
   String? title,
   String? body,
 }) {
+  // This fork: a page of its own instead of a sheet.
+  if (sheetsAsPages(context)) {
+    return showSheetPage<String>(
+      context,
+      builder: (_) =>
+          AccountPickerSheet(accounts: accounts, title: title, body: body),
+    );
+  }
   switch (Theme.of(context).platform) {
     case TargetPlatform.iOS || TargetPlatform.macOS:
       return showReadableCupertinoSheet<String>(
