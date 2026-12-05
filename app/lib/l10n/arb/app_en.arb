@@ -6663,7 +6663,7 @@
   },
   "labelsColour": "Color",
   "labelsCustomColour": "Custom color",
-  "labelsCustomColourHelper": "Six hex digits, like 1973ff",
+  "labelsCustomColourHelper": "Six hex digits, like #1973ff",
   "labelsCustomColourInvalid": "Enter three or six hex digits.",
   "labelsDescription": "Description",
   "labelsNoDescription": "No description",

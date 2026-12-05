@@ -6549,7 +6549,7 @@
   },
   "labelsColour": "Farbe",
   "labelsCustomColour": "Eigene Farbe",
-  "labelsCustomColourHelper": "Sechs Hex-Ziffern, etwa 1973ff",
+  "labelsCustomColourHelper": "Sechs Hex-Ziffern, etwa #1973ff",
   "labelsCustomColourInvalid": "Gib drei oder sechs Hex-Ziffern ein.",
   "labelsDescription": "Beschreibung",
   "labelsNoDescription": "Keine Beschreibung",
