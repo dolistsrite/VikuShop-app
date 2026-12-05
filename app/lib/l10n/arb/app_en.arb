@@ -10729,7 +10729,7 @@
   "@notificationChannelNotificationsDescriptionFork": {"description": "Description of the Android notification channel in this fork, which has no reminders (replaces notificationChannelRemindersDescription)."},
   "privacyAppLockNoDoneFork": "While the app lock is on, notifications offer no Done, so no task is marked done without unlocking. Snooze still works.",
   "@privacyAppLockNoDoneFork": {"description": "Android only, while the app lock is on, in this fork, which has no reminders (replaces privacyAppLockNoDone): info line under the app lock switch on the privacy page and in the notification settings. Done and Snooze are the actions of these notifications (notificationActionDone, notificationActionSnooze10Minutes)."},
-  "quickAddHelpDateKindsFork": "A date on its own is the start date. Put S (start), D (due) or E (end) right before it. A date has two separators, like 9.12. or 9/12/26; 1.5 or 3/4 is no date:",
+  "quickAddHelpDateKindsFork": "A date on its own is the start date. Put S (start), D (due) or E (end) right before it. A date has two separators, like 9.12. (the trailing dot counts) or 9/12/26; 1.5 or 3/4 is no date:",
   "@quickAddHelpDateKindsFork": {"description": "In the Quick Add help of this fork, which reads a date as the start date unless S, D or E stands before it (replaces nothing; shown under the dates)."},
   "quickAddStartLabelFork": "Start {date} · {relative}",
   "@quickAddStartLabelFork": {"description": "Start date chip in the Quick Add preview of this fork; date is the date, for example Tue, Oct 13, and relative is how far away it is.", "placeholders": {"date": {"type": "String", "example": "Tue, Oct 13"}, "relative": {"type": "String", "example": "in 21 hours"}}},

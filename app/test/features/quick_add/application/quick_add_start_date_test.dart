@@ -189,6 +189,11 @@ void main() {
       'Tabletten D3/4',
       'Tabletten S9.12',
       'Wurst D1.5kg',
+      'Preis 2.99.',
+      'Milch 1.50.',
+      'Milch 32.12.',
+      'Milch 9.13.',
+      'Milch 0.5.',
     ]) {
       final plan = service().plan(line);
       expect(plan.title, line, reason: line);
@@ -218,6 +223,29 @@ void main() {
     final marked = service().plan('Milch E9/12/26');
     expect(marked.endDate, endOf(9).toUtc());
     expect(marked.title, 'Milch');
+  });
+
+  test('day 31 and month 12 are the last real ones', () {
+    final plan = service().plan('Milch 31.12.');
+
+    expect(plan.startDate, DateTime(2026, 12, 31).toUtc());
+    expect(plan.title, 'Milch');
+  });
+
+  test('a version of three numbers is a date by the rule', () {
+    // Documented, not wished: 18.2.10 is 18 February 2010.
+    final plan = service().plan('iOS 18.2.10');
+
+    expect(plan.startDate, DateTime(2010, 2, 18).toUtc());
+    expect(plan.title, 'iOS');
+  });
+
+  test('a year first date with slashes reads like the one with dashes', () {
+    for (final line in ['Milch 2026/12/09', 'Milch 2026-12-09']) {
+      final plan = service().plan(line);
+      expect(plan.startDate, day(9).toUtc(), reason: line);
+      expect(plan.title, 'Milch', reason: line);
+    }
   });
 
   test('the date is marked as typed, with slashes too', () {

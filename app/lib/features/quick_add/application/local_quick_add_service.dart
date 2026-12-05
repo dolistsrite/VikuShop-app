@@ -211,10 +211,17 @@ final class LocalQuickAddService implements QuickAddService {
             digits(first, [1, 2]) &&
             digits(second, [1, 2]) &&
             digits(third, [2, 4]);
-        if (dotted || yearFirst) return match[0]!;
-        if (dayFirst) {
-          return '$marker$first.$second.$third';
+        bool inRange(String part, int max) {
+          final number = int.parse(part);
+          return number >= 1 && number <= max;
         }
+
+        // Day 1 to 31 and month 1 to 12: `2.99.` and `1.50.` are prices.
+        final real = yearFirst
+            ? inRange(second, 12) && inRange(third, 31)
+            : inRange(first, 31) && inRange(second, 12);
+        if (real && (dotted || yearFirst)) return match[0]!;
+        if (real && dayFirst) return '$marker$first.$second.$third';
         final hidden = switch (separator) {
           '.' => _hiddenDot,
           '/' => _hiddenSlash,
