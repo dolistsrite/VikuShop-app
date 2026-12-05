@@ -57,7 +57,11 @@ void main() {
   }) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeAccountIdProvider.overrideWithValue(null)],
+        overrides: [
+          activeAccountIdProvider.overrideWithValue(null),
+          // This fork draws a priority as chevrons without its name.
+          priorityChevronsProvider.overrideWithValue(false),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

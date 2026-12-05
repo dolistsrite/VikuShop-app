@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
@@ -32,9 +33,17 @@ Color urgentPriorityColor(BuildContext context, {bool text = false}) {
 
 const _urgentOrange = Color(0xFFEF6C00);
 
+/// This fork: a priority is drawn as chevrons alone, without its name:
+/// low one down in grey, medium one up in the text colour, high two up in
+/// amber, urgent three up in orange, do now four up in red. On in the
+/// app; the upstream tests switch it off (test/helpers/pump_app.dart,
+/// appOverrides) and get the flag and the name.
+final priorityChevronsProvider = Provider<bool>((_) => true);
+
 /// A priority as a flag and its name: urgent and up with a flag in
 /// [urgentPriorityColor], high with an amber flag, lower ones muted.
-class PriorityFlag extends StatelessWidget {
+/// This fork: see [priorityChevronsProvider].
+class PriorityFlag extends ConsumerWidget {
   const new({required this.priority, super.key});
 
   final TaskPriority priority;
@@ -47,10 +56,13 @@ class PriorityFlag extends StatelessWidget {
       task.priority.value >= minimumPriority;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    if (ref.watch(priorityChevronsProvider)) {
+      return PriorityChevrons(priority: priority);
+    }
     final (
       IconData icon,
       Color iconColor,
@@ -79,6 +91,104 @@ class PriorityFlag extends StatelessWidget {
       ),
     );
   }
+}
+
+/// This fork: the chevrons of a priority, 15 dp high, the stroke 2 dp with
+/// round ends; the Semantics label has its name.
+class PriorityChevrons extends StatelessWidget {
+  const new({required this.priority, super.key});
+
+  final TaskPriority priority;
+
+  /// How many chevrons, and whether they point up; an unset priority has
+  /// none (the table draws a dash for it).
+  static (int count, bool up) shapeOf(TaskPriority priority) =>
+      switch (priority.value) {
+        >= 5 => (4, true),
+        4 => (3, true),
+        3 => (2, true),
+        2 => (1, true),
+        1 => (1, false),
+        _ => (0, true),
+      };
+
+  static Color colorOf(BuildContext context, TaskPriority priority) {
+    final colors = Theme.of(context).colorScheme;
+    return switch (priority.value) {
+      // Dark: a saturated red; the scheme's error is a pale salmon there.
+      >= 5 =>
+        Theme.of(context).brightness == Brightness.dark
+            ? legibleIn(context, const Color(0xFFFF5252), minContrast: 4.5)
+            : legibleIn(context, colors.error),
+      4 => urgentPriorityColor(context),
+      3 => legibleIn(context, HighlightColors.of(context).highlight),
+      2 => colors.onSurface,
+      _ => colors.onSurfaceVariant,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (count, up) = shapeOf(priority);
+    return Semantics(
+      label: context.l10n.prioritySemantics(
+        priorityLabel(context.l10n, priority),
+      ),
+      excludeSemantics: true,
+      child: CustomPaint(
+        size: const Size(12, 15),
+        painter: _ChevronPainter(
+          count: count,
+          up: up,
+          color: colorOf(context, priority),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  const new({required this.count, required this.up, required this.color});
+
+  final int count;
+  final bool up;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = count > 3 ? 1.75 : 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (count == 0) {
+      final y = size.height / 2;
+      canvas.drawLine(Offset(1, y), Offset(size.width - 1, y), paint);
+      return;
+    }
+    // Four, for do now, stand closer, in the same 15 dp.
+    final tight = count > 3;
+    const half = 5.0;
+    final rise = tight ? 3.0 : 4.0;
+    final step = tight ? 3.3 : 4.5;
+    final span = rise + (count - 1) * step;
+    final top = (size.height - span) / 2;
+    // The stroke's left edge on the box's, flush with the title's text.
+    final cx = size.width / 2;
+    for (var i = 0; i < count; i++) {
+      final y = top + i * step;
+      final path = Path()
+        ..moveTo(cx - half, up ? y + rise : y)
+        ..lineTo(cx, up ? y : y + rise)
+        ..lineTo(cx + half, up ? y + rise : y);
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter old) =>
+      old.count != count || old.up != up || old.color != color;
 }
 
 /// The Table view's priority: every value, Unset and a done task's
