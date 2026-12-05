@@ -115,7 +115,11 @@ class PriorityChevrons extends StatelessWidget {
   static Color colorOf(BuildContext context, TaskPriority priority) {
     final colors = Theme.of(context).colorScheme;
     return switch (priority.value) {
-      >= 5 => legibleIn(context, colors.error),
+      // Dark: a saturated red; the scheme's error is a pale salmon there.
+      >= 5 =>
+        Theme.of(context).brightness == Brightness.dark
+            ? legibleIn(context, const Color(0xFFFF5252), minContrast: 4.5)
+            : legibleIn(context, colors.error),
       4 => urgentPriorityColor(context),
       3 => legibleIn(context, HighlightColors.of(context).highlight),
       2 => colors.onSurface,
@@ -132,7 +136,7 @@ class PriorityChevrons extends StatelessWidget {
       ),
       excludeSemantics: true,
       child: CustomPaint(
-        size: const Size(14, 15),
+        size: const Size(12, 15),
         painter: _ChevronPainter(
           count: count,
           up: up,
@@ -155,21 +159,22 @@ class _ChevronPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = count > 3 ? 1.75 : 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     if (count == 0) {
       final y = size.height / 2;
-      canvas.drawLine(Offset(3, y), Offset(size.width - 3, y), paint);
+      canvas.drawLine(Offset(1, y), Offset(size.width - 1, y), paint);
       return;
     }
     // Four, for do now, stand closer, in the same 15 dp.
     final tight = count > 3;
-    final half = tight ? 4.5 : 5.0;
+    const half = 5.0;
     final rise = tight ? 3.0 : 4.0;
     final step = tight ? 3.3 : 4.5;
     final span = rise + (count - 1) * step;
     final top = (size.height - span) / 2;
+    // The stroke's left edge on the box's, flush with the title's text.
     final cx = size.width / 2;
     for (var i = 0; i < count; i++) {
       final y = top + i * step;

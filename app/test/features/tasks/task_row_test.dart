@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide RepeatMode;
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
+import 'package:vikunja_mobile/app/theme/legible_color.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
@@ -236,6 +237,45 @@ void main() {
         semantics.dispose();
       });
     }
+
+    testWidgets('do now is a saturated red in dark, legible, redder than '
+        'urgent; unset reads as unset', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                PriorityChevrons(priority: TaskPriority.doNow),
+                PriorityChevrons(priority: TaskPriority.unset),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(Scaffold));
+      final red = PriorityChevrons.colorOf(context, TaskPriority.doNow);
+      final surface = Theme.of(context).scaffoldBackgroundColor;
+      expect(contrastRatio(red, surface), greaterThanOrEqualTo(4.5));
+      expect(HSLColor.fromColor(red).saturation, greaterThan(0.7));
+      expect(
+        HSLColor.fromColor(red).saturation,
+        greaterThan(
+          HSLColor.fromColor(
+            PriorityChevrons.colorOf(context, TaskPriority.medium),
+          ).saturation,
+        ),
+      );
+      expect(
+        find.bySemanticsLabel(en.prioritySemantics(en.priorityUnset)),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
 
     testWidgets('none under the minimum priority', (tester) async {
       await pumpRow(
