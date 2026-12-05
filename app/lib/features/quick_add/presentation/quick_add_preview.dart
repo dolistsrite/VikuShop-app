@@ -289,6 +289,10 @@ class QuickAddPreview extends ConsumerWidget {
           formatter.taskSemanticsLabel(due) ?? date,
           relative,
         ),
+        (true, TaskDateKind.due) => l10n.quickAddDueSemanticsFork(
+          formatter.taskSemanticsLabel(due) ?? date,
+          relative,
+        ),
         _ => l10n.quickAddDueSemantics(
           formatter.taskSemanticsLabel(due) ?? date,
           relative,

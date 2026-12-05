@@ -99,6 +99,61 @@ void main() {
     expect(plan.dueDate, isNull);
   });
 
+  test('words that only look like a marker keep their title', () {
+    for (final line in ['Vitamin D3.', 'Galaxy S24.', 'E10.', 'D3 may']) {
+      final plan = service().plan(line);
+      expect(plan.title, line, reason: line);
+      expect(plan.startDate, isNull, reason: line);
+      expect(plan.dueDate, isNull, reason: line);
+      expect(plan.endDate, isNull, reason: line);
+    }
+  });
+
+  test('a time or a weekday word is no marker, the date is the start', () {
+    for (final (line, title) in [
+      ('Milch Sat 3pm', 'Milch'),
+      ('Eat 5pm', 'Eat'),
+      ('Dat 9:00', 'Dat'),
+      ('Sam 17.12.', 'Sam'),
+      ('Dam 5.12.', 'Dam'),
+    ]) {
+      final plan = service().plan(line);
+      expect(plan.dateKind, TaskDateKind.start, reason: line);
+      expect(plan.dueDate, isNull, reason: line);
+      expect(plan.endDate, isNull, reason: line);
+      expect(plan.title, startsWith(title), reason: line);
+    }
+    expect(service().plan('Sam 17.12.').title, 'Sam');
+    expect(service().plan('Sam 17.12.').startDate, day(17).toUtc());
+    expect(
+      service(dateOnly: false).plan('Milch Sat at 3pm').startDate,
+      DateTime(2026, 10, 17, 15).toUtc(),
+    );
+  });
+
+  test('an ordinal alone is the start date, no marker is read', () {
+    final plan = service().plan('Eis 5th');
+
+    expect(plan.title, 'Eis');
+    expect(plan.dateKind, TaskDateKind.start);
+    expect(plan.endDate, isNull);
+  });
+
+  test('"in N units" after a letter is no marker', () {
+    for (final line in ['Ein 2 days', 'Sin 3 hours']) {
+      final plan = service().plan(line);
+      expect(plan.dueDate, isNull, reason: line);
+      expect(plan.endDate, isNull, reason: line);
+    }
+  });
+
+  test('a marker before a weekday works', () {
+    final plan = service().plan('Milch Dfriday');
+
+    expect(plan.dueDate, DateTime(2026, 10, 16, 23, 59).toUtc());
+    expect(plan.title, 'Milch');
+  });
+
   test('the marker is part of the date phrase for the colour marks', () {
     final plan = service().plan('Milch S9.12.2026');
 

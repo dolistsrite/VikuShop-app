@@ -159,10 +159,15 @@ final class LocalQuickAddService implements QuickAddService {
     return (plain, TaskDateKind.start);
   }
 
-  // A marker letter alone in front of a word or number; the parse decides
-  // whether a date follows.
+  // A marker letter alone in front of a date that names its day: day and
+  // month in digits (`9.12.`, `9/12`, `2026-12-09`), today, tomorrow,
+  // tonight or a weekday. No bare day (`D3.`), no time (`Sat 3pm`) and no
+  // `in 2 days`, which words like `Eis`, `Ein` or `Sam` would give. Only
+  // these candidates are parsed again.
   static final _dateMarker = RegExp(
-    r'(?<![^\s])([sde])(?=[\p{L}\p{N}])',
+    r'(?<![^\s])([sde])(?=(?:\d{1,4}[./-]\d{1,2}'
+    '|(?:today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday'
+    r'|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?![\p{L}\p{N}])))',
     caseSensitive: false,
     unicode: true,
   );
