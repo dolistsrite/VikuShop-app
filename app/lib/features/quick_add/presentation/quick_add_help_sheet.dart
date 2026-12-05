@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/app/layout/readable_sheet.dart';
 import 'package:vikunja_mobile/app/layout/sheet_page.dart';
 import 'package:vikunja_mobile/app/theme/app_theme.dart';
 import 'package:vikunja_mobile/app/widgets/sheet_title.dart';
+import 'package:vikunja_mobile/core/settings/quick_add_start_date.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_spans.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_text_controller.dart';
@@ -110,6 +111,14 @@ List<String> _dateExamples(DateTime now) {
     'in two weeks',
     'in 30 minutes',
   ];
+}
+
+/// This fork (#143): a start, due and end date marked by its letter.
+List<String> _dateKindExamples(DateTime now) {
+  final date = DateTime(now.year, now.month + 1, 27);
+  final mm = '${date.month}'.padLeft(2, '0');
+  final yy = '${date.year}'.substring(2);
+  return ['S27.$mm.', 'D27.$mm.$yy', 'E27.$mm.${date.year}', 'Dtomorrow'];
 }
 
 const _timeExamples = ['at 15:00', 'at 3pm', '@ 9am'];
@@ -222,6 +231,11 @@ class QuickAddHelpSheet extends StatelessWidget {
             Text(l10n.quickAddHelpEnglish),
             Text(l10n.quickAddHelpDatesBody),
             _Examples(_dateExamples(now)),
+            // This fork (#143): S, D or E before a date.
+            if (quickAddStartDateIn(context)) ...[
+              Text(l10n.quickAddHelpDateKindsFork),
+              _Examples(_dateKindExamples(now)),
+            ],
             Text(l10n.quickAddHelpTimesBody),
             const _Examples(_timeExamples),
           ],

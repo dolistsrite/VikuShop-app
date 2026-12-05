@@ -5,6 +5,7 @@ import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/app/theme/hex_color.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
+import 'package:vikunja_mobile/core/settings/quick_add_start_date.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/common/presentation/initials_avatar.dart';
 import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
@@ -118,6 +119,11 @@ class QuickAddPreview extends ConsumerWidget {
       if (plan.dueDate case final due?
           when plan.dueDateFromText || !dueFromSheet)
         _dueChip(context, due, formatter),
+      // This fork (#143): a start or end date of the line.
+      if (plan.otherDateFromText)
+        if (plan.dateKind == TaskDateKind.start ? plan.startDate : plan.endDate
+            case final date?)
+          _dueChip(context, date, formatter, kind: plan.dateKind),
       if (plan.repeat case final repeat?)
         if (describeQuickAddRepeat(l10n, repeat) case final text?)
           _PartChip(
@@ -252,9 +258,12 @@ class QuickAddPreview extends ConsumerWidget {
   Widget _dueChip(
     BuildContext context,
     DateTime due,
-    MomentFormatter formatter,
-  ) {
+    MomentFormatter formatter, {
+    TaskDateKind kind = TaskDateKind.due,
+  }) {
     final l10n = context.l10n;
+    // This fork (#143): the chip names what the date sets.
+    final named = quickAddStartDateIn(context);
     final (date, relative) = describeQuickAddDue(
       context,
       due,
@@ -264,12 +273,32 @@ class QuickAddPreview extends ConsumerWidget {
     return _PartChip(
       kind: MagicSpanKind.date,
       icon: const Icon(Icons.calendar_today_outlined),
-      label: l10n.quickAddDueLabel(date, relative),
-      semanticsLabel: l10n.quickAddDueSemantics(
-        formatter.taskSemanticsLabel(due) ?? date,
-        relative,
-      ),
-      onRemove: plan.dueDateFromText
+      label: !named
+          ? l10n.quickAddDueLabel(date, relative)
+          : switch (kind) {
+              TaskDateKind.start => l10n.quickAddStartLabelFork(date, relative),
+              TaskDateKind.end => l10n.quickAddEndLabelFork(date, relative),
+              TaskDateKind.due => l10n.quickAddDueLabelFork(date, relative),
+            },
+      semanticsLabel: switch ((named, kind)) {
+        (true, TaskDateKind.start) => l10n.quickAddStartSemanticsFork(
+          formatter.taskSemanticsLabel(due) ?? date,
+          relative,
+        ),
+        (true, TaskDateKind.end) => l10n.quickAddEndSemanticsFork(
+          formatter.taskSemanticsLabel(due) ?? date,
+          relative,
+        ),
+        (true, TaskDateKind.due) => l10n.quickAddDueSemanticsFork(
+          formatter.taskSemanticsLabel(due) ?? date,
+          relative,
+        ),
+        _ => l10n.quickAddDueSemantics(
+          formatter.taskSemanticsLabel(due) ?? date,
+          relative,
+        ),
+      },
+      onRemove: plan.dueDateFromText || plan.otherDateFromText
           ? () => onRemove(MagicSpanKind.date)
           : null,
     );

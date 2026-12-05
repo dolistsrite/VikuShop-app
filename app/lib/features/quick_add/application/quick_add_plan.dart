@@ -20,6 +20,9 @@ final class QuickAddPlan {
     this.assignees = const [],
     this.unresolvedAssignees = const [],
     this.dueDate,
+    this.startDate,
+    this.endDate,
+    this.dateKind = TaskDateKind.due,
     this.repeat,
     this.priority,
     this.reminders = const [],
@@ -63,6 +66,14 @@ final class QuickAddPlan {
   /// UTC: the date phrase's, else the fallback due date, else today at the
   /// default time when the line repeats; what submit gives the task.
   final DateTime? dueDate;
+
+  /// This fork (#143): UTC, the date phrase's when it is a start date or
+  /// an end date, which [dueDate] then leaves to the fallback.
+  final DateTime? startDate;
+  final DateTime? endDate;
+
+  /// This fork (#143): what the line's date phrase sets.
+  final TaskDateKind dateKind;
   final QuickAddRepeat? repeat;
   final int? priority;
 
@@ -74,7 +85,12 @@ final class QuickAddPlan {
   final bool magicOnly;
 
   /// Whether [dueDate] comes from a date phrase of the line.
-  bool get dueDateFromText => !magicOnly && parsed.date != null;
+  bool get dueDateFromText =>
+      !magicOnly && parsed.date != null && dateKind == TaskDateKind.due;
+
+  /// This fork (#143): [startDate] or [endDate] comes from the line.
+  bool get otherDateFromText =>
+      !magicOnly && parsed.date != null && dateKind != TaskDateKind.due;
 
   /// Whether [priority] comes from the line's own priority.
   bool get priorityFromText => !magicOnly && parsed.priority != null;

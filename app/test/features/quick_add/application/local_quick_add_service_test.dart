@@ -66,6 +66,7 @@ void main() {
     bool guest = false,
     bool dateOnly = false,
     bool remindersHidden = false,
+    bool startDates = false,
     QuickAddGrammar grammar = fakeGrammar,
   }) => LocalQuickAddService(
     snapshot: QuickAddSnapshot(
@@ -81,6 +82,7 @@ void main() {
     guest: guest,
     dateOnly: dateOnly,
     remindersHidden: remindersHidden,
+    startDates: startDates,
     grammar: grammar,
     random: ZeroRandom(),
   );
