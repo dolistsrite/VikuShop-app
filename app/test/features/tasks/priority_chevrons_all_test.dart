@@ -16,6 +16,11 @@ import '../quick_add/presentation/composer_harness.dart';
 /// This fork (#150): a priority is chevrons everywhere, not a flag.
 void main() {
   Finder chevrons() => find.byType(PriorityChevrons);
+  Finder pseudo() => find.byWidgetPredicate(
+    (widget) =>
+        widget is Icon && widget.icon?.fontFamily == 'PriorityFieldIcon',
+    skipOffstage: false,
+  );
 
   group('new task form', () {
     late ComposerHarness harness;
@@ -43,6 +48,7 @@ void main() {
       );
       expect(find.descendant(of: field(), matching: chevrons()), findsNothing);
 
+      expect(pseudo(), findsNothing);
       await typeLine(tester, 'Milk !4');
       expect(
         find.descendant(of: field(), matching: chevrons()),
@@ -121,6 +127,7 @@ void main() {
 
       final sheet = find.byType(TaskDetailSheet);
       Finder inSheet(Finder f) => find.descendant(of: sheet, matching: f);
+      expect(pseudo(), findsNothing);
       expect(inSheet(find.byIcon(Icons.flag_outlined)), findsNothing);
       expect(inSheet(find.byType(FieldIcon)), findsWidgets);
       expect(inSheet(chevrons()), findsOneWidget);

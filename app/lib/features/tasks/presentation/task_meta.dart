@@ -244,7 +244,8 @@ class FieldIcon extends StatelessWidget {
     }
     final theme = IconTheme.of(context);
     final side = size ?? theme.size ?? 24;
-    final scale = side / 20;
+    // The chevrons' 2 dp stroke meets the Material icons' at 24 dp.
+    final scale = side / 24;
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: side,
@@ -271,7 +272,7 @@ class FieldIcon extends StatelessWidget {
 /// name, for a choice of the levels, Unset with a dash; null while
 /// [priorityChevronsProvider] is off, where the name stands alone.
 Widget? priorityOptionLeading(BuildContext context, TaskPriority priority) =>
-    ProviderScope.containerOf(context).read(priorityChevronsProvider)
+    priorityChevronsOn(context)
     ? SizedBox(
         width: 24,
         child: Center(child: PriorityChevrons(priority: priority)),
@@ -687,7 +688,7 @@ class _MetaItem extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       ExcludeSemantics(
-        child: Icon(icon, size: metaIconSize(context), color: iconColor),
+        child: FieldIcon(icon, size: metaIconSize(context), color: iconColor),
       ),
       const SizedBox(width: 4),
       Flexible(child: child),
