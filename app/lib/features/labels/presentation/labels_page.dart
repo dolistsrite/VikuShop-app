@@ -179,9 +179,7 @@ class _LabelsPageState extends ConsumerState<LabelsPage>
       enabled: !busy,
       pending: pending.contains(label.id),
       deletable: !offline || pending.contains(label.id),
-      // This fork: one's own label opens its form, as the first thing to
-      // do with it; another person's, which cannot be edited, its tasks.
-      onTap: () => mine ? unawaited(_edit(label)) : _openTasks(label),
+      onTap: () => _openTasks(label),
       onAction: (action) => _onAction(label, action),
     );
 
