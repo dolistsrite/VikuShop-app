@@ -118,10 +118,17 @@ void main() {
     expect(find.text(en.tabAccount), findsAtLeast(1));
     expect(find.text('AE'), findsOneWidget);
     expect(find.text('Alice Example'), findsOneWidget);
+    // This fork: the username and the server each on a line of their own.
+    final username = find.text('@alice');
+    final server = find.text('tasks.example.org');
+    expect(username, findsOneWidget);
+    expect(server, findsOneWidget);
     expect(
-      find.text(en.accountSubtitle('alice', 'tasks.example.org')),
-      findsOneWidget,
+      tester.getTopLeft(server).dy,
+      greaterThan(tester.getBottomLeft(username).dy - 1),
     );
+    expect(tester.widget<Text>(username).overflow, TextOverflow.ellipsis);
+    expect(tester.widget<Text>(server).maxLines, 1);
     expect(find.byType(ReauthBanner), findsNothing);
     await scrollTo(tester, find.text(en.overviewVikunjaVersion('2.7.0')));
     expect(find.text(en.accountServerHeading), findsOneWidget);
@@ -242,7 +249,8 @@ void main() {
       isSemantics(
         label:
             'Alice Example\n'
-            '${en.accountSubtitle('alice', 'tasks.example.org')}',
+            '@alice\n'
+            'tasks.example.org',
         isHeader: true,
         isButton: true,
         hasTapAction: true,

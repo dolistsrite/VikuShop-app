@@ -25,6 +25,15 @@ class AccountHeader extends StatelessWidget {
     final host = displayHost(entry.connection.rootUri);
     final avatar = AccountAvatar(entry: entry, radius: 28);
 
+    Widget subtitle(String text) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: colors.onSurfaceVariant,
+      ),
+    );
+
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,16 +42,16 @@ class AccountHeader extends StatelessWidget {
           headingLevel: 2,
           child: Text(accountTitle(account), style: theme.textTheme.titleLarge),
         ),
-        Text(
-          account.isLinkShare
-              ? l10n.guestAccountSubtitle(host)
-              : account.displayName == account.username
-              ? host
-              : l10n.accountSubtitle(account.username, host),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
+        // This fork: the username and the server each get a line of their
+        // own, cut with an ellipsis, instead of one that wraps at the dot.
+        if (account.isLinkShare)
+          subtitle(l10n.guestAccountSubtitle(host))
+        else if (account.displayName == account.username)
+          subtitle(host)
+        else ...[
+          subtitle('@${account.username}'),
+          subtitle(host),
+        ],
       ],
     );
     if (account.isLinkShare) {
