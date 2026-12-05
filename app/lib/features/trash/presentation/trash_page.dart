@@ -527,14 +527,21 @@ class _TrashTab extends StatelessWidget {
                   if (notice != null)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        padding: const EdgeInsets.fromLTRB(
+                          listCardEdge,
+                          0,
+                          listCardEdge,
+                          8,
+                        ),
                         child: notice,
                       ),
                     ),
                   if (items == null && failure != null && notice == null)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: listCardEdge,
+                        ),
                         child: _FailureCard(
                           error: failure,
                           stale: false,
@@ -620,7 +627,7 @@ class _EmptyBinHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(listCardEdge, 0, listCardEdge, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -634,7 +641,12 @@ class _EmptyBinHeader extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               onPressed: onEmpty,
-              style: TextButton.styleFrom(foregroundColor: colors.error),
+              // This fork: no inner padding at the end, the label ends on the
+              // cards' edge.
+              style: TextButton.styleFrom(
+                foregroundColor: colors.error,
+                padding: const EdgeInsetsDirectional.only(start: 12),
+              ),
               icon: emptying
                   ? SizedBox.square(
                       dimension: 18,

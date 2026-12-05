@@ -98,7 +98,9 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
     final people = _people(tasks);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(listCardEdge, 8, listCardEdge, 4),
+      // This fork: no side padding, the list's notice sliver already keeps the
+      // cards' edge.
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
       child: Row(
         spacing: 8,
         children: [

@@ -15,6 +15,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.automaticallyImplyLeading = true,
     this.excludeHeaderSemantics = false,
+    this.titleSpacing,
     this.backgroundColor,
     this.foregroundColor,
     super.key,
@@ -36,6 +37,10 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// As [AppBar.excludeHeaderSemantics], for a title that is no heading.
   final bool excludeHeaderSemantics;
 
+  /// The space before [title] where no button comes before it; by default
+  /// the cards' edge, for pages of cards, a form's 16 for pages of fields.
+  final double? titleSpacing;
+
   @override
   Size get preferredSize =>
       Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
@@ -48,7 +53,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
     final hasLeading =
         leading != null ||
         (automaticallyImplyLeading && _impliedLeading(context) != null);
-    final titleSpacing = hasLeading ? null : listCardEdge;
+    final spacing = hasLeading ? null : (titleSpacing ?? listCardEdge);
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = ReadableWidth.insetFor(
@@ -61,7 +66,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
             automaticallyImplyLeading: automaticallyImplyLeading,
             leading: this.leading,
             title: title,
-            titleSpacing: titleSpacing,
+            titleSpacing: spacing,
             actions: actions,
             bottom: bottom,
             excludeHeaderSemantics: excludeHeaderSemantics,
@@ -83,7 +88,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: leading == null ? null : Center(child: leading),
           ),
           title: title,
-          titleSpacing: titleSpacing,
+          titleSpacing: spacing,
           actions: actions,
           actionsPadding: EdgeInsetsDirectional.only(end: inset),
           bottom: bottom,

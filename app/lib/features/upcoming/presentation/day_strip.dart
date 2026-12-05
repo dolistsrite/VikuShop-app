@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/readable_width.dart';
 
 /// The range's days side by side, each with its weekday, its number and a
 /// dot for each of up to three open tasks; today tonal, the [selected] day
@@ -59,7 +60,7 @@ class _DayStripState extends State<DayStrip> {
       child: SingleChildScrollView(
         controller: _scroll,
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: listCardEdge),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
-import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
+import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/features/onboarding/presentation/overview/demo_note.dart';
 import 'package:vikunja_mobile/features/onboarding/presentation/overview/legal_links.dart';
 import 'package:vikunja_mobile/features/onboarding/presentation/overview/motd_card.dart';

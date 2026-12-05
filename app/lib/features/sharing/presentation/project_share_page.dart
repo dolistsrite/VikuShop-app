@@ -488,6 +488,8 @@ class _ProjectSharePageState extends ConsumerState<ProjectSharePage>
       return Scaffold(
         appBar: ReadableAppBar(
           maxWidth: ReadableWidth.form,
+          // Fields below: the title on their line, not the cards'.
+          titleSpacing: 16,
           title: ScreenTitle(title),
         ),
         body: CenteredScrollView(
@@ -504,6 +506,8 @@ class _ProjectSharePageState extends ConsumerState<ProjectSharePage>
       return Scaffold(
         appBar: ReadableAppBar(
           maxWidth: ReadableWidth.form,
+          // Fields below: the title on their line, not the cards'.
+          titleSpacing: 16,
           title: ScreenTitle(title),
         ),
         body: CenteredScrollView(
@@ -543,6 +547,8 @@ class _ProjectSharePageState extends ConsumerState<ProjectSharePage>
     return Scaffold(
       appBar: ReadableAppBar(
         maxWidth: ReadableWidth.form,
+        // Fields below: the title on their line, not the cards'.
+        titleSpacing: 16,
         title: ScreenTitle(title),
         actions: [
           RefreshButton(

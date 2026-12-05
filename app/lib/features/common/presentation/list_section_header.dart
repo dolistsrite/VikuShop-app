@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
+import 'package:vikunja_mobile/app/layout/readable_width.dart';
 
 /// A section's title in the primary colour (or [color], e.g. the error
 /// colour for overdue tasks), with [count] or [trailing] (e.g.

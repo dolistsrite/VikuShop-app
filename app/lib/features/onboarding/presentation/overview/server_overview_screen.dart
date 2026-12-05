@@ -207,6 +207,8 @@ class _ServerOverviewScreenState extends ConsumerState<ServerOverviewScreen> {
       child: Scaffold(
         appBar: ReadableAppBar(
           maxWidth: ReadableWidth.form,
+          // Fields below: the title on their line, not the cards'.
+          titleSpacing: 16,
           // Shown disabled rather than hidden, so the title does not jump and
           // the arrow does not look like it works.
           leading: isSigningIn

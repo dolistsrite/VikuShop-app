@@ -54,6 +54,11 @@ void main() {
         tester.getRect(find.widgetWithText(TaskRow, 'Call the plumber')),
         (left: band.left + listCardEdge, right: band.right - listCardEdge),
       );
+      // This fork: the filter chips' edge is the cards' edge too.
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('filter-valid-today'))).dx,
+        band.left + listCardEdge,
+      );
     });
   }
 

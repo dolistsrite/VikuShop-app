@@ -34,6 +34,10 @@ class TimelineDay extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    // This fork: without the date column the heading stands on the cards'
+    // edge itself, beside it a little in.
+    final large = largeTextOf(context);
+    final headingInset = large ? 0.0 : 4.0;
     final content = SectionSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,11 +48,11 @@ class TimelineDay extends StatelessWidget {
             countLabel: rows.isEmpty
                 ? null
                 : l10n.sectionTaskCount(rows.length),
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 4, 4),
+            padding: EdgeInsetsDirectional.fromSTEB(headingInset, 2, 4, 4),
           ),
           if (rows.isEmpty)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 4),
+              padding: EdgeInsetsDirectional.only(start: headingInset),
               child: Text(
                 l10n.upcomingNothingPlanned,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -66,7 +70,7 @@ class TimelineDay extends StatelessWidget {
         ],
       ),
     );
-    if (largeTextOf(context)) {
+    if (large) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(listCardEdge, 0, listCardEdge, 16),
         child: content,
