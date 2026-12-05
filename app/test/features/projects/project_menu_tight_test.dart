@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
@@ -156,6 +157,46 @@ void main() {
     expect(data.projects.byId(1)!.isArchived, isFalse);
     expect(find.byType(ProjectMorePage), findsNothing);
     expect(find.byType(ProjectTasksScreen), findsOneWidget);
+  });
+
+  testWidgets('Duplicate from the page leaves it, and Back from the copy '
+      'is not the page', (tester) async {
+    await pumpProject(tester, 1);
+    await tester.tap(find.text(en.projectMoreItemFork));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectDuplicate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectDuplicate).last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProjectMorePage), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Work - duplicate'), findsOneWidget);
+    // As with the menu before: the copy replaces the stack, and Back leaves
+    // for the Projects tab, never for the page.
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectMorePage), findsNothing);
+    expect(find.byType(ProjectsScreen), findsOneWidget);
+  });
+
+  testWidgets('a very long list name stays on one line in the title, and '
+      'Delete has a card of its own', (tester) async {
+    data.projects.all = [
+      sampleProject(id: 1, title: 'Very long name ' * 12, position: 1),
+    ];
+    await pumpProject(tester, 1);
+    await tester.tap(find.text(en.projectMoreItemFork));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.textContaining('Very long name'),
+    );
+    expect(tester.getSize(title).height, lessThan(30));
+    final delete = tester.getTopLeft(find.text(en.projectDelete)).dy;
+    final archive = tester.getBottomLeft(find.text(en.projectArchive)).dy;
+    expect(delete - archive, greaterThan(40));
   });
 
   testWidgets('cancelling Archive keeps the page', (tester) async {

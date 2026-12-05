@@ -93,6 +93,12 @@ class _ProjectMorePageState extends ConsumerState<ProjectMorePage>
       archived: archived,
       isDefault: isDefault,
     );
+    final others =
+        entries.views ||
+        entries.newSubproject ||
+        entries.duplicate ||
+        entries.archive ||
+        entries.unarchive;
     final busy = managingProject;
     Widget tile(
       IconData icon,
@@ -124,57 +130,67 @@ class _ProjectMorePageState extends ConsumerState<ProjectMorePage>
               builder: (_, _, inset) => ListView(
                 padding: EdgeInsets.fromLTRB(inset, 8, inset, 32),
                 children: [
-                  SectionCard(
-                    children: [
-                      if (entries.views)
-                        tile(
-                          Icons.view_agenda_outlined,
-                          l10n.projectViewsManage,
-                          () => openProjectViews(project),
-                        ),
-                      if (entries.newSubproject)
-                        tile(
-                          Icons.create_new_folder_outlined,
-                          l10n.projectNewSubproject,
-                          () => unawaited(createSubproject(project)),
-                        ),
-                      if (entries.duplicate)
-                        tile(
-                          Icons.content_copy_outlined,
-                          l10n.projectDuplicate,
-                          () => unawaited(duplicateProject(project)),
-                        ),
-                      if (entries.archive)
-                        tile(
-                          Icons.archive_outlined,
-                          l10n.projectArchive,
-                          () =>
-                              unawaited(_setArchived(project, archived: true)),
-                          enabled: !isDefault,
-                          hint: isDefault
-                              ? l10n.projectArchiveDefaultHint
-                              : null,
-                        ),
-                      if (entries.unarchive)
-                        tile(
-                          Icons.unarchive_outlined,
-                          l10n.projectUnarchive,
-                          () =>
-                              unawaited(_setArchived(project, archived: false)),
-                          enabled: !parentArchived,
-                          hint: parentArchived
-                              ? l10n.projectUnarchiveParentFirst
-                              : null,
-                        ),
-                      if (entries.delete)
+                  if (others)
+                    SectionCard(
+                      children: [
+                        if (entries.views)
+                          tile(
+                            Icons.view_agenda_outlined,
+                            l10n.projectViewsManage,
+                            () => openProjectViews(project),
+                          ),
+                        if (entries.newSubproject)
+                          tile(
+                            Icons.create_new_folder_outlined,
+                            l10n.projectNewSubproject,
+                            () => unawaited(createSubproject(project)),
+                          ),
+                        if (entries.duplicate)
+                          tile(
+                            Icons.content_copy_outlined,
+                            l10n.projectDuplicate,
+                            () => unawaited(duplicateProject(project)),
+                          ),
+                        if (entries.archive)
+                          tile(
+                            Icons.archive_outlined,
+                            l10n.projectArchive,
+                            () => unawaited(
+                              _setArchived(project, archived: true),
+                            ),
+                            enabled: !isDefault,
+                            hint: isDefault
+                                ? l10n.projectArchiveDefaultHint
+                                : null,
+                          ),
+                        if (entries.unarchive)
+                          tile(
+                            Icons.unarchive_outlined,
+                            l10n.projectUnarchive,
+                            () => unawaited(
+                              _setArchived(project, archived: false),
+                            ),
+                            enabled: !parentArchived,
+                            hint: parentArchived
+                                ? l10n.projectUnarchiveParentFirst
+                                : null,
+                          ),
+                      ],
+                    ),
+                  // Delete on a card of its own, apart from the rest.
+                  if (entries.delete) ...[
+                    if (others) const SizedBox(height: 16),
+                    SectionCard(
+                      children: [
                         tile(
                           Icons.delete_outline,
                           l10n.projectDelete,
                           () => unawaited(deleteProject(project)),
                           color: colors.error,
                         ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
