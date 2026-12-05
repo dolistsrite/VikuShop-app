@@ -46,6 +46,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/pickers/assignee_pick
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/project_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// The title's counter shows once this few code points are left.
 const _counterFrom = 50;
@@ -463,7 +464,7 @@ class _Form extends ConsumerWidget {
                         onChanged((draft) => draft.copyWith(dueDate: value)),
                   ),
                   TaskFormHeading(
-                    icon: Icons.flag_outlined,
+                    icon: priorityFieldIcon,
                     text: l10n.taskDetailPriority,
                     bottom: 0,
                   ),

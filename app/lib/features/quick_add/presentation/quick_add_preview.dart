@@ -15,6 +15,7 @@ import 'package:vikunja_mobile/features/quick_add/presentation/magic_text_contro
 import 'package:vikunja_mobile/features/quick_add/presentation/quick_add_formatting.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// Removes the parts of [kind] from the text; with [items] only the tokens
 /// standing for one of them (ignoring case).
@@ -197,7 +198,8 @@ class QuickAddPreview extends ConsumerWidget {
       if (plan.priority case final priority? when plan.priorityFromText)
         _PartChip(
           kind: MagicSpanKind.priority,
-          icon: const Icon(Icons.flag_outlined),
+          // This fork: the level's chevrons while they are on.
+          icon: PriorityGlyph(priority: TaskPriority.fromValue(priority)),
           label: l10n.prioritySemantics(
             priorityLabel(l10n, TaskPriority.fromValue(priority)),
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/widgets/chips_wrap.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// A muted label with its icon over the group it names, as the New task
 /// sheet and the edit page head their fields, and a short [note] on the
@@ -36,7 +37,7 @@ class TaskFormHeading extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: color),
+                FieldIcon(icon, size: 16, color: color),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

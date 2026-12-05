@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/features/common/presentation/announce.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/bulk_task_actions.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
 /// Selecting several tasks of a list to act on them at once. Selecting
@@ -392,7 +393,7 @@ class TaskSelectionActionBar extends ConsumerWidget {
                 ),
               ),
               button(
-                Icons.flag_outlined,
+                priorityFieldIcon,
                 l10n.taskDetailPriority,
                 setTasksPriority,
               ),
@@ -441,7 +442,7 @@ class _BarButton extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: color),
+                FieldIcon(icon, color: color),
                 const SizedBox(height: 4),
                 Text(
                   label,

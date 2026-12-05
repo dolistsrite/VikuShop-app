@@ -166,7 +166,7 @@ List<Widget> attributeSection(
       (
         AttributeSlot.priority,
         _Attribute(
-          icon: Icons.flag_outlined,
+          icon: priorityFieldIcon,
           label: l10n.taskDetailPriority,
           value: (_) => _PriorityValue(priority: task.priority),
           onTap: onChangePriority,
@@ -426,7 +426,7 @@ class _Attribute extends StatelessWidget {
     // so that all of the page's texts begin at one edge.
     final glyph = SizedBox.square(
       dimension: kMinInteractiveDimension,
-      child: Icon(icon, color: iconColor ?? colors.primary),
+      child: FieldIcon(icon, color: iconColor ?? colors.primary),
     );
     const gap = 4.0;
     final padded = DefaultTextStyle.merge(
@@ -526,6 +526,10 @@ class _PriorityValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // This fork: chevrons in the level's colour and the name.
+    if (priorityChevronsOn(context)) {
+      return PriorityValue(priority: priority);
+    }
     final colors = Theme.of(context).colorScheme;
     final (icon, color) = switch (priority.value) {
       >= 4 => (Icons.flag, urgentPriorityColor(context)),

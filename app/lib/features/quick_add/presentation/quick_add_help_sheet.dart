@@ -10,6 +10,7 @@ import 'package:vikunja_mobile/core/settings/quick_add_start_date.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_spans.dart';
 import 'package:vikunja_mobile/features/quick_add/presentation/magic_text_controller.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// This fork: a page of its own instead of upstream's sheet
 /// ([_showQuickAddHelpSheet]).
@@ -204,7 +205,7 @@ class QuickAddHelpSheet extends StatelessWidget {
         ),
         _Section(
           kind: MagicSpanKind.priority,
-          icon: Icons.flag_outlined,
+          icon: priorityFieldIcon,
           title: l10n.quickAddHelpPriorityTitle,
           children: [
             Text(l10n.quickAddHelpPriorityBody(prefixes.priority)),
@@ -290,7 +291,7 @@ class _Section extends StatelessWidget {
           Row(
             children: [
               if (icon case final icon?) ...[
-                Icon(
+                FieldIcon(
                   icon,
                   size: 20,
                   color: kind == null

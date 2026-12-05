@@ -11,9 +11,13 @@ final class SheetOption<T> {
     this.subtitle,
     this.subtitleSemanticsLabel,
     this.enabled = true,
+    this.leading,
   });
 
   final T value;
+
+  /// This fork: a widget before the label, such as a priority's chevrons.
+  final Widget? leading;
   final String label;
   final bool selected;
 
@@ -101,6 +105,7 @@ class _OptionList<T extends Object> extends StatelessWidget {
           subtitle: subtitle == null
               ? null
               : Text(subtitle, semanticsLabel: option.subtitleSemanticsLabel),
+          leading: option.leading,
           selected: option.selected,
           enabled: option.enabled,
           trailing: option.selected ? const Icon(Icons.check) : null,
