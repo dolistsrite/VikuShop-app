@@ -40,7 +40,13 @@ class AccountHeader extends StatelessWidget {
         Semantics(
           header: true,
           headingLevel: 2,
-          child: Text(accountTitle(account), style: theme.textTheme.titleLarge),
+          // This fork: a long name wraps to two lines, then an ellipsis.
+          child: Text(
+            accountTitle(account),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleLarge,
+          ),
         ),
         // This fork: the username and the server each get a line of their
         // own, cut with an ellipsis, instead of one that wraps at the dot.
