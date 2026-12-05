@@ -3,6 +3,7 @@ import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/core/repositories/repository_providers.dart';
 import 'package:vikunja_mobile/core/settings/date_only_settings.dart';
 import 'package:vikunja_mobile/core/settings/plain_new_label.dart';
+import 'package:vikunja_mobile/core/settings/quick_add_start_date.dart';
 import 'package:vikunja_mobile/core/settings/reminders_hidden.dart';
 import 'package:vikunja_mobile/core/settings/repeats_hidden.dart';
 import 'package:vikunja_mobile/core/settings/user_settings_providers.dart';
@@ -47,6 +48,8 @@ QuickAddService? quickAddService(Ref ref) {
     dateOnly: ref.watch(dateOnlyInEffectProvider),
     // This fork (#105): no default reminders.
     remindersHidden: ref.watch(remindersHiddenProvider),
+    // This fork (#143): a date alone is the start date.
+    startDates: ref.watch(quickAddStartDateProvider),
     // This fork (#109): a new label's colour comes from its title.
     titleLabelColors: ref.watch(plainNewLabelProvider),
     // This fork: one level of subtasks, also from indented lines.

@@ -24,9 +24,19 @@ void main() {
     data.tasks.all = [sampleTask(id: 1, title: 'Coffee')];
   });
 
-  Future<void> addSubtask(WidgetTester tester, String title) async {
+  Future<void> addSubtask(
+    WidgetTester tester,
+    String title, {
+    bool startDate = false,
+  }) async {
     usePhoneSurface(tester, logicalSize: const Size(360, 2000));
-    await pumpSignedInApp(tester, sync: data, now: now);
+    await pumpSignedInApp(
+      tester,
+      sync: data,
+      now: now,
+      dateOnly: startDate,
+      quickAddStartDate: startDate,
+    );
     await tester.tap(find.text('Coffee').first);
     await tester.pumpAndSettle();
     final field = find.descendant(
@@ -87,5 +97,26 @@ void main() {
       -1,
       const TaskChanges(labels: IdSetChange(added: {500})),
     ));
+  });
+
+  // This fork (#143).
+  testWidgets("a date in the title is the subtask's start date, a marked "
+      'one its due date', (tester) async {
+    await addSubtask(tester, 'Milch 9.12.2026', startDate: true);
+
+    final create = data.tasks.creates.single;
+    expect(create.title, 'Milch');
+    expect(create.startDate, DateTime(2026, 12, 9).toUtc());
+    expect(create.dueDate, isNull);
+    expect(create.reminders, isEmpty);
+  });
+
+  testWidgets('"D9.12.2026" sets the due date at 23:59', (tester) async {
+    await addSubtask(tester, 'Milch D9.12.2026', startDate: true);
+
+    final create = data.tasks.creates.single;
+    expect(create.title, 'Milch');
+    expect(create.dueDate, DateTime(2026, 12, 9, 23, 59).toUtc());
+    expect(create.startDate, isNull);
   });
 }

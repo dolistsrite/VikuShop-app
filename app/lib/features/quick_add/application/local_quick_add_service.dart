@@ -51,6 +51,7 @@ final class LocalQuickAddService implements QuickAddService {
     this._dateOnly = false,
     this._remindersHidden = false,
     this._titleLabelColors = false,
+    this._startDates = false,
     this._grammar = const QuickAddGrammar(),
     Random? random,
   }) : _random = random ?? Random();
@@ -78,13 +79,93 @@ final class LocalQuickAddService implements QuickAddService {
   /// This fork (#109): a new label gets the colour its title gives, as the
   /// pickers already show it, not one at random.
   final bool _titleLabelColors;
+
+  /// This fork (#143): a date without a marker is the start date, and `S`,
+  /// `D` or `E` right before a date marks its start, due or end date.
+  final bool _startDates;
   final QuickAddGrammar _grammar;
   final Random _random;
 
-  /// [due] at 23:59 of its local day while task dates have no time.
-  DateTime? _dayEnd(DateTime? due) => !_dateOnly || due == null
-      ? due
-      : dayBoundary(due.toLocal(), TaskDateKind.due).toUtc();
+  /// [date] at the start or end of its local day while task dates have no
+  /// time: 00:00 for a start, 23:59 for a due date and an end.
+  DateTime? _dayEnd(DateTime? date, [TaskDateKind kind = TaskDateKind.due]) =>
+      !_dateOnly || date == null
+      ? date
+      : dayBoundary(date.toLocal(), kind).toUtc();
+
+  /// This fork (#143): [_grammar]'s parse of [line] and the kind of date
+  /// it found. With the switch off the date is a due date and the parse is
+  /// the grammar's own. With it on, a date is the start date unless a
+  /// marker `S`, `D` or `E` stands right before it: the marker is cut out
+  /// of the line before it is parsed, and kept in front of the date
+  /// phrase, so that the title is clean and the field marks the whole.
+  (ParsedTaskText, TaskDateKind) _parse(
+    String line, {
+    required DateTime now,
+    required QuickAddMagicMode mode,
+    required ClockTime? defaultTime,
+  }) {
+    final plain = _grammar.parse(
+      line,
+      now: now,
+      mode: mode,
+      defaultTime: defaultTime,
+    );
+    if (!_startDates) return (plain, TaskDateKind.due);
+    for (final match in _dateMarker.allMatches(line)) {
+      final at = match.start;
+      final cut = line.replaceRange(at, at + 1, '');
+      final parsed = _grammar.parse(
+        cut,
+        now: now,
+        mode: mode,
+        defaultTime: defaultTime,
+      );
+      if (parsed.date == null) continue;
+      final lowerCut = cut.toLowerCase();
+      var marked = false;
+      final phrases = [
+        for (final phrase in parsed.datePhrases)
+          if (!marked && lowerCut.startsWith(phrase.toLowerCase(), at))
+            () {
+              marked = true;
+              return line.substring(at, at + 1 + phrase.length);
+            }()
+          else
+            phrase,
+      ];
+      // The date must start right behind the marker.
+      if (!marked) continue;
+      final kind = switch (match[1]!.toLowerCase()) {
+        's' => TaskDateKind.start,
+        'e' => TaskDateKind.end,
+        _ => TaskDateKind.due,
+      };
+      return (
+        ParsedTaskText(
+          text: parsed.text,
+          date: parsed.date,
+          labels: parsed.labels,
+          project: parsed.project,
+          priority: parsed.priority,
+          assignees: parsed.assignees,
+          repeats: parsed.repeats,
+          datePhrases: phrases,
+          repeatPhrase: parsed.repeatPhrase,
+        ),
+        kind,
+      );
+    }
+    return (plain, TaskDateKind.start);
+  }
+
+  // A marker letter alone in front of a word or number; the parse decides
+  // whether a date follows.
+  static final _dateMarker = RegExp(
+    r'(?<![^\s])([sde])(?=[\p{L}\p{N}])',
+    caseSensitive: false,
+    unicode: true,
+  );
 
   @override
   QuickAddPlan plan(
@@ -112,7 +193,7 @@ final class LocalQuickAddService implements QuickAddService {
     final mode = settings.quickAddMagicMode;
     final now = _now().toLocal();
     final defaultTime = settings.defaultDueTime;
-    var parsed = _grammar.parse(
+    var (parsed, dateKind) = _parse(
       line,
       now: now,
       mode: mode,
@@ -155,7 +236,7 @@ final class LocalQuickAddService implements QuickAddService {
         unmatchedProject != null &&
         _projectsNamed(unmatchedProject, _unarchivedProjects).isNotEmpty;
     if (unmatchedProject != null) {
-      parsed = _parsedKeepingProject(
+      (parsed, dateKind) = _parsedKeepingProject(
         line,
         parsed,
         now,
@@ -187,8 +268,11 @@ final class LocalQuickAddService implements QuickAddService {
       }
     }
 
+    // This fork (#143): a start or end date of the text leaves the due date
+    // to the fallback (and the repeat); no due date, no default reminders.
+    final dueFromText = parsed.date != null && dateKind == TaskDateKind.due;
     final dueDate = _dayEnd(
-      parsed.date?.toUtc() ??
+      (dueFromText ? parsed.date?.toUtc() : null) ??
           fallbackDueDate?.toUtc() ??
           (parsed.repeats == null
               ? null
@@ -207,6 +291,13 @@ final class LocalQuickAddService implements QuickAddService {
       assignees: assignees,
       unresolvedAssignees: unresolved,
       dueDate: dueDate,
+      startDate: parsed.date != null && dateKind == TaskDateKind.start
+          ? _dayEnd(parsed.date!.toUtc(), TaskDateKind.start)
+          : null,
+      endDate: parsed.date != null && dateKind == TaskDateKind.end
+          ? _dayEnd(parsed.date!.toUtc(), TaskDateKind.end)
+          : null,
+      dateKind: dateKind,
       repeat: parsed.repeats,
       priority: parsed.priority ?? fallbackPriority,
       reminders: dueDate == null ? const [] : _defaultReminders,
@@ -318,7 +409,8 @@ final class LocalQuickAddService implements QuickAddService {
             title: cut.title,
             description: '${sharedTextHtml(cut.rest)}${extras.description}',
             dueDate: plan.dueDate,
-            startDate: extras.startDate,
+            startDate: plan.startDate ?? extras.startDate,
+            endDate: plan.endDate,
             priority: TaskPriority.fromValue(plan.priority ?? 0),
             repeatAfter: repeat?.repeatAfter ?? extras.repeatAfter,
             repeatMode: repeat?.mode ?? extras.repeatMode,
@@ -493,7 +585,7 @@ final class LocalQuickAddService implements QuickAddService {
   /// the title and every other part come from one parse: the project's
   /// token stands behind one placeholder word and every other project
   /// prefix is hidden, so that no later project is taken instead.
-  ParsedTaskText _parsedKeepingProject(
+  (ParsedTaskText, TaskDateKind) _parsedKeepingProject(
     String line,
     ParsedTaskText first,
     DateTime now,
@@ -524,25 +616,28 @@ final class LocalQuickAddService implements QuickAddService {
           : restored.replaceAll(_hiddenProject, tokenText);
     }
 
-    final second = _grammar.parse(
+    final (second, secondKind) = _parse(
       hidden,
       now: now,
       mode: mode,
       defaultTime: defaultTime,
     );
-    return ParsedTaskText(
-      text: restore(second.text),
-      date: second.date,
-      labels: first.labels,
-      project: first.project,
-      priority: second.priority,
-      assignees: [for (final name in second.assignees) restore(name)],
-      repeats: second.repeats,
-      datePhrases: [for (final phrase in second.datePhrases) restore(phrase)],
-      repeatPhrase: switch (second.repeatPhrase) {
-        final phrase? => restore(phrase),
-        null => null,
-      },
+    return (
+      ParsedTaskText(
+        text: restore(second.text),
+        date: second.date,
+        labels: first.labels,
+        project: first.project,
+        priority: second.priority,
+        assignees: [for (final name in second.assignees) restore(name)],
+        repeats: second.repeats,
+        datePhrases: [for (final phrase in second.datePhrases) restore(phrase)],
+        repeatPhrase: switch (second.repeatPhrase) {
+          final phrase? => restore(phrase),
+          null => null,
+        },
+      ),
+      secondKind,
     );
   }
 

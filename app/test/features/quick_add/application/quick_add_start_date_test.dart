@@ -1,0 +1,162 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vikunja_domain/vikunja_domain.dart';
+import 'package:vikunja_logic/vikunja_logic.dart';
+import 'package:vikunja_mobile/features/quick_add/application/local_quick_add_service.dart';
+
+import '../../../helpers/label_user_fakes.dart';
+import '../../../helpers/sample_data.dart';
+import '../../../helpers/sync_fakes.dart';
+import '../../../helpers/zero_random.dart';
+
+// This fork (#143): a date alone in the quick add is the start date, and
+// S, D or E right before it marks start, due or end date.
+void main() {
+  // Monday, local time.
+  final now = DateTime(2026, 10, 12, 10, 15);
+  final inbox = sampleProject(id: 4, title: 'Inbox', position: 1);
+  late FakeTaskRepository tasks;
+
+  setUp(() {
+    tasks = FakeTaskRepository(FakeSyncEngine(clock: () => now));
+  });
+
+  LocalQuickAddService service({
+    bool startDates = true,
+    bool dateOnly = true,
+    bool remindersHidden = true,
+  }) => LocalQuickAddService(
+    snapshot: QuickAddSnapshot(
+      projects: [inbox],
+      settings: const UserSettings(
+        quickAddDefaultReminders: [Duration(minutes: -15)],
+      ),
+    ),
+    tasks: tasks,
+    labels: FakeLabelRepository(),
+    users: FakeUserRepository(),
+    now: () => now,
+    dateOnly: dateOnly,
+    remindersHidden: remindersHidden,
+    startDates: startDates,
+    random: ZeroRandom(),
+  );
+
+  DateTime day(int d, [int month = 12, int year = 2026]) =>
+      DateTime(year, month, d);
+  DateTime endOf(int d, [int month = 12, int year = 2026]) =>
+      DateTime(year, month, d, 23, 59);
+
+  test('a date without a marker is the start date, at 00:00', () {
+    final plan = service().plan('Milch 9.12.2026');
+
+    expect(plan.startDate, day(9).toUtc());
+    expect(plan.dueDate, isNull);
+    expect(plan.endDate, isNull);
+    expect(plan.dateKind, TaskDateKind.start);
+    expect(plan.title, 'Milch');
+    expect(plan.reminders, isEmpty);
+  });
+
+  test('a relative word without a marker is the start date too', () {
+    final plan = service().plan('Milch tomorrow');
+
+    expect(plan.startDate, DateTime(2026, 10, 13).toUtc());
+    expect(plan.dueDate, isNull);
+    expect(plan.title, 'Milch');
+  });
+
+  test('S, D and E mark the date and leave the title clean', () {
+    final start = service().plan('Milch S9.12.2026');
+    expect(start.startDate, day(9).toUtc());
+    expect(start.dueDate, isNull);
+    expect(start.title, 'Milch');
+
+    final due = service().plan('Milch d9.12.26');
+    expect(due.dueDate, endOf(9).toUtc());
+    expect(due.startDate, isNull);
+    expect(due.dateKind, TaskDateKind.due);
+    expect(due.title, 'Milch');
+
+    final end = service().plan('E9.12.2026 Milch');
+    expect(end.endDate, endOf(9).toUtc());
+    expect(end.dueDate, isNull);
+    expect(end.startDate, isNull);
+    expect(end.title, 'Milch');
+  });
+
+  test('a marker works before a relative word', () {
+    final plan = service().plan('Milch Dtomorrow');
+
+    expect(plan.dueDate, DateTime(2026, 10, 13, 23, 59).toUtc());
+    expect(plan.title, 'Milch');
+  });
+
+  test('a letter that is no marker stays in the title', () {
+    final plan = service().plan('Eis kaufen');
+
+    expect(plan.title, 'Eis kaufen');
+    expect(plan.startDate, isNull);
+    expect(plan.dueDate, isNull);
+  });
+
+  test('the marker is part of the date phrase for the colour marks', () {
+    final plan = service().plan('Milch S9.12.2026');
+
+    expect(plan.parsed.datePhrases, ['S9.12.2026']);
+  });
+
+  test('a due date still gets the default reminders when reminders are '
+      'shown', () {
+    final plan = service(remindersHidden: false).plan('Milch D9.12.2026');
+
+    expect(plan.reminders, isNotEmpty);
+    expect(
+      service(remindersHidden: false).plan('Milch 9.12.2026').reminders,
+      isEmpty,
+    );
+  });
+
+  test('with the switch off a date is the due date, as upstream', () {
+    final plan = service(
+      startDates: false,
+      dateOnly: false,
+    ).plan('Milch tomorrow');
+
+    expect(plan.dueDate, DateTime(2026, 10, 13, 12).toUtc());
+    expect(plan.startDate, isNull);
+    expect(plan.dateKind, TaskDateKind.due);
+    // The marker is no upstream syntax: the line stays as typed.
+    final marked = service(startDates: false).plan('Milch S9.12.2026');
+    expect(marked.title, 'Milch S9.12.2026');
+    expect(marked.startDate, isNull);
+  });
+
+  test('submit creates the task with its start date', () async {
+    await service().submit('Milch 9.12.2026', fallbackProjectId: 4);
+
+    final task = tasks.creates.single;
+    expect(task.title, 'Milch');
+    expect(task.startDate, day(9).toUtc());
+    expect(task.dueDate, isNull);
+    expect(task.reminders, isEmpty);
+  });
+
+  test('submit as a subtask (project fixed) sets start, due or end', () async {
+    final quick = service();
+    await quick.submit('a 9.12.2026', fallbackProjectId: 4, projectFixed: true);
+    await quick.submit(
+      'b E9.12.2026',
+      fallbackProjectId: 4,
+      projectFixed: true,
+    );
+    await quick.submit(
+      'c D9.12.2026',
+      fallbackProjectId: 4,
+      projectFixed: true,
+    );
+
+    expect(tasks.creates[0].startDate, day(9).toUtc());
+    expect(tasks.creates[1].endDate, endOf(9).toUtc());
+    expect(tasks.creates[2].dueDate, endOf(9).toUtc());
+  });
+}
