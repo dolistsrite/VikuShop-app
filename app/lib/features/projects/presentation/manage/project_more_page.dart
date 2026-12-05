@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
@@ -60,6 +61,14 @@ class ProjectMorePage extends ConsumerStatefulWidget {
 
 class _ProjectMorePageState extends ConsumerState<ProjectMorePage>
     with ProjectManagementActions<ProjectMorePage> {
+  /// Like the menu's item it only says so in a snackbar; from here it then
+  /// goes back to the list once the server took it (a cancelled question
+  /// or a refusal keeps the page).
+  Future<void> _setArchived(Project project, {required bool archived}) async {
+    final done = await setProjectArchived(project, archived: archived);
+    if (done && mounted) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -139,9 +148,8 @@ class _ProjectMorePageState extends ConsumerState<ProjectMorePage>
                         tile(
                           Icons.archive_outlined,
                           l10n.projectArchive,
-                          () => unawaited(
-                            setProjectArchived(project, archived: true),
-                          ),
+                          () =>
+                              unawaited(_setArchived(project, archived: true)),
                           enabled: !isDefault,
                           hint: isDefault
                               ? l10n.projectArchiveDefaultHint
@@ -151,9 +159,8 @@ class _ProjectMorePageState extends ConsumerState<ProjectMorePage>
                         tile(
                           Icons.unarchive_outlined,
                           l10n.projectUnarchive,
-                          () => unawaited(
-                            setProjectArchived(project, archived: false),
-                          ),
+                          () =>
+                              unawaited(_setArchived(project, archived: false)),
                           enabled: !parentArchived,
                           hint: parentArchived
                               ? l10n.projectUnarchiveParentFirst

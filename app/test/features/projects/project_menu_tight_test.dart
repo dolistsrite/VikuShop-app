@@ -128,6 +128,48 @@ void main() {
     expect(find.text(en.projectDelete), findsNothing);
   });
 
+  testWidgets('Archive and Unarchive from the page go back to the list', (
+    tester,
+  ) async {
+    await pumpProject(tester, 1);
+    await tester.tap(find.text(en.projectMoreItemFork));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectArchive));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectArchive).last);
+    await tester.pumpAndSettle();
+
+    expect(data.projects.byId(1)!.isArchived, isTrue);
+    expect(find.byType(ProjectMorePage), findsNothing);
+    expect(find.byType(ProjectTasksScreen), findsOneWidget);
+    expect(find.text(en.projectArchivedNote), findsOneWidget);
+
+    await tester.tap(find.byTooltip(en.moreActions));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectMoreItemFork));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectUnarchive));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectUnarchive).last);
+    await tester.pumpAndSettle();
+
+    expect(data.projects.byId(1)!.isArchived, isFalse);
+    expect(find.byType(ProjectMorePage), findsNothing);
+    expect(find.byType(ProjectTasksScreen), findsOneWidget);
+  });
+
+  testWidgets('cancelling Archive keeps the page', (tester) async {
+    await pumpProject(tester, 1);
+    await tester.tap(find.text(en.projectMoreItemFork));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.projectArchive));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.cancel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProjectMorePage), findsOneWidget);
+  });
+
   testWidgets('the default project offers no Delete on the page', (
     tester,
   ) async {
