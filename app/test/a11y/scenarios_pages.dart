@@ -9,6 +9,7 @@ import 'package:vikunja_mobile/features/inbox/presentation/inbox_screen.dart';
 import 'package:vikunja_mobile/features/labels/presentation/label_form_page.dart';
 import 'package:vikunja_mobile/features/labels/presentation/labels_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_edit_page.dart';
+import 'package:vikunja_mobile/features/projects/presentation/manage/project_more_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_views_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_list_body.dart';
 import 'package:vikunja_mobile/features/search/presentation/search_page.dart';
@@ -274,6 +275,11 @@ final List<SweepScenario> pageRouteScenarios = [
     '${AppRoutes.home}/project/:id/views',
     AppRoutes.projectViews(workProjectId),
     ProjectViewsPage,
+  ),
+  _page(
+    '${AppRoutes.home}/project/:id/more',
+    AppRoutes.projectMore(workProjectId),
+    ProjectMorePage,
   ),
   _page(
     '${AppRoutes.home}/project/:id/share',

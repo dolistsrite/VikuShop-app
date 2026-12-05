@@ -51,6 +51,7 @@ void main() {
       AppRoutes.projectEdit(1),
       AppRoutes.projectDescription(1),
       AppRoutes.projectViews(1),
+      AppRoutes.projectMore(1),
       AppRoutes.inbox,
       AppRoutes.search,
       AppRoutes.labelTasks(5),

@@ -67,7 +67,7 @@ void main() {
 
     expect(routes.keys, containsAll(_startRoutes));
     // This fork's All open and Assigned to me are two more.
-    expect(routes.length - _startRoutes.length, 35);
+    expect(routes.length - _startRoutes.length, 36);
     for (final MapEntry(key: path, value: route) in routes.entries) {
       expect(
         route.parentNavigatorKey,
@@ -139,6 +139,7 @@ void main() {
       '/home/project/x/description': AppRoutes.projects,
       '/home/project/x/edit': AppRoutes.projects,
       '/home/project/x/views': AppRoutes.projects,
+      '/home/project/x/more': AppRoutes.projects,
       '/home/project/x/share': AppRoutes.projects,
       '/home/projects/x': AppRoutes.projects,
       '/home/labels/x': AppRoutes.labels,

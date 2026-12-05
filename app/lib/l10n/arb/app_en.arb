@@ -10728,5 +10728,9 @@
   "notificationChannelNotificationsDescriptionFork": "Notifications about your tasks",
   "@notificationChannelNotificationsDescriptionFork": {"description": "Description of the Android notification channel in this fork, which has no reminders (replaces notificationChannelRemindersDescription)."},
   "privacyAppLockNoDoneFork": "While the app lock is on, notifications offer no Done, so no task is marked done without unlocking. Snooze still works.",
-  "@privacyAppLockNoDoneFork": {"description": "Android only, while the app lock is on, in this fork, which has no reminders (replaces privacyAppLockNoDone): info line under the app lock switch on the privacy page and in the notification settings. Done and Snooze are the actions of these notifications (notificationActionDone, notificationActionSnooze10Minutes)."}
+  "@privacyAppLockNoDoneFork": {"description": "Android only, while the app lock is on, in this fork, which has no reminders (replaces privacyAppLockNoDone): info line under the app lock switch on the privacy page and in the notification settings. Done and Snooze are the actions of these notifications (notificationActionDone, notificationActionSnooze10Minutes)."},
+  "projectMoreItemFork": "More …",
+  "@projectMoreItemFork": {"description": "Last item of a list's menu in this fork: opens the page with the rarer actions (manage views, new subproject, duplicate, archive, delete)."},
+  "projectMoreTitleFork": "More about ‘{project}’",
+  "@projectMoreTitleFork": {"description": "Title of the page that the list menu's More item opens in this fork; project is the list's title.", "placeholders": {"project": {"type": "String", "example": "Groceries"}}}
 }

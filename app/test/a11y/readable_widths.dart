@@ -56,6 +56,7 @@ const readableWidths = <String, ReadableClass>{
   '/home/project/:id/description': ReadableClass.uncapped,
   '/home/project/:id/edit': ReadableClass.form640,
   '/home/project/:id/views': ReadableClass.form640,
+  '/home/project/:id/more': ReadableClass.form640,
   '/home/project/:id/share': ReadableClass.form640,
   '/home/inbox': ReadableClass.list840,
   '/home/search': ReadableClass.list840,

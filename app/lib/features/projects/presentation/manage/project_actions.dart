@@ -106,6 +106,9 @@ mixin ProjectManagementActions<W extends ConsumerStatefulWidget>
   void openProjectViews(Project project) =>
       unawaited(GoRouter.of(context).push(AppRoutes.projectViews(project.id)));
 
+  void openProjectMore(Project project) =>
+      unawaited(GoRouter.of(context).push(AppRoutes.projectMore(project.id)));
+
   void openProjectShare(Project project) =>
       unawaited(GoRouter.of(context).push(AppRoutes.projectShare(project.id)));
 

@@ -52,6 +52,7 @@ const closedToGuests = <String, String>{
   '/home/project/:id/description': _typedAddressOnly,
   '/home/project/:id/edit': _typedAddressOnly,
   '/home/project/:id/views': _typedAddressOnly,
+  '/home/project/:id/more': _typedAddressOnly,
   '/home/project/:id/share':
       'the server refuses a link share reading or changing the shares',
   '/home/inbox': 'the server keeps no notifications for a guest',
