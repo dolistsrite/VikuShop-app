@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/loading_placeholder.dart';
@@ -11,6 +12,10 @@ import 'package:vikunja_mobile/features/common/presentation/read_notice.dart';
 import 'package:vikunja_mobile/features/sync/application/offline_state.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_banner.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_notice.dart';
+
+// This fork: defined in app/layout, where the app bar needs it too.
+export 'package:vikunja_mobile/app/layout/readable_width.dart'
+    show listCardEdge;
 
 /// The refresh of a list screen: one at a time, its failure a notice above
 /// the stale list or the whole screen while there is no data, and both
@@ -189,11 +194,6 @@ class RefreshButton extends StatelessWidget {
     icon: const Icon(Icons.refresh),
   );
 }
-
-/// This fork: the one margin at the sides of the main pages' cards and
-/// lists (task lists, projects, Upcoming, smart lists, account, labels), so
-/// that titles break as rarely as possible. 8 dp, down from 16 on most.
-const listCardEdge = 8.0;
 
 /// A notice above the rows of a sliver list.
 class NoticeSliver extends StatelessWidget {

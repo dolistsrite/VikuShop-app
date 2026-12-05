@@ -61,7 +61,8 @@ void main() {
     useWindow(tester, androidPhone);
     final phone = await placesIn(tester, start: 0, end: androidPhone.width);
     expect(phone.title, kToolbarHeight + NavigationToolbar.kMiddleSpacing);
-    expect(phone.root, NavigationToolbar.kMiddleSpacing);
+    // This fork: a title without a button starts on the cards' edge.
+    expect(phone.root, listCardEdge);
 
     useWindow(tester, androidTabletLandscape);
     const band = (left: 220.0, right: 1060.0);

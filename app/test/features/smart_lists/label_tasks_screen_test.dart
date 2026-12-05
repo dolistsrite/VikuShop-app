@@ -4,7 +4,6 @@ import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
 import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/list_section_header.dart';
-import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/smart_lists/presentation/label_tasks_screen.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 

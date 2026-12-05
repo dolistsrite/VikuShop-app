@@ -187,7 +187,12 @@ class DueSectionsList extends StatelessWidget {
               ),
             if (doneNote case final note? when doneTasks.isNotEmpty)
               SliverPadding(
-                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  listCardEdge,
+                  8,
+                  listCardEdge,
+                  0,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Text(
                     note,

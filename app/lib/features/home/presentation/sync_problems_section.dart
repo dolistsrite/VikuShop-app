@@ -17,6 +17,7 @@ import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/core/time/clock_tick_provider.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_message.dart';
 import 'package:vikunja_mobile/features/common/presentation/local_change.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/home/presentation/description_conflict_sheet.dart';
 import 'package:vikunja_mobile/features/home/presentation/sync_problem_message.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
@@ -46,7 +47,7 @@ class SyncProblemsSection extends ConsumerWidget {
         if (_retryable(problem)) problem.operationId,
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(listCardEdge, 8, listCardEdge, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

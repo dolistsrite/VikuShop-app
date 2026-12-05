@@ -870,9 +870,9 @@ void main() {
       of: find.byType(AppBar),
       matching: find.text(en.tabUpcoming),
     );
-    // The title keeps the app bar's 16 dp, the cards the page's edge.
+    // The title and the cards start on the page's edge.
     final row = tester.getRect(find.widgetWithText(TaskRow, 'Pay the bill'));
-    expect(tester.getTopLeft(title).dx, screen.left + inset + 16);
+    expect(tester.getTopLeft(title).dx, screen.left + inset + listCardEdge);
     expect(row.left, screen.left + inset + listCardEdge);
     expect(
       tester.getRect(find.byTooltip(en.moreActions)).right,

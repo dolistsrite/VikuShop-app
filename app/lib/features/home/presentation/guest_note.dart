@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/sharing/presentation/share_texts.dart';
 
@@ -26,7 +27,7 @@ class GuestNote extends ConsumerWidget {
     };
     final body = [?allowed, l10n.guestNoteNeedsAccount].join(' ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(listCardEdge, 0, listCardEdge, 8),
       child: Semantics(
         container: true,
         child: Material(

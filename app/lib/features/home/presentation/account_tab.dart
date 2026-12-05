@@ -97,7 +97,7 @@ class AccountTab extends ConsumerWidget {
       (false, true) => l10n.homeSignOutOfThisAccount,
       (false, false) => l10n.homeSignOut,
     };
-    const bannerPadding = EdgeInsets.fromLTRB(16, 8, 16, 8);
+    const bannerPadding = EdgeInsets.fromLTRB(listCardEdge, 8, listCardEdge, 8);
 
     return Scaffold(
       appBar: ReadableAppBar(
@@ -162,7 +162,12 @@ class AccountTab extends ConsumerWidget {
                   scheduledAt: deletionScheduledAt,
                   entry: entry,
                   isLocalUser: isLocalUser,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    listCardEdge,
+                    0,
+                    listCardEdge,
+                    8,
+                  ),
                   // Cancelling needs the password, so the web's page does it.
                   onCancel: () => unawaited(
                     openWebSettingsPage(
@@ -259,7 +264,7 @@ class _AboutLine extends ConsumerWidget {
     final theme = Theme.of(context);
     final (:version, :build) = ref.watch(appVersionProvider);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(listCardEdge, 4, listCardEdge, 0),
       child: Center(
         child: TextButton.icon(
           onPressed: () =>

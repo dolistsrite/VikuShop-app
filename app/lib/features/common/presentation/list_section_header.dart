@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 
 /// A section's title in the primary colour (or [color], e.g. the error
 /// colour for overdue tasks), with [count] or [trailing] (e.g.
@@ -17,7 +18,13 @@ class ListSectionHeader extends StatelessWidget {
     this.trailing,
     this.action,
     this.color,
-    this.padding = const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+    // This fork: on the line of the cards' edge, as the page's other text.
+    this.padding = const EdgeInsetsDirectional.fromSTEB(
+      listCardEdge,
+      12,
+      listCardEdge,
+      0,
+    ),
     super.key,
   });
 

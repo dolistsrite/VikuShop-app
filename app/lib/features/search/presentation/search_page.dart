@@ -238,7 +238,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
         ReadableWidth(
           maxWidth: ReadableWidth.list,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              listCardEdge,
+              4,
+              listCardEdge,
+              0,
+            ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilterChip(
@@ -301,7 +306,12 @@ class _Results extends ConsumerWidget {
               ),
               if (more > 0)
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    listCardEdge,
+                    8,
+                    listCardEdge,
+                    0,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: ListNote(
                       icon: Icons.more_horiz,

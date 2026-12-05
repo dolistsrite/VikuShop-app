@@ -365,9 +365,9 @@ class _SectionsState extends ConsumerState<_Sections> {
   /// As [SectionCard] lays out its card and header.
   static const _cardMargin = EdgeInsets.symmetric(horizontal: listCardEdge);
   static const _cardHeaderPadding = EdgeInsetsDirectional.fromSTEB(
-    listCardEdge + 12,
+    listCardEdge,
     16,
-    listCardEdge + 12,
+    listCardEdge,
     4,
   );
 

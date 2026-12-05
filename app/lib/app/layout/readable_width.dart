@@ -3,6 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:vikunja_mobile/app/layout/window_layout.dart';
 
+/// This fork: the one margin at the sides of the main pages' cards and
+/// lists (task lists, projects, Upcoming, smart lists, account, labels), so
+/// that titles break as rarely as possible, and the line their other text
+/// and the app bar's title start on. 8 dp, down from 16 on most.
+const listCardEdge = 8.0;
+
 typedef ReadableWidthBuilder = Widget Function(
   BuildContext context,
   double contentWidth,

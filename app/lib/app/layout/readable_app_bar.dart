@@ -43,6 +43,12 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final caps = WindowLayout.of(context).capsWidths;
+    // This fork: a title without a button before it starts on the line of
+    // the cards' edge, like the rest of the page's text outside the cards.
+    final hasLeading =
+        leading != null ||
+        (automaticallyImplyLeading && _impliedLeading(context) != null);
+    final titleSpacing = hasLeading ? null : listCardEdge;
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = ReadableWidth.insetFor(
@@ -55,6 +61,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
             automaticallyImplyLeading: automaticallyImplyLeading,
             leading: this.leading,
             title: title,
+            titleSpacing: titleSpacing,
             actions: actions,
             bottom: bottom,
             excludeHeaderSemantics: excludeHeaderSemantics,
@@ -76,6 +83,7 @@ class ReadableAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: leading == null ? null : Center(child: leading),
           ),
           title: title,
+          titleSpacing: titleSpacing,
           actions: actions,
           actionsPadding: EdgeInsetsDirectional.only(end: inset),
           bottom: bottom,

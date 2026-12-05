@@ -3,6 +3,7 @@ import 'package:vikunja_mobile/app/l10n/l10n.dart';
 import 'package:vikunja_mobile/core/auth/account_registry.dart';
 import 'package:vikunja_mobile/core/text/server_address_display.dart';
 import 'package:vikunja_mobile/features/accounts/presentation/account_identity.dart';
+import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 
 /// The signed-in account: its avatar, name, username and server, and Edit;
 /// the whole row opens the account's settings. A link-share guest has no
@@ -46,7 +47,12 @@ class AccountHeader extends StatelessWidget {
     );
     if (account.isLinkShare) {
       return Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          listCardEdge,
+          8,
+          listCardEdge,
+          16,
+        ),
         child: Row(
           children: [
             avatar,
@@ -74,7 +80,12 @@ class AccountHeader extends StatelessWidget {
         child: InkWell(
           onTap: onOpenSettings,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              listCardEdge,
+              8,
+              listCardEdge,
+              16,
+            ),
             child: Row(
               crossAxisAlignment: largeText
                   ? CrossAxisAlignment.start

@@ -126,10 +126,18 @@ class _SearchableOptionListState<T extends Object>
       ),
       if (suggested.isNotEmpty) ...[
         if (widget.suggestedHeading case final heading?)
-          () => ListSectionHeader(title: heading),
+          () => ListSectionHeader(
+            title: heading,
+            // A sheet, not a page: its text keeps the form margin.
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+          ),
         for (final option in suggested) () => _row(option),
         if (widget.allHeading case final heading?)
-          () => ListSectionHeader(title: heading),
+          () => ListSectionHeader(
+            title: heading,
+            // A sheet, not a page: its text keeps the form margin.
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+          ),
       ],
       for (final option in shown) () => _row(option),
       if (shown.isEmpty)

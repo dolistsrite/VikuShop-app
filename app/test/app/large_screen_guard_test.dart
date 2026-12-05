@@ -23,7 +23,9 @@ import '../a11y/sweep_data.dart';
 /// Account settings tile sits in a 12 dp card like the pages it opens: 16 dp
 /// in from each side of its column, a line taller on phones. Since #114 the
 /// overview card and the account tile sit 8 dp in (the shared list edge) and
-/// the rows above them wrap a line less on phones; re-recorded then.
+/// the rows above them wrap a line less on phones; re-recorded then. Since
+/// #123 the account head's text starts on that edge too: a line less on a
+/// 360 dp phone, the tile 28 dp higher.
 const Map<TargetPlatform, List<Size>> _sizes = {
   TargetPlatform.android: [
     Size(360, 740),
@@ -39,7 +41,7 @@ const _expected = <String, Rect>{
   'android 360×740 overview row': Rect.fromLTRB(8, 356, 352, 488),
   'android 360×740 task sheet': Rect.fromLTRB(0, 242.2, 360, 740),
   'android 360×740 long dialog': Rect.fromLTRB(40, 24, 320, 716),
-  'android 360×740 account tile': Rect.fromLTRB(8, 236, 352, 420),
+  'android 360×740 account tile': Rect.fromLTRB(8, 208, 352, 392),
   'android 360×740 task edit field': Rect.fromLTRB(16, 64, 344, 120),
   'android 740×360 overview card': Rect.fromLTRB(136, 264, 732, 332),
   'android 740×360 overview row': Rect.fromLTRB(136, 264, 732, 332),

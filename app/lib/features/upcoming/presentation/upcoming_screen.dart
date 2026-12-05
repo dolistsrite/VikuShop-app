@@ -559,8 +559,8 @@ class _UpcomingSections extends StatelessWidget {
     final header = [
       SliverPadding(
         padding: onShowAllDays == null
-            ? const EdgeInsets.fromLTRB(16, 4, 16, 8)
-            : const EdgeInsets.fromLTRB(16, 0, 8, 0),
+            ? const EdgeInsets.fromLTRB(listCardEdge, 4, listCardEdge, 8)
+            : const EdgeInsets.fromLTRB(listCardEdge, 0, 8, 0),
         sliver: SliverToBoxAdapter(
           child: switch (onShowAllDays) {
             null => subtitleText,

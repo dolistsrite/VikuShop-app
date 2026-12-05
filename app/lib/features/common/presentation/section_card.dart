@@ -3,12 +3,12 @@ import 'package:vikunja_mobile/features/common/presentation/list_section_header.
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_semantics.dart';
 
-// This fork: the cards' edge is listCardEdge, the header text 12 dp in.
+// This fork: the cards' edge is listCardEdge, the header text on its line.
 const _margin = EdgeInsets.symmetric(horizontal: listCardEdge);
 const _headerPadding = EdgeInsetsDirectional.fromSTEB(
-  listCardEdge + 12,
+  listCardEdge,
   16,
-  listCardEdge + 12,
+  listCardEdge,
   4,
 );
 

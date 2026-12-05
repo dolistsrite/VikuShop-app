@@ -194,12 +194,22 @@ class _LabelsPageState extends ConsumerState<LabelsPage>
         children: [
           if (notice != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(
+                listCardEdge,
+                0,
+                listCardEdge,
+                8,
+              ),
               child: notice,
             ),
           if (searchable)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.fromLTRB(
+                listCardEdge,
+                4,
+                listCardEdge,
+                4,
+              ),
               child: TextField(
                 controller: _query,
                 textInputAction: TextInputAction.search,
