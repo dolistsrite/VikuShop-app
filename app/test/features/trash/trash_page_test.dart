@@ -11,10 +11,13 @@ import 'package:vikunja_mobile/core/sync/sync_status.dart';
 import 'package:vikunja_mobile/features/common/presentation/data_failure_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/empty_state.dart';
 import 'package:vikunja_mobile/features/common/presentation/loading_placeholder.dart';
+import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_notice.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/relative_time.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_failure_text.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_page.dart';
+import 'package:vikunja_mobile/features/trash/presentation/trash_rows.dart';
 
 import '../../helpers/large_screens.dart';
 import '../../helpers/pump_app.dart';
@@ -1141,5 +1144,43 @@ void main() {
       de.trashDeletedForGoodIn(28),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('this fork: deleted tasks have no card, a line only between '
+      'them and none above the first; the projects keep theirs', (
+    tester,
+  ) async {
+    await harness.pump(
+      tester,
+      location: AppRoutes.trash,
+      connection: fullServer280(),
+      size: tallPhone,
+      taskGroupsEverywhere: true,
+    );
+    final rows = find.byType(TrashTaskRow);
+    final count = rows.evaluate().length;
+    expect(count, greaterThan(1));
+    final lines = find.descendant(
+      of: find.byType(TaskGroup),
+      matching: find.byType(Divider),
+    );
+    expect(lines, findsNWidgets(count - 1));
+    expect(find.byType(SectionCardItem), findsNothing);
+    // None above the first row; each below a row and above the next.
+    final first = tester.getTopLeft(rows.first).dy;
+    for (var i = 0; i < count - 1; i++) {
+      final y = tester.getTopLeft(lines.at(i)).dy;
+      expect(y, greaterThanOrEqualTo(first));
+      expect(y, tester.getBottomLeft(rows.at(i)).dy);
+    }
+    final line = tester.widget<Divider>(lines.first);
+    expect(line.thickness, 1);
+    expect(
+      line.color,
+      Theme.of(tester.element(lines.first)).colorScheme.outlineVariant,
+    );
+
+    await openProjects(tester);
+    expect(find.byType(SectionCardItem), findsWidgets);
   });
 }

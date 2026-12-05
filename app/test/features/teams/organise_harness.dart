@@ -79,6 +79,7 @@ final class OrganiseHarness {
     ServerConnection? connection,
     Size size = phoneSize,
     List<Override> overrides = const [],
+    bool taskGroupsEverywhere = false,
   }) async {
     usePhoneSurface(tester, logicalSize: size);
     await auth.seedAccount(
@@ -88,7 +89,11 @@ final class OrganiseHarness {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...appOverrides(auth: auth, sync: data),
+          ...appOverrides(
+            auth: auth,
+            sync: data,
+            taskGroupsEverywhere: taskGroupsEverywhere,
+          ),
           clockProvider.overrideWithValue(() => now),
           labelRepositoryProvider.overrideWithValue(labels),
           ...overrides,

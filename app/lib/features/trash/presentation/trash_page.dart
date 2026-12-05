@@ -26,6 +26,7 @@ import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
 import 'package:vikunja_mobile/features/sync/application/page_reachability.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/confirm_dialog.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_failure_text.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_rows.dart';
 
@@ -348,6 +349,7 @@ class _TrashPageState extends ConsumerState<TrashPage>
           children: [
             _TrashTab(
               storageKey: const PageStorageKey('trash tasks'),
+              taskRows: true,
               listing: _tasks,
               offline: offline,
               emptyTitle: l10n.trashTasksEmptyTitle,
@@ -478,7 +480,12 @@ class _TrashTab extends StatelessWidget {
     required this.onRefresh,
     required this.onRetry,
     required this.itemBuilder,
+    this.taskRows = false,
   });
+
+  /// This fork: the rows are tasks, which show without a card, a line
+  /// between them ([SliverTaskSection]).
+  final bool taskRows;
 
   /// Keeps the tab's scroll offset while the other tab shows.
   final PageStorageKey<String> storageKey;
@@ -568,10 +575,16 @@ class _TrashTab extends StatelessWidget {
                         onEmpty: onEmpty,
                       ),
                     ),
-                    SliverSectionCard(
-                      itemCount: items.length,
-                      itemBuilder: itemBuilder,
-                    ),
+                    if (taskRows)
+                      SliverTaskSection(
+                        itemCount: items.length,
+                        itemBuilder: itemBuilder,
+                      )
+                    else
+                      SliverSectionCard(
+                        itemCount: items.length,
+                        itemBuilder: itemBuilder,
+                      ),
                   ],
                 ],
               ),
