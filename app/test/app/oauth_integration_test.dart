@@ -398,10 +398,8 @@ void main() {
       expect(find.byType(HomeShell), findsOneWidget);
       await openTab(tester, en.tabAccount);
       expect(find.text(_name), findsOneWidget);
-      expect(
-        find.text(en.accountSubtitle(_username, _root.host)),
-        findsOneWidget,
-      );
+      expect(find.text('@$_username'), findsOneWidget);
+      expect(find.text(_root.host), findsOneWidget);
 
       final authorizeUrl = webApp.opened.single;
       expect(

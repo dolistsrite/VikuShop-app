@@ -25,7 +25,9 @@ import '../a11y/sweep_data.dart';
 /// overview card and the account tile sit 8 dp in (the shared list edge) and
 /// the rows above them wrap a line less on phones; re-recorded then. Since
 /// #123 the account head's text starts on that edge too: a line less on a
-/// 360 dp phone, the tile 28 dp higher.
+/// 360 dp phone, the tile 28 dp higher. Since #128 the account head shows
+/// "@name" and the server on lines of their own: the tile 20 dp higher on
+/// phones, 12 dp lower on wide screens; re-recorded then.
 const Map<TargetPlatform, List<Size>> _sizes = {
   TargetPlatform.android: [
     Size(360, 740),
@@ -41,13 +43,13 @@ const _expected = <String, Rect>{
   'android 360×740 overview row': Rect.fromLTRB(8, 356, 352, 488),
   'android 360×740 task sheet': Rect.fromLTRB(0, 242.2, 360, 740),
   'android 360×740 long dialog': Rect.fromLTRB(40, 24, 320, 716),
-  'android 360×740 account tile': Rect.fromLTRB(8, 208, 352, 392),
+  'android 360×740 account tile': Rect.fromLTRB(8, 188, 352, 372),
   'android 360×740 task edit field': Rect.fromLTRB(16, 64, 344, 120),
   'android 740×360 overview card': Rect.fromLTRB(136, 264, 732, 332),
   'android 740×360 overview row': Rect.fromLTRB(136, 264, 732, 332),
   'android 740×360 task sheet': Rect.fromLTRB(50, 109.19999999999999, 690, 360),
   'android 740×360 long dialog': Rect.fromLTRB(40, 24, 700, 336),
-  'android 740×360 account tile': Rect.fromLTRB(136, 148, 732, 248),
+  'android 740×360 account tile': Rect.fromLTRB(136, 160, 732, 260),
   'android 740×360 task edit field': Rect.fromLTRB(16, 64, 724, 120),
   'android 952×427 overview card': Rect.fromLTRB(136, 264, 944, 332),
   'android 952×427 overview row': Rect.fromLTRB(136, 264, 944, 332),
@@ -58,28 +60,28 @@ const _expected = <String, Rect>{
     427,
   ),
   'android 952×427 long dialog': Rect.fromLTRB(40, 24, 912, 403),
-  'android 952×427 account tile': Rect.fromLTRB(136, 148, 944, 228),
+  'android 952×427 account tile': Rect.fromLTRB(136, 160, 944, 240),
   'android 952×427 task edit field': Rect.fromLTRB(16, 64, 936, 120),
   'android 800×600 overview card': Rect.fromLTRB(136, 264, 792, 332),
   'android 800×600 overview row': Rect.fromLTRB(136, 264, 792, 332),
   'android 800×600 task sheet': Rect.fromLTRB(80, 193.2, 720, 600),
   'android 800×600 long dialog': Rect.fromLTRB(40, 24, 760, 576),
-  'android 800×600 account tile': Rect.fromLTRB(136, 148, 792, 228),
+  'android 800×600 account tile': Rect.fromLTRB(136, 160, 792, 240),
   'android 800×600 task edit field': Rect.fromLTRB(16, 64, 784, 120),
   'iOS 375×667 overview card': Rect.fromLTRB(8, 356, 367, 488),
   'iOS 375×667 overview row': Rect.fromLTRB(8, 356, 367, 488),
   'iOS 375×667 task sheet': Rect.fromLTRB(0, 53.36, 375, 667),
-  'iOS 375×667 account tile': Rect.fromLTRB(8, 208, 367, 372),
+  'iOS 375×667 account tile': Rect.fromLTRB(8, 188, 367, 352),
   'iOS 375×667 task edit field': Rect.fromLTRB(16, 64, 359, 120),
   'iOS 844×390 overview card': Rect.fromLTRB(55, 264, 789, 332),
   'iOS 844×390 overview row': Rect.fromLTRB(55, 264, 789, 332),
   'iOS 844×390 task sheet': Rect.fromLTRB(0, 31.2, 844, 390),
-  'iOS 844×390 account tile': Rect.fromLTRB(55, 148, 789, 228),
+  'iOS 844×390 account tile': Rect.fromLTRB(55, 160, 789, 240),
   'iOS 844×390 task edit field': Rect.fromLTRB(16, 64, 828, 120),
   'iOS 800×600 overview card': Rect.fromLTRB(8, 264, 792, 332),
   'iOS 800×600 overview row': Rect.fromLTRB(8, 264, 792, 332),
   'iOS 800×600 task sheet': Rect.fromLTRB(0, 48, 800, 600),
-  'iOS 800×600 account tile': Rect.fromLTRB(8, 148, 792, 228),
+  'iOS 800×600 account tile': Rect.fromLTRB(8, 160, 792, 240),
   'iOS 800×600 task edit field': Rect.fromLTRB(16, 64, 784, 120),
 };
 
