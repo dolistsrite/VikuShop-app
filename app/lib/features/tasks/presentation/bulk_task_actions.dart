@@ -27,6 +27,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/pickers/date_time_pic
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/project_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_failure_text.dart';
 import 'package:vikunja_mobile/features/trash/presentation/trash_feedback.dart';
@@ -314,6 +315,7 @@ Future<bool> setTasksPriority(
         SheetOption(
           value: priority,
           label: priorityLabel(l10n, priority),
+          leading: priorityOptionLeading(context, priority),
           selected: shared.length == 1 && shared.single == priority,
         ),
     ],

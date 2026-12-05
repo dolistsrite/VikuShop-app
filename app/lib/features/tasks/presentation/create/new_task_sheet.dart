@@ -60,6 +60,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/pickers/project_picke
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/upcoming/application/upcoming_sections.dart';
 
 final _log = Logger('NewTaskSheet');
@@ -652,12 +653,14 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
         SheetOption(
           value: 0,
           label: l10n.priorityUnset,
+          leading: priorityOptionLeading(context, TaskPriority.unset),
           selected: current == null || current == 0,
         ),
         for (final priority in _priorities)
           SheetOption(
             value: priority.value,
             label: priorityLabel(l10n, priority),
+            leading: priorityOptionLeading(context, priority),
             selected: current == priority.value,
           ),
       ],
@@ -1319,7 +1322,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
               ),
               CompactField(
                 key: const ValueKey('compact-priority'),
-                icon: Icons.flag_outlined,
+                icon: priorityFieldIcon,
                 label: l10n.taskDetailPriority,
                 value: switch (shownPriority) {
                   final value? when value > 0 => priorityLabel(
@@ -1327,6 +1330,16 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
                     TaskPriority.fromValue(value),
                   ),
                   _ => l10n.newTaskCompactNone,
+                },
+                // This fork: a set priority with its chevrons.
+                valueLeading: switch (shownPriority) {
+                  final value? when value > 0 && priorityChevronsOn(context) =>
+                    ExcludeSemantics(
+                      child: PriorityChevrons(
+                        priority: TaskPriority.fromValue(value),
+                      ),
+                    ),
+                  _ => null,
                 },
                 // The dash says nothing to a screen reader.
                 valueSemanticsLabel: switch (shownPriority) {
@@ -1389,7 +1402,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
             ],
           ),
           TaskFormHeading(
-            icon: Icons.flag_outlined,
+            icon: priorityFieldIcon,
             text: l10n.taskDetailPriority,
             note: priorityLocked ? l10n.newTaskSetInTitle : null,
             bottom: 0,
@@ -1398,12 +1411,7 @@ class _NewTaskSheetState extends ConsumerState<NewTaskSheet> {
             children: [
               for (final priority in _priorities)
                 ChoiceChip(
-                  label: Text(
-                    priorityLabel(l10n, priority),
-                    semanticsLabel: l10n.prioritySemantics(
-                      priorityLabel(l10n, priority),
-                    ),
-                  ),
+                  label: priorityChoiceLabel(context, priority),
                   selected: shownPriority == priority.value,
                   // Tapping the chosen one again unsets it.
                   onSelected: priorityLocked

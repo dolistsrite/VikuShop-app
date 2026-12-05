@@ -29,6 +29,7 @@ import 'package:vikunja_mobile/features/tasks/application/display_settings.dart'
 import 'package:vikunja_mobile/features/tasks/presentation/moment_formatter.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/time_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 typedef SaveSetting = void Function(
   AccountSettingsField field,
@@ -314,7 +315,8 @@ Widget defaultsSection({
         ),
       ),
       SettingChoiceTile(
-        leading: const Icon(Icons.flag_outlined),
+        // This fork: chevrons for the priority, as everywhere.
+        leading: const FieldIcon(priorityFieldIcon),
         title: l10n.accountSettingsMinimumPriority,
         value: priorityLabel(
           l10n,

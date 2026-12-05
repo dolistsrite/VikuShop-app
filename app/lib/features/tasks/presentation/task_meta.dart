@@ -148,14 +148,31 @@ class PriorityChevrons extends StatelessWidget {
 }
 
 class _ChevronPainter extends CustomPainter {
-  const new({required this.count, required this.up, required this.color});
+  const new({
+    required this.count,
+    required this.up,
+    required this.color,
+    this.scale = 1,
+  });
 
   final int count;
   final bool up;
   final Color color;
 
+  /// This fork: the drawing's size relative to its 12 x 15 dp box.
+  final double scale;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (scale == 1) return _paint(canvas, size);
+    canvas
+      ..save()
+      ..scale(scale);
+    _paint(canvas, Size(size.width / scale, size.height / scale));
+    canvas.restore();
+  }
+
+  void _paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -188,7 +205,132 @@ class _ChevronPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChevronPainter old) =>
-      old.count != count || old.up != up || old.color != color;
+      old.count != count ||
+      old.up != up ||
+      old.color != color ||
+      old.scale != scale;
+}
+
+/// This fork: stands for the priority field's flag icon in the places that
+/// take an [IconData] ([FieldIcon] draws it); never drawn as a glyph.
+const priorityFieldIcon = IconData(0xF8FE, fontFamily: 'PriorityFieldIcon');
+
+/// This fork: whether [priorityChevronsProvider] is on; off without a
+/// provider scope above, as upstream's widget tests have none.
+bool priorityChevronsOn(BuildContext context) =>
+    context
+        .findAncestorWidgetOfExactType<UncontrolledProviderScope>()
+        ?.container
+        .read(priorityChevronsProvider) ??
+    false;
+
+/// This fork: an icon that draws [priorityFieldIcon] as neutral chevrons
+/// (two up, in the colour of the icon theme) while [priorityChevronsProvider]
+/// is on, and the flag outline otherwise; any other icon as [Icon] does.
+class FieldIcon extends StatelessWidget {
+  const new(this.icon, {this.size, this.color, super.key});
+
+  final IconData icon;
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (icon != priorityFieldIcon) {
+      return Icon(icon, size: size, color: color);
+    }
+    if (!priorityChevronsOn(context)) {
+      return Icon(Icons.flag_outlined, size: size, color: color);
+    }
+    final theme = IconTheme.of(context);
+    final side = size ?? theme.size ?? 24;
+    final scale = side / 20;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: side,
+        child: Center(
+          child: CustomPaint(
+            size: Size(12 * scale, 15 * scale),
+            painter: _ChevronPainter(
+              count: 2,
+              up: true,
+              color:
+                  color ??
+                  theme.color ??
+                  Theme.of(context).colorScheme.onSurfaceVariant,
+              scale: scale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// This fork: [priority] as [PriorityChevrons] draws it followed by its
+/// name, for a choice of the levels, Unset with a dash; null while
+/// [priorityChevronsProvider] is off, where the name stands alone.
+Widget? priorityOptionLeading(BuildContext context, TaskPriority priority) =>
+    ProviderScope.containerOf(context).read(priorityChevronsProvider)
+    ? SizedBox(
+        width: 24,
+        child: Center(child: PriorityChevrons(priority: priority)),
+      )
+    : null;
+
+/// This fork: a choice chip's label, [priority]'s name; with the chevrons
+/// before it while [priorityChevronsProvider] is on.
+Widget priorityChoiceLabel(BuildContext context, TaskPriority priority) {
+  final l10n = context.l10n;
+  final name = priorityLabel(l10n, priority);
+  final text = Text(name, semanticsLabel: l10n.prioritySemantics(name));
+  if (!priorityChevronsOn(context)) return text;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ExcludeSemantics(child: PriorityChevrons(priority: priority)),
+      const SizedBox(width: 6),
+      Flexible(child: text),
+    ],
+  );
+}
+
+/// This fork: [priority]'s chevrons alone as a chip's icon; the flag
+/// outline while [priorityChevronsProvider] is off.
+class PriorityGlyph extends StatelessWidget {
+  const new({required this.priority, super.key});
+
+  final TaskPriority priority;
+
+  @override
+  Widget build(BuildContext context) => priorityChevronsOn(context)
+      ? Center(
+          child: ExcludeSemantics(child: PriorityChevrons(priority: priority)),
+        )
+      : const Icon(Icons.flag_outlined);
+}
+
+/// This fork: a priority as chevrons plus its name, as the detail page and
+/// the form's field show a set one; the name in the text colour.
+class PriorityValue extends StatelessWidget {
+  const new({required this.priority, super.key});
+
+  final TaskPriority priority;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!priorityChevronsOn(context)) {
+      return Text(priorityLabel(context.l10n, priority));
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(child: PriorityChevrons(priority: priority)),
+        const SizedBox(width: 6),
+        Flexible(child: Text(priorityLabel(context.l10n, priority))),
+      ],
+    );
+  }
 }
 
 /// The Table view's priority: every value, Unset and a done task's
@@ -208,7 +350,7 @@ IconData tableColumnIcon(TableColumn column) => switch (column) {
   TableColumn.done => Icons.check_circle_outline,
   TableColumn.project => Icons.folder_outlined,
   TableColumn.title => Icons.title,
-  TableColumn.priority => Icons.flag_outlined,
+  TableColumn.priority => priorityFieldIcon,
   TableColumn.labels => Icons.label_outline,
   TableColumn.assignees => Icons.people_outline,
   TableColumn.commentCount => Icons.chat_bubble_outline,

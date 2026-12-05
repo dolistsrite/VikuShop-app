@@ -31,6 +31,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/pickers/label_picker.
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/picker_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/pickers/reminder_picker.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_write_feedback.dart';
 
 /// The new-task sheet's shortcuts, also for several tasks at once.
@@ -516,6 +517,7 @@ Future<void> editPriority(
         SheetOption(
           value: priority,
           label: priorityLabel(l10n, priority),
+          leading: priorityOptionLeading(context, priority),
           selected: priority == task.priority,
         ),
     ],
@@ -973,7 +975,7 @@ class AddAttributeLine extends StatelessWidget {
       if (onPriority case final onPressed?)
         AttributeSlot.priority: row(
           onPressed,
-          Icons.flag_outlined,
+          priorityFieldIcon,
           l10n.taskDetailPriority,
           l10n.taskDetailAddPriority,
         ),

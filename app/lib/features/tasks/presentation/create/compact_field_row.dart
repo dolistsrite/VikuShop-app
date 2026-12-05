@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// One field of a [CompactFieldRow]: its name above its value, a button
 /// that opens the field's choices; without [onPressed] it only shows the
@@ -11,6 +12,7 @@ final class CompactField {
     required this.value,
     required this.onPressed,
     this.valueSemanticsLabel,
+    this.valueLeading,
     this.key,
   });
 
@@ -18,6 +20,9 @@ final class CompactField {
   final String label;
   final String value;
   final String? valueSemanticsLabel;
+
+  /// This fork: before the value, such as a priority's chevrons.
+  final Widget? valueLeading;
   final VoidCallback? onPressed;
   final Key? key;
 }
@@ -76,7 +81,7 @@ class _FieldButton extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(field.icon, size: 16, color: colors.onSurfaceVariant),
+                FieldIcon(field.icon, size: 16, color: colors.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -91,13 +96,25 @@ class _FieldButton extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 2),
-            Text(
-              field.value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: enabled ? colors.onSurface : colors.onSurfaceVariant,
-              ),
+            Row(
+              children: [
+                if (field.valueLeading case final leading?) ...[
+                  leading,
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    field.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: enabled
+                          ? colors.onSurface
+                          : colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

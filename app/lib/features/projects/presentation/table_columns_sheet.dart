@@ -103,7 +103,7 @@ class _TableColumnsSheetState extends State<_TableColumnsSheet> {
                   onChanged: column == TableColumn.title
                       ? null
                       : (on) => _toggle(column, on: on ?? false),
-                  secondary: Icon(
+                  secondary: FieldIcon(
                     tableColumnIcon(column),
                     color: colors.onSurfaceVariant,
                   ),

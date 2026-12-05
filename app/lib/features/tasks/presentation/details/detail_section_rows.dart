@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 
 /// A task sheet section's card says it has nothing with this one muted
 /// line, where nothing can be added.
@@ -95,7 +96,7 @@ class DetailPageRow extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: kMinInteractiveDimension,
-                  child: Icon(icon, color: color),
+                  child: FieldIcon(icon, color: color),
                 ),
                 const SizedBox(width: 4),
                 Expanded(

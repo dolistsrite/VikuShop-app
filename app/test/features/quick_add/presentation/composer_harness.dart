@@ -143,6 +143,7 @@ final class ComposerHarness {
     WidgetTester tester, {
     bool compactNewTask = false,
     bool fullHeightTaskDetail = false,
+    bool priorityChevrons = false,
   }) async {
     usePhoneSurface(tester);
     await pumpSignedInApp(
@@ -151,6 +152,7 @@ final class ComposerHarness {
       overrides: [clockProvider.overrideWithValue(() => now), ...overrides],
       compactNewTask: compactNewTask,
       fullHeightTaskDetail: fullHeightTaskDetail,
+      priorityChevrons: priorityChevrons,
     );
   }
 
@@ -160,8 +162,13 @@ final class ComposerHarness {
     WidgetTester tester, {
     int? projectId,
     bool compact = false,
+    bool priorityChevrons = false,
   }) async {
-    await pumpApp(tester, compactNewTask: compact);
+    await pumpApp(
+      tester,
+      compactNewTask: compact,
+      priorityChevrons: priorityChevrons,
+    );
     if (projectId != null) {
       containerOf(tester)
           .read(appRouterProvider)
