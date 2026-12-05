@@ -106,6 +106,16 @@ void main() {
       expect(currentLocation(tester), AppRoutes.labelTasks(2));
     });
 
+    testWidgets('one of the own labels opens its form', (tester) async {
+      harness.labels = FakeLabelRepository(labels: stored);
+      await harness.pump(tester, location: AppRoutes.labels);
+
+      await tester.tap(find.text('Urgent'));
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(tester), AppRoutes.labelEdit(1));
+    });
+
     testWidgets('more than twelve labels can be searched here', (tester) async {
       harness.labels = FakeLabelRepository(
         labels: [

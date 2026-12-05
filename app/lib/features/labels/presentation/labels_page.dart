@@ -179,7 +179,9 @@ class _LabelsPageState extends ConsumerState<LabelsPage>
       enabled: !busy,
       pending: pending.contains(label.id),
       deletable: !offline || pending.contains(label.id),
-      onTap: () => _openTasks(label),
+      // This fork: one's own label opens its form, as the first thing to
+      // do with it; another person's, which cannot be edited, its tasks.
+      onTap: () => mine ? unawaited(_edit(label)) : _openTasks(label),
       onAction: (action) => _onAction(label, action),
     );
 
@@ -303,6 +305,13 @@ class _LabelRow extends StatelessWidget {
       if (!mine && creator != null) l10n.labelsCreatedBy(creator.displayName),
     ];
     return ListTile(
+      // The menu button's dots stand where the chevrons of the Account tab
+      // do: its 48 dp box reaches 12 dp past the icon, and a chevron's
+      // glyph sits 8 dp left of its box's centre.
+      contentPadding: EdgeInsetsDirectional.only(
+        start: 16,
+        end: mine ? 12 : 16,
+      ),
       leading: SizedBox(
         width: 24,
         child: Center(child: LabelColorDot(hexColor: label.hexColor)),
