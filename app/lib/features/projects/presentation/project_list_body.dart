@@ -121,8 +121,6 @@ class ProjectListBody extends StatefulWidget {
 }
 
 class _ProjectListBodyState extends State<ProjectListBody> {
-  static const _divider = Divider(height: 1);
-
   final GlobalKey _openRowsKey = GlobalKey();
   final _slots = <int, BuildContext>{};
   late final _edgeScroller = DragEdgeScroller(onScrolled: _followPointer);
@@ -432,9 +430,10 @@ class _ProjectListBodyState extends State<ProjectListBody> {
           lineBelow: lineAt == groups.length && index == groups.length - 1
               ? 16
               : null,
-          // This fork: each task with its subtasks is a card of its own,
-          // as in MS To Do, instead of rows between dividers.
-          child: _TaskCard(
+          // This fork: a task with its subtasks is a group, a line only
+          // between groups.
+          child: _TaskGroup(
+            divided: index > 0,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -447,7 +446,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                   dragAnchorStrategy: liftedAboveFinger,
                   feedback: LiftedRows(
                     // As wide as the card it lifts from.
-                    width: width - 2 * _TaskCard.margin,
+                    width: width - 2 * _TaskGroup.margin,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -466,10 +465,8 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                   },
                   child: LiftableRow(liftable: movable, child: top),
                 ),
-                for (final (i, row) in group.rows.indexed.skip(1)) ...[
-                  _divider,
+                for (final (i, row) in group.rows.indexed.skip(1))
                   _row(context, row, key: keys[i]),
-                ],
               ],
             ),
           ),
@@ -501,8 +498,10 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       itemCount: rows.length,
       // The last row is wrapped too: a row that stops being the last
       // keeps its key, its place and so its state.
-      itemBuilder: (context, index) => _TaskCard(
+      // A top-level row starts a group; its subtasks follow it without a line.
+      itemBuilder: (context, index) => _TaskGroup(
         key: ValueKey(('divided', keys[index])),
+        divided: index > 0 && rows[index].depth == 0,
         child: _row(context, rows[index], key: keys[index]),
       ),
     );
@@ -637,24 +636,38 @@ class ViewEmptyState extends StatelessWidget {
   }
 }
 
-/// A task's card in this fork's list: a rounded surface a little apart
-/// from the next, as in MS To Do.
-class _TaskCard extends StatelessWidget {
-  const new({required this.child, super.key});
+/// A task with its subtasks in this fork's list: no card, a hairline above
+/// it from the previous group's edge to the other, as wide as the rows.
+class _TaskGroup extends StatelessWidget {
+  const new({required this.child, required this.divided, super.key});
 
-  /// On each side, between the list's edge and the card.
+  /// On each side, between the list's edge and the rows.
   static const double margin = listCardEdge;
 
   final Widget child;
 
+  /// A group precedes it.
+  final bool divided;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: margin, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: margin),
+    // Transparent, for the rows' ink to paint on.
     child: Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
-      child: child,
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (divided)
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          child,
+        ],
+      ),
     ),
   );
 }

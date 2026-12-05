@@ -16,6 +16,7 @@ import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_list_body.dart';
 import 'package:vikunja_mobile/features/projects/presentation/reorder_slot.dart';
 import 'package:vikunja_mobile/features/sync/presentation/offline_notice.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/selected_task_highlight.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
 import '../../helpers/pump_app.dart';
@@ -1104,6 +1105,77 @@ void main() {
 
     expect(data.listPreferences.views['view:11']?.hideNotStarted, isFalse);
     expect(rows(tester).map((row) => row.$1), contains('Grandchild'));
+  });
+
+  testWidgets('a line runs only between a task with its subtasks and the '
+      'next, never inside one, also in the done part', (tester) async {
+    await pumpProject(tester);
+    await selectView(tester, 'Everything');
+    Finder rowOf(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(TaskRow));
+    final dividers = find.descendant(
+      of: find.byType(ProjectListBody),
+      matching: find.byType(Divider),
+    );
+    final lineTops = [
+      for (var i = 0; i < dividers.evaluate().length; i++)
+        tester.getTopLeft(dividers.at(i)).dy,
+    ];
+    bool lineAbove(String title) {
+      final top = tester.getTopLeft(rowOf(title)).dy;
+      return lineTops.where((y) => y < top && y > top - 2).length == 1;
+    }
+
+    final all = rows(tester);
+    final firstOpen = all.first.$1;
+    // A line above each top-level row but the first of the open and of the
+    // done part; none above a subtask.
+    for (final (title, depth) in all) {
+      expect(
+        lineAbove(title),
+        depth == 0 && title != firstOpen && title != 'Done nine',
+        reason: title,
+      );
+    }
+    expect(lineTops, hasLength(all.where((row) => row.$2 == 0).length - 2));
+    // From edge to edge of the rows, without a card around them.
+    final width = tester.getSize(dividers.first).width;
+    expect(tester.getSize(rowOf(firstOpen)).width, width);
+    expect(
+      tester.widget<Divider>(dividers.first).color,
+      Theme.of(tester.element(dividers.first)).colorScheme.outlineVariant,
+    );
+  });
+
+  testWidgets('a selected row is marked by its own fill, there being no '
+      'card', (tester) async {
+    await pumpProject(tester);
+    await tester.longPress(find.text('Eight'));
+    await tester.pumpAndSettle();
+
+    Finder rowOf(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(TaskRow));
+    SelectedTaskHighlight highlightOf(String title) =>
+        tester.widget<SelectedTaskHighlight>(
+          find.descendant(
+            of: rowOf(title),
+            matching: find.byType(SelectedTaskHighlight),
+          ),
+        );
+    expect(highlightOf('Eight').selected, isTrue);
+    expect(highlightOf('Seven').selected, isFalse);
+    // The list's own surfaces between the page and a row paint nothing.
+    final surfaces = find.descendant(
+      of: find.byType(ProjectListBody),
+      matching: find.ancestor(
+        of: rowOf('Eight'),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(surfaces, findsWidgets);
+    for (final surface in tester.widgetList<Material>(surfaces)) {
+      expect(surface.type, MaterialType.transparency);
+    }
   });
 
   testWidgets('a row that stops being the last keeps its element, so its '
