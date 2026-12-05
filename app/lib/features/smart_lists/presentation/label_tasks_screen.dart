@@ -98,6 +98,9 @@ class _LabelTasksScreenState extends ConsumerState<LabelTasksScreen>
     final people = _people(tasks);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      // This fork: no clipping, so the chips scroll out to the screen edge
+      // instead of being cut 8 dp before it (the notice sliver's margin).
+      clipBehavior: Clip.none,
       // This fork: no side padding, the list's notice sliver already keeps the
       // cards' edge.
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
