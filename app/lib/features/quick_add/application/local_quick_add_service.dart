@@ -93,13 +93,137 @@ final class LocalQuickAddService implements QuickAddService {
       ? date
       : dayBoundary(date.toLocal(), kind).toUtc();
 
-  /// This fork (#143): [_grammar]'s parse of [line] and the kind of date
+  /// This fork (#143): [_grammar]'s parse of [original] and the kind of date
   /// it found. With the switch off the date is a due date and the parse is
   /// the grammar's own. With it on, a date is the start date unless a
   /// marker `S`, `D` or `E` stands right before it: the marker is cut out
   /// of the line before it is parsed, and kept in front of the date
   /// phrase, so that the title is clean and the field marks the whole.
   (ParsedTaskText, TaskDateKind) _parse(
+    String original, {
+    required DateTime now,
+    required QuickAddMagicMode mode,
+    required ClockTime? defaultTime,
+  }) {
+    if (!_startDates) {
+      return (
+        _grammar.parse(
+          original,
+          now: now,
+          mode: mode,
+          defaultTime: defaultTime,
+        ),
+        TaskDateKind.due,
+      );
+    }
+    // This fork (#148): the parser sees only the number dates the fork
+    // reads, see `_numberDates`; the rest of the line is as typed.
+    final line = _numberDates(original);
+    final (parsed, kind) = _parseMarked(
+      line,
+      now: now,
+      mode: mode,
+      defaultTime: defaultTime,
+    );
+    String restore(String text) => text
+        .replaceAll(_hiddenDot, '.')
+        .replaceAll(_hiddenSlash, '/')
+        .replaceAll(_hiddenDash, '-');
+    final lowerLine = line.toLowerCase();
+    return (
+      ParsedTaskText(
+        text: restore(parsed.text),
+        date: parsed.date,
+        labels: [for (final label in parsed.labels) restore(label)],
+        project: switch (parsed.project) {
+          final project? => restore(project),
+          null => null,
+        },
+        priority: parsed.priority,
+        assignees: [for (final name in parsed.assignees) restore(name)],
+        repeats: parsed.repeats,
+        // As typed: a date written with slashes or dashes was read dotted.
+        datePhrases: [
+          for (final phrase in parsed.datePhrases)
+            switch (lowerLine.indexOf(phrase.toLowerCase())) {
+              final at when at >= 0 => original.substring(
+                at,
+                at + phrase.length,
+              ),
+              _ => restore(phrase),
+            },
+        ],
+        repeatPhrase: switch (parsed.repeatPhrase) {
+          final phrase? => restore(phrase),
+          null => null,
+        },
+      ),
+      kind,
+    );
+  }
+
+  // Stand in for the separator of a number that is no date; never typed.
+  static const _hiddenDot = '\uE002';
+  static const _hiddenSlash = '\uE003';
+  static const _hiddenDash = '\uE004';
+
+  // A word of digits with one kind of separator, with or without a marker
+  // letter before it and a final dot.
+  static final _numberWord = RegExp(
+    r'(?<![^\s])([sde]?)([0-9]{1,4})([./-])([0-9]{1,4})(?:\3([0-9]{1,4}))?(\.?)(?![^\s])',
+    caseSensitive: false,
+  );
+
+  /// This fork (#148): [line] with the number dates read the fork's way
+  /// and the other numbers made safe from the parser, character for
+  /// character, so that positions stay. A number date has two equal
+  /// separators: day.month.year, day/month/year or day-month-year with a
+  /// year of two or four digits, year-month-day, or day.month. with its
+  /// final dot. One separator (`3/4`, `9.12`, `1.5`) or mixed ones is no
+  /// date. Slashes and dashes are written as dots for the parser, which
+  /// reads month/day on a slash.
+  static String _numberDates(String line) =>
+      line.replaceAllMapped(_numberWord, (match) {
+        final marker = match[1]!;
+        final first = match[2]!;
+        final separator = match[3]!;
+        final second = match[4]!;
+        final third = match[5];
+        final dot = match[6]!;
+        bool digits(String part, List<int> lengths) =>
+            lengths.contains(part.length);
+        final dotted =
+            separator == '.' &&
+            digits(first, [1, 2]) &&
+            digits(second, [1, 2]) &&
+            (third == null ? dot == '.' : digits(third, [2, 4]));
+        final yearFirst =
+            separator != '.' &&
+            third != null &&
+            dot.isEmpty &&
+            digits(first, [3, 4]) &&
+            digits(second, [1, 2]) &&
+            digits(third, [2]);
+        final dayFirst =
+            separator != '.' &&
+            third != null &&
+            dot.isEmpty &&
+            digits(first, [1, 2]) &&
+            digits(second, [1, 2]) &&
+            digits(third, [2, 4]);
+        if (dotted || yearFirst) return match[0]!;
+        if (dayFirst) {
+          return '$marker$first.$second.$third';
+        }
+        final hidden = switch (separator) {
+          '.' => _hiddenDot,
+          '/' => _hiddenSlash,
+          _ => _hiddenDash,
+        };
+        return match[0]!.replaceAll(separator, hidden);
+      });
+
+  (ParsedTaskText, TaskDateKind) _parseMarked(
     String line, {
     required DateTime now,
     required QuickAddMagicMode mode,
@@ -165,7 +289,7 @@ final class LocalQuickAddService implements QuickAddService {
   // `in 2 days`, which words like `Eis`, `Ein` or `Sam` would give. Only
   // these candidates are parsed again.
   static final _dateMarker = RegExp(
-    r'(?<![^\s])([sde])(?=(?:\d{1,4}[./-]\d{1,2}'
+    r'(?<![^\s])([sde])(?=(?:\d{1,4}[./-]\d{1,2}(?:[./-]\d{1,4})?\.?(?![^\s])'
     '|(?:today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday'
     r'|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)(?![\p{L}\p{N}])))',
     caseSensitive: false,

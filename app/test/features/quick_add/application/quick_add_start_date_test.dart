@@ -24,11 +24,15 @@ void main() {
     bool startDates = true,
     bool dateOnly = true,
     bool remindersHidden = true,
+    bool todoist = false,
   }) => LocalQuickAddService(
     snapshot: QuickAddSnapshot(
       projects: [inbox],
-      settings: const UserSettings(
-        quickAddDefaultReminders: [Duration(minutes: -15)],
+      settings: UserSettings(
+        quickAddDefaultReminders: const [Duration(minutes: -15)],
+        quickAddMagicMode: todoist
+            ? QuickAddMagicMode.todoist
+            : QuickAddMagicMode.vikunja,
       ),
     ),
     tasks: tasks,
@@ -142,6 +146,7 @@ void main() {
   test('"in N units" after a letter is no marker', () {
     for (final line in ['Ein 2 days', 'Sin 3 hours']) {
       final plan = service().plan(line);
+      expect(plan.dateKind, TaskDateKind.start, reason: line);
       expect(plan.dueDate, isNull, reason: line);
       expect(plan.endDate, isNull, reason: line);
     }
@@ -152,6 +157,78 @@ void main() {
 
     expect(plan.dueDate, DateTime(2026, 10, 16, 23, 59).toUtc());
     expect(plan.title, 'Milch');
+  });
+
+  // This fork (#148): a number date has two equal separators.
+  test('a real offer line: date at the end is the start, the rest stays', () {
+    final plan = service().plan('1.49€/200g #Kaufland 09.02.26');
+
+    expect(plan.startDate, DateTime(2026, 2, 9).toUtc());
+    expect(plan.dueDate, isNull);
+    expect(plan.title, '1.49€/200g #Kaufland');
+  });
+
+  test('the same offer line with a label of the Todoist syntax', () {
+    final plan = service(todoist: true).plan('1.49€/200g @Kaufland 09.02.26');
+
+    expect(plan.startDate, DateTime(2026, 2, 9).toUtc());
+    expect(plan.title, '1.49€/200g');
+    expect(plan.newLabels, ['Kaufland']);
+  });
+
+  test('numbers with one separator or a unit are no date', () {
+    for (final line in [
+      '2.50€/1.5kg',
+      '1.5kg',
+      '2.50€',
+      '1.99€/500g',
+      'Dose 3/4',
+      'Dose 9/12',
+      'Milch 9.12',
+      'Milch 9.12/26',
+      'Tabletten D3/4',
+      'Tabletten S9.12',
+      'Wurst D1.5kg',
+    ]) {
+      final plan = service().plan(line);
+      expect(plan.title, line, reason: line);
+      expect(plan.startDate, isNull, reason: line);
+      expect(plan.dueDate, isNull, reason: line);
+      expect(plan.endDate, isNull, reason: line);
+    }
+  });
+
+  test('number dates with two separators', () {
+    expect(service().plan('Milch 9.12.').startDate, day(9).toUtc());
+    expect(service().plan('Milch 9.12.').title, 'Milch');
+    expect(service().plan('Milch D9.12.').dueDate, endOf(9).toUtc());
+    expect(service().plan('Milch D9.12.').title, 'Milch');
+    for (final line in [
+      'Milch 9/12/26',
+      'Milch 9-12-26',
+      'Milch 9.12.26',
+      'Milch 9.12.2026',
+      'Milch 2026-12-09',
+      'Milch 09/12/2026',
+    ]) {
+      final plan = service().plan(line);
+      expect(plan.startDate, day(9).toUtc(), reason: line);
+      expect(plan.title, 'Milch', reason: line);
+    }
+    final marked = service().plan('Milch E9/12/26');
+    expect(marked.endDate, endOf(9).toUtc());
+    expect(marked.title, 'Milch');
+  });
+
+  test('the date is marked as typed, with slashes too', () {
+    expect(service().plan('Milch S9/12/26').parsed.datePhrases, ['S9/12/26']);
+    expect(service().plan('Milch 9/12/26').parsed.datePhrases, ['9/12/26']);
+  });
+
+  test('with the switch off the parser reads a slash date its own way', () {
+    final plan = service(startDates: false).plan('Dose 3/4');
+
+    expect(plan.dueDate, isNotNull);
   });
 
   test('the marker is part of the date phrase for the colour marks', () {
