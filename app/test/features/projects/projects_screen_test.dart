@@ -250,6 +250,45 @@ void main() {
     expect(rowTitles(tester), ['Home', 'Home', 'Work', 'Admin', 'Reports']);
   });
 
+  testWidgets("the smart lists' icon, title and count stand on the columns "
+      "of the projects' rows", (tester) async {
+    data.projects.all = [...tree(), sampleProject(id: 6, title: 'Plain')];
+    data.tasks.all = [sampleTask(id: 1, title: 'Milk', projectId: 6)];
+    await pumpProjects(tester);
+
+    final smart = find.byKey(const ValueKey('smart-all-open'));
+    final project = find.widgetWithText(ListTile, 'Plain');
+    double left(Finder row, Finder inside) =>
+        tester.getTopLeft(find.descendant(of: row, matching: inside).first).dx;
+    expect(
+      left(smart, find.byType(Icon)),
+      closeTo(left(project, find.byType(Icon)), 1),
+    );
+    expect(
+      left(smart, find.text(en.smartListAllOpen)),
+      closeTo(left(project, find.text('Plain')), 1),
+    );
+    expect(
+      tester
+          .getTopRight(
+            find.descendant(of: smart, matching: find.byType(Text)).last,
+          )
+          .dx,
+      closeTo(
+        tester
+            .getTopRight(
+              find.descendant(of: project, matching: find.byType(Text)).last,
+            )
+            .dx,
+        1,
+      ),
+    );
+    expect(
+      tester.getSize(smart).height,
+      closeTo(tester.getSize(project).height, 1),
+    );
+  });
+
   testWidgets('tapping a project opens its tasks', (tester) async {
     await pumpProjects(tester);
 

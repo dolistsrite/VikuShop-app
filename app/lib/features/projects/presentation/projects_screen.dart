@@ -1087,17 +1087,24 @@ class _SmartListRows extends StatelessWidget {
     Widget row(IconData icon, String title, int count, String route, Key key) =>
         ListTile(
           key: key,
+          // As a project row of the cards below: icon, title and count on
+          // the same columns.
+          contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
           leading: Icon(icon, color: colors.primary),
           title: Text(title),
-          trailing: Text(
-            '$count',
-            semanticsLabel: l10n.smartListOpenTaskCount(count),
-            style: TextStyle(color: colors.onSurfaceVariant),
+          trailing: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Text(
+              '$count',
+              semanticsLabel: l10n.smartListOpenTaskCount(count),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ),
           onTap: () => unawaited(GoRouter.of(context).push(route)),
         );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.fromLTRB(listCardEdge, 0, listCardEdge, 4),
       child: Column(
         children: [
           row(
