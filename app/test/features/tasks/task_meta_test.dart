@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
@@ -12,11 +13,14 @@ import '../../helpers/sample_data.dart';
 void main() {
   Future<ThemeData> pump(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: appSupportedLocales,
-        home: Scaffold(body: Center(child: child)),
+      ProviderScope(
+        overrides: appOverrides(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(body: Center(child: child)),
+        ),
       ),
     );
     return Theme.of(tester.element(find.byType(Scaffold)));
@@ -38,13 +42,16 @@ void main() {
           (TaskPriority.doNow, en.priorityDoNow),
         ]) {
           await tester.pumpWidget(
-            MaterialApp(
-              theme: theme,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: appSupportedLocales,
-              home: Scaffold(
-                body: Center(
-                  child: Card(child: PriorityFlag(priority: priority)),
+            ProviderScope(
+              overrides: appOverrides(),
+              child: MaterialApp(
+                theme: theme,
+                localizationsDelegates: appLocalizationsDelegates,
+                supportedLocales: appSupportedLocales,
+                home: Scaffold(
+                  body: Center(
+                    child: Card(child: PriorityFlag(priority: priority)),
+                  ),
                 ),
               ),
             ),
@@ -83,13 +90,18 @@ void main() {
         AppTheme.highContrastDark(),
       ]) {
         await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: appSupportedLocales,
-            home: const Scaffold(
-              body: Center(
-                child: Card(child: PriorityFlag(priority: TaskPriority.urgent)),
+          ProviderScope(
+            overrides: appOverrides(),
+            child: MaterialApp(
+              theme: theme,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: appSupportedLocales,
+              home: const Scaffold(
+                body: Center(
+                  child: Card(
+                    child: PriorityFlag(priority: TaskPriority.urgent),
+                  ),
+                ),
               ),
             ),
           ),

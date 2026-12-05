@@ -28,6 +28,7 @@ import 'package:vikunja_mobile/features/projects/application/complete_expired.da
 import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/upcoming/application/upcoming_count_all_shown.dart';
 
 import 'auth_fakes.dart';
@@ -100,6 +101,7 @@ List<Override> appOverrides({
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
   bool labelEverywhere = false,
+  bool priorityChevrons = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -143,6 +145,8 @@ List<Override> appOverrides({
   plainNewLabelProvider.overrideWithValue(plainNewLabel),
   // This fork's label search also finds the label "Everywhere".
   labelEverywhereProvider.overrideWithValue(labelEverywhere),
+  // This fork draws a priority as chevrons without its name.
+  priorityChevronsProvider.overrideWithValue(priorityChevrons),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -180,6 +184,7 @@ Future<void> pumpVikunjaApp(
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
   bool labelEverywhere = false,
+  bool priorityChevrons = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -207,6 +212,7 @@ Future<void> pumpVikunjaApp(
           newTaskFormAlways: newTaskFormAlways,
           plainNewLabel: plainNewLabel,
           labelEverywhere: labelEverywhere,
+          priorityChevrons: priorityChevrons,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -299,6 +305,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool newTaskFormAlways = false,
   bool plainNewLabel = false,
   bool labelEverywhere = false,
+  bool priorityChevrons = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -334,6 +341,7 @@ Future<AuthFakes> pumpSignedInApp(
     newTaskFormAlways: newTaskFormAlways,
     plainNewLabel: plainNewLabel,
     labelEverywhere: labelEverywhere,
+    priorityChevrons: priorityChevrons,
   );
   return fakes;
 }

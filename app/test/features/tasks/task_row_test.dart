@@ -14,6 +14,7 @@ import 'package:vikunja_mobile/features/common/presentation/project_icon.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/tasks/application/task_row_content.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/favourite_button.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_formatting.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row_parts.dart';
@@ -68,6 +69,7 @@ void main() {
     bool inCard = false,
     bool dateOnly = false,
     bool repeatsHidden = false,
+    bool priorityChevrons = false,
   }) async {
     final row = TaskRow(
       task: task,
@@ -90,6 +92,8 @@ void main() {
           // hours away they are.
           dateOnlyInEffectProvider.overrideWithValue(dateOnly),
           repeatsHiddenProvider.overrideWithValue(repeatsHidden),
+          // This fork draws a priority as chevrons without its name.
+          priorityChevronsProvider.overrideWithValue(priorityChevrons),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -200,6 +204,71 @@ void main() {
     );
     expect(find.byIcon(Icons.repeat), findsOneWidget);
     expect(find.text(en.priorityLow), findsOneWidget);
+  });
+
+  group('priority chevrons', () {
+    for (final (priority, count, up) in [
+      (TaskPriority.low, 1, false),
+      (TaskPriority.medium, 1, true),
+      (TaskPriority.high, 2, true),
+      (TaskPriority.urgent, 3, true),
+      (TaskPriority.doNow, 4, true),
+    ]) {
+      testWidgets('${priority.name}: $count, up: $up, named for reading', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpRow(
+          tester,
+          sampleTask(id: 1, title: 'T', priority: priority),
+          minimumPriority: 1,
+          priorityChevrons: true,
+        );
+
+        expect(PriorityChevrons.shapeOf(priority), (count, up));
+        expect(find.byType(PriorityChevrons), findsOneWidget);
+        // No name in the row, but for the screen reader.
+        expect(find.text(priorityLabel(en, priority)), findsNothing);
+        expect(
+          tester.getSemantics(find.text('T')).label.split('\n'),
+          contains(en.prioritySemantics(priorityLabel(en, priority))),
+        );
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('none under the minimum priority', (tester) async {
+      await pumpRow(
+        tester,
+        sampleTask(id: 1, title: 'T', priority: TaskPriority.low),
+        priorityChevrons: true,
+      );
+      expect(find.byType(PriorityChevrons), findsNothing);
+    });
+
+    testWidgets('do now makes the row no higher than urgent', (tester) async {
+      Future<double> height(
+        TaskPriority priority, {
+        bool chevrons = true,
+      }) async {
+        await pumpRow(
+          tester,
+          sampleTask(id: 1, title: 'T', priority: priority),
+          minimumPriority: 1,
+          priorityChevrons: chevrons,
+        );
+        return tester.getSize(find.byType(TaskRow)).height;
+      }
+
+      final urgent = await height(TaskPriority.urgent);
+      expect(await height(TaskPriority.doNow), urgent);
+      expect(await height(TaskPriority.low), urgent);
+      // Nor higher than with the flag and the name.
+      expect(
+        urgent,
+        lessThanOrEqualTo(await height(TaskPriority.urgent, chevrons: false)),
+      );
+    });
   });
 
   testWidgets('shows and reads no identifier', (tester) async {
