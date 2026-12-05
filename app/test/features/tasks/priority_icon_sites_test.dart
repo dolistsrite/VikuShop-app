@@ -171,6 +171,24 @@ void main() {
     expect(pseudo(), findsNothing);
   });
 
+  testWidgets('the neutral icon is an up over a down chevron, not the high '
+      'level shape', (tester) async {
+    await pumpPlain(tester, const FieldIcon(priorityFieldIcon), chevrons: true);
+    final painters = [
+      for (final paint in tester.widgetList<CustomPaint>(
+        find.descendant(
+          of: find.byType(FieldIcon),
+          matching: find.byType(CustomPaint),
+        ),
+      ))
+        paint.painter,
+    ];
+    expect(painters.whereType<PriorityFieldGlyphPainter>(), hasLength(1));
+    // The level chevrons (what a value draws) are another painter.
+    expect(painters.length, 1);
+    expect(find.byType(PriorityChevrons), findsNothing);
+  });
+
   testWidgets('the table meta item draws no pseudo icon', (tester) async {
     await pumpPlain(
       tester,

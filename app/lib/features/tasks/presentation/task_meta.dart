@@ -148,31 +148,14 @@ class PriorityChevrons extends StatelessWidget {
 }
 
 class _ChevronPainter extends CustomPainter {
-  const new({
-    required this.count,
-    required this.up,
-    required this.color,
-    this.scale = 1,
-  });
+  const new({required this.count, required this.up, required this.color});
 
   final int count;
   final bool up;
   final Color color;
 
-  /// This fork: the drawing's size relative to its 12 x 15 dp box.
-  final double scale;
-
   @override
   void paint(Canvas canvas, Size size) {
-    if (scale == 1) return _paint(canvas, size);
-    canvas
-      ..save()
-      ..scale(scale);
-    _paint(canvas, Size(size.width / scale, size.height / scale));
-    canvas.restore();
-  }
-
-  void _paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -205,10 +188,44 @@ class _ChevronPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChevronPainter old) =>
-      old.count != count ||
-      old.up != up ||
-      old.color != color ||
-      old.scale != scale;
+      old.count != count || old.up != up || old.color != color;
+}
+
+/// This fork: the neutral glyph of the priority's field icon, one chevron
+/// up over one down, the scale of the levels' (up only, or down only), in
+/// the 12 x 15 dp box of [PriorityChevrons] scaled by [scale]; 2 dp stroke
+/// at 24 dp, as the Material icons.
+class PriorityFieldGlyphPainter extends CustomPainter {
+  const new({required this.color, this.scale = 1});
+
+  final Color color;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.scale(scale);
+    final cx = size.width / scale / 2;
+    const rise = 4.0;
+    for (final (y, up) in const [(0.5, true), (10.0, false)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(cx - 5, up ? y + rise : y)
+          ..lineTo(cx, up ? y : y + rise)
+          ..lineTo(cx + 5, up ? y + rise : y),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PriorityFieldGlyphPainter old) =>
+      old.color != color || old.scale != scale;
 }
 
 /// This fork: stands for the priority field's flag icon in the places that
@@ -225,8 +242,9 @@ bool priorityChevronsOn(BuildContext context) =>
     false;
 
 /// This fork: an icon that draws [priorityFieldIcon] as neutral chevrons
-/// (two up, in the colour of the icon theme) while [priorityChevronsProvider]
-/// is on, and the flag outline otherwise; any other icon as [Icon] does.
+/// (one up over one down, in the colour of the icon theme) while
+/// [priorityChevronsProvider] is on, and the flag outline otherwise; any
+/// other icon as [Icon] does.
 class FieldIcon extends StatelessWidget {
   const new(this.icon, {this.size, this.color, super.key});
 
@@ -252,9 +270,7 @@ class FieldIcon extends StatelessWidget {
         child: Center(
           child: CustomPaint(
             size: Size(12 * scale, 15 * scale),
-            painter: _ChevronPainter(
-              count: 2,
-              up: true,
+            painter: PriorityFieldGlyphPainter(
               color:
                   color ??
                   theme.color ??
