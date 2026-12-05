@@ -1128,6 +1128,21 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
           icon: Icons.event_available_outlined,
           onSelected: () => editDate(TaskDateField.start),
         ),
+        // This fork (#145): the due date too, in the same dialog as the
+        // task page's.
+        RelationRowAction(
+          label: l10n.subtaskMenuDueFork,
+          icon: Icons.event_outlined,
+          onSelected: () => inPlace(
+            () => editDueDate(
+              context,
+              repository: changer,
+              task: subtask,
+              now: ref.read(clockProvider)(),
+              display: ref.read(displaySettingsProvider),
+            ),
+          ),
+        ),
         RelationRowAction(
           label: l10n.subtaskMenuEnd,
           icon: Icons.event_busy_outlined,

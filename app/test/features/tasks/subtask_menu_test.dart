@@ -64,6 +64,7 @@ void main() {
     String title, {
     bool autoEndOnSunday = false,
     bool trash = false,
+    bool dateOnly = false,
   }) async {
     usePhoneSurface(tester, logicalSize: const Size(400, 2000));
     await pumpSignedInApp(
@@ -71,6 +72,7 @@ void main() {
       sync: data,
       now: now,
       autoEndOnSunday: autoEndOnSunday,
+      dateOnly: dateOnly,
       connection: trash ? fullServer280() : null,
       overrides: [
         labelRepositoryProvider.overrideWithValue(
@@ -153,6 +155,7 @@ void main() {
       ],
       [
         en.subtaskMenuStart,
+        en.subtaskMenuDueFork,
         en.subtaskMenuEnd,
         en.subtaskMenuLabels,
         en.subtaskMenuMove,
@@ -296,6 +299,24 @@ void main() {
         ),
       ),
     ]);
+  });
+
+  // This fork (#145).
+  testWidgets("Set due date sets the subtask's due date at 23:59 in the day "
+      'mode', (tester) async {
+    await openTask(tester, 'Groceries', dateOnly: true);
+
+    await choose(tester, 'Milk', en.subtaskMenuDueFork);
+    expect(over(find.text(en.taskDetailDueDate)), findsOneWidget);
+    await tap(tester, over(find.text(en.shortcutTomorrow)));
+
+    final (id, changes) = data.tasks.updates.single;
+    expect(id, 2);
+    expect(changes.startDate, isNull);
+    expect(
+      changes.dueDate,
+      DateChange.set(DateTime(2026, 10, 11, 23, 59).toUtc()),
+    );
   });
 
   testWidgets("Set end sets the subtask's end", (tester) async {

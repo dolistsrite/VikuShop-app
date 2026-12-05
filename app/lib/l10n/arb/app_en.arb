@@ -10740,5 +10740,7 @@
   "quickAddStartSemanticsFork": "Start {date}, {relative}",
   "@quickAddStartSemanticsFork": {"description": "Screen reader: the start date chip in the Quick Add preview of this fork.", "placeholders": {"date": {"type": "String", "example": "Tue, Oct 13"}, "relative": {"type": "String", "example": "in 21 hours"}}},
   "quickAddEndSemanticsFork": "End {date}, {relative}",
-  "@quickAddEndSemanticsFork": {"description": "Screen reader: the end date chip in the Quick Add preview of this fork.", "placeholders": {"date": {"type": "String", "example": "Tue, Oct 13"}, "relative": {"type": "String", "example": "in 21 hours"}}}
+  "@quickAddEndSemanticsFork": {"description": "Screen reader: the end date chip in the Quick Add preview of this fork.", "placeholders": {"date": {"type": "String", "example": "Tue, Oct 13"}, "relative": {"type": "String", "example": "in 21 hours"}}},
+  "subtaskMenuDueFork": "Set due date",
+  "@subtaskMenuDueFork": {"description": "Entry of a subtask row's menu on the task page in this fork, after Set start (subtaskMenuStart): sets the subtask's due date in the same choices as the task page's due date row."}
 }
