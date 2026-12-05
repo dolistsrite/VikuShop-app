@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/main_action.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/core/repositories/list_preferences.dart';
 import 'package:vikunja_mobile/core/repositories/task_lists.dart';
@@ -380,7 +381,9 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                   // Room for the floating action button below the last row.
                   const SliverSafeArea(
                     top: false,
-                    sliver: SliverToBoxAdapter(child: SizedBox(height: 88)),
+                    sliver: SliverToBoxAdapter(
+                      child: SizedBox(height: fabClearance),
+                    ),
                   ),
                 ],
               ),

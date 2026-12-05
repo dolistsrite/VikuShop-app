@@ -107,7 +107,7 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
         ProjectManagementActions<ProjectTasksScreen> {
   /// Room after the last item of a board's column, to scroll it clear of
   /// the floating action button.
-  static const _fabRoom = 80.0;
+  static const double _fabRoom = fabClearance;
 
   late final _follow = FollowController(
     entity: SubscriptionEntity.project,

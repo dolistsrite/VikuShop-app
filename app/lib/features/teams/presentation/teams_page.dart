@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_logic/vikunja_logic.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
+import 'package:vikunja_mobile/app/layout/main_action.dart';
 import 'package:vikunja_mobile/app/layout/readable_app_bar.dart';
 import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/app/router/app_router.dart';
@@ -128,7 +129,7 @@ class _TeamsPageState extends ConsumerState<TeamsPage>
             // bar already takes.
             padding:
                 MediaQuery.paddingOf(context).copyWith(top: 0) +
-                EdgeInsets.fromLTRB(inset, 8, inset, 96),
+                EdgeInsets.fromLTRB(inset, 8, inset, fabClearance),
             children: [
               if (notice != null)
                 Padding(

@@ -270,4 +270,29 @@ void main() {
       expect(pressed, ['Upcoming']);
     });
   });
+
+  group('fabClearance', () {
+    testWidgets('lets the last row scroll clear of the button', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            floatingActionButton: MainActionButton(action: action('New task')),
+            body: ListView(
+              padding: const EdgeInsets.only(bottom: fabClearance),
+              children: [
+                for (var i = 0; i < 30; i++)
+                  SizedBox(height: 56, child: Text('row $i')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final lastRowTop = tester.getTopLeft(find.text('row 29')).dy;
+      final buttonTop = tester.getTopLeft(find.byType(FloatingActionButton)).dy;
+      // The row's box is 56 dp high, starting at its text.
+      expect(lastRowTop + 56, lessThanOrEqualTo(buttonTop));
+    });
+  });
 }

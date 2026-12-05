@@ -661,7 +661,7 @@ class _UpcomingSections extends StatelessWidget {
             // Room for the floating action button below the last row.
             const SliverSafeArea(
               top: false,
-              sliver: SliverToBoxAdapter(child: SizedBox(height: 88)),
+              sliver: SliverToBoxAdapter(child: SizedBox(height: fabClearance)),
             ),
           ],
         ),

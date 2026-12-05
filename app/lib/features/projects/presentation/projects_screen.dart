@@ -1037,7 +1037,9 @@ class _SectionsState extends ConsumerState<_Sections> {
                   // last row, as a list leaves for New task's.
                   const SliverSafeArea(
                     top: false,
-                    sliver: SliverToBoxAdapter(child: SizedBox(height: 88)),
+                    sliver: SliverToBoxAdapter(
+                      child: SizedBox(height: fabClearance),
+                    ),
                   ),
                 ],
               ),

@@ -131,6 +131,12 @@ class _MainActionClaimState extends State<MainActionClaim> {
   Widget build(BuildContext context) => widget.child;
 }
 
+/// This fork: the room a scrolling page keeps below its last row, so that
+/// the floating button (56 dp high, 16 dp off the edge) stops covering the
+/// row's star and text once the page is scrolled to its end. Add the system
+/// inset (a [SliverSafeArea] or the page's padding) on top.
+const fabClearance = 104.0;
+
 /// A screen's floating button for [action]: extended with its label, and
 /// from 1.5 times the text size only its icon, as the label would then
 /// cover a good part of the rows the user reads.
