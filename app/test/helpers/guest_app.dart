@@ -37,6 +37,7 @@ Future<RegisteredAccount> pumpGuestApp(
   List<Override> overrides = const [],
   bool remindersHidden = false,
   bool dateOnly = false,
+  bool projectMenuTight = false,
 }) async {
   if (data.projects.all.isEmpty) {
     data.projects.all = [guestProject(permission: permission)];
@@ -57,6 +58,7 @@ Future<RegisteredAccount> pumpGuestApp(
     overrides: [...guestEntryOverrides(), ...overrides],
     remindersHidden: remindersHidden,
     dateOnly: dateOnly,
+    projectMenuTight: projectMenuTight,
   );
   return entry;
 }

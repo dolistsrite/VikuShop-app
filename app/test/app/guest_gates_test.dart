@@ -52,6 +52,7 @@ const closedToGuests = <String, String>{
   '/home/project/:id/description': _typedAddressOnly,
   '/home/project/:id/edit': _typedAddressOnly,
   '/home/project/:id/views': _typedAddressOnly,
+  '/home/project/:id/more': _typedAddressOnly,
   '/home/project/:id/share':
       'the server refuses a link share reading or changing the shares',
   '/home/inbox': 'the server keeps no notifications for a guest',
@@ -305,6 +306,7 @@ void main() {
     Future<void> pumpProject(
       WidgetTester tester, {
       List<Override> overrides = const [],
+      bool projectMenuTight = false,
     }) async {
       usePhoneSurface(tester, logicalSize: const Size(400, 1600));
       await pumpGuestApp(
@@ -313,6 +315,7 @@ void main() {
         data: data,
         permission: Permission.write,
         overrides: overrides,
+        projectMenuTight: projectMenuTight,
       );
       await go(tester, AppRoutes.project(guestProjectId));
     }
@@ -353,6 +356,29 @@ void main() {
         en.projectDelete,
         en.projectEdit,
         en.shareMenuItem,
+      ]) {
+        expect(find.text(item), findsNothing, reason: item);
+      }
+    });
+
+    testWidgets('in the fork menu an admin guest has no Refresh, no More and '
+        'only what a guest may do', (tester) async {
+      data.projects.all = [guestProject(permission: Permission.admin)];
+      await pumpProject(tester, projectMenuTight: true);
+      await openMenu(tester);
+
+      for (final item in [
+        en.refresh,
+        en.projectMoreItemFork,
+        en.projectEdit,
+        en.shareMenuItem,
+        en.projectAddToFavourites,
+        en.followProject,
+        en.projectViewsManage,
+        en.projectNewSubproject,
+        en.projectDuplicate,
+        en.projectArchive,
+        en.projectDelete,
       ]) {
         expect(find.text(item), findsNothing, reason: item);
       }

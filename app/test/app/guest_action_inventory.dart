@@ -514,6 +514,11 @@ const guestActionInventory = <String, GuestActionEntry>{
     BehindClosedRoutes(['/home/project/:id/views']),
     uses: {'projectViewRepositoryProvider'},
   ),
+  'features/projects/presentation/manage/project_more_page.dart '
+      '_ProjectMorePageState.build': (
+    BehindClosedRoutes(['/home/project/:id/more']),
+    uses: {'deleteProject', 'duplicateProject'},
+  ),
   'features/projects/presentation/project_tasks_screen.dart '
       '_ProjectTasksScreenState._onAction': (
     Gated(

@@ -33,10 +33,12 @@ import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
 import 'package:vikunja_mobile/features/projects/application/complete_expired.dart';
 import 'package:vikunja_mobile/features/projects/application/project_access.dart';
 import 'package:vikunja_mobile/features/projects/application/project_list_model.dart';
+import 'package:vikunja_mobile/features/projects/application/project_menu_tight.dart';
 import 'package:vikunja_mobile/features/projects/application/project_rows.dart';
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_actions.dart';
+import 'package:vikunja_mobile/features/projects/presentation/manage/project_more_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_header.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tree_column.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_view_content.dart';
@@ -55,6 +57,7 @@ import 'package:vikunja_mobile/features/tasks/presentation/task_selection.dart';
 
 enum _Action {
   refresh,
+  more,
   select,
   completeExpired,
   edit,
@@ -544,20 +547,34 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
                         onSelected: (action) =>
                             _onAction(action, project: project),
                         itemBuilder: (context) {
+                          final parentArchived =
+                              project != null &&
+                              project.parentProjectId != 0 &&
+                              isArchivedInTree(
+                                project.parentProjectId,
+                                projectsById,
+                              );
+                          final isDefault = project?.id == defaultProjectId;
+                          // This fork: the short menu, the rest on a page.
+                          if (ref.read(projectMenuTightProvider)) {
+                            return _tightItems(
+                              context,
+                              project: project,
+                              access: access,
+                              guest: guest,
+                              archived: archived,
+                              isDefault: isDefault,
+                              selects: selects,
+                            );
+                          }
                           final projectItems = _projectItems(
                             context,
                             project: project,
                             access: access,
                             guest: guest,
                             archived: archived,
-                            parentArchived:
-                                project != null &&
-                                project.parentProjectId != 0 &&
-                                isArchivedInTree(
-                                  project.parentProjectId,
-                                  projectsById,
-                                ),
-                            isDefault: project?.id == defaultProjectId,
+                            parentArchived: parentArchived,
+                            isDefault: isDefault,
                           );
                           return [
                             // For whoever cannot pull the list, a screen
@@ -688,6 +705,10 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       unawaited(refresh());
       return;
     }
+    if (action == _Action.more) {
+      if (project != null) openProjectMore(project);
+      return;
+    }
     if (action == _Action.select) {
       startSelection();
       return;
@@ -728,11 +749,82 @@ class _ProjectTasksScreenState extends ConsumerState<ProjectTasksScreen>
       case _Action.delete:
         unawaited(deleteProject(project));
       case _Action.refresh ||
+          _Action.more ||
           _Action.follow ||
           _Action.select ||
           _Action.completeExpired:
         break;
     }
+  }
+
+  /// This fork: Edit, Share, Select tasks, Complete expired, Favourite and
+  /// Follow, then More, which opens the page with the rest; no Refresh, the
+  /// list can be pulled. The conditions are the long menu's; More is left
+  /// out when nothing is on its page.
+  List<PopupMenuEntry<_Action>> _tightItems(
+    BuildContext context, {
+    required Project? project,
+    required ProjectAccess access,
+    required bool guest,
+    required bool archived,
+    required bool isDefault,
+    required bool selects,
+  }) {
+    final l10n = context.l10n;
+    final inProject = _followable && project != null;
+    final canEdit = inProject && !archived && !guest && access.canEdit;
+    final more = projectMoreEntries(
+      access: access,
+      guest: guest,
+      archived: archived,
+      isDefault: isDefault,
+    );
+    return [
+      if (canEdit)
+        projectMenuItem(
+          _Action.edit,
+          icon: Icons.edit_outlined,
+          label: l10n.projectEdit,
+        ),
+      if (inProject && !archived && !guest)
+        projectMenuItem(
+          _Action.share,
+          icon: Icons.share_outlined,
+          label: l10n.shareMenuItem,
+        ),
+      if (selects && !archived && access.canChangeTasks)
+        projectMenuItem(
+          _Action.select,
+          icon: Icons.checklist,
+          label: l10n.selectTasks,
+        ),
+      // This fork (#66): the offers that ran out.
+      if (_followable &&
+          !archived &&
+          access.canChangeTasks &&
+          ref.read(completeExpiredProvider))
+        projectMenuItem(
+          _Action.completeExpired,
+          icon: Icons.event_busy_outlined,
+          label: l10n.projectCompleteExpired,
+        ),
+      // The server takes a favourite as a change of the project.
+      if (canEdit)
+        projectMenuItem(
+          _Action.favourite,
+          icon: project.isFavorite ? Icons.star : Icons.star_outline,
+          label: project.isFavorite
+              ? l10n.projectRemoveFromFavourites
+              : l10n.projectAddToFavourites,
+        ),
+      if (_followable && !guest) _followItem(l10n),
+      if (inProject && more.any)
+        projectMenuItem(
+          _Action.more,
+          icon: Icons.more_horiz,
+          label: l10n.projectMoreItemFork,
+        ),
+    ];
   }
 
   /// The web's project menu, for what the app offers, Follow among them,

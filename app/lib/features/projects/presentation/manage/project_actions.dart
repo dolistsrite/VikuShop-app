@@ -106,6 +106,9 @@ mixin ProjectManagementActions<W extends ConsumerStatefulWidget>
   void openProjectViews(Project project) =>
       unawaited(GoRouter.of(context).push(AppRoutes.projectViews(project.id)));
 
+  void openProjectMore(Project project) =>
+      unawaited(GoRouter.of(context).push(AppRoutes.projectMore(project.id)));
+
   void openProjectShare(Project project) =>
       unawaited(GoRouter.of(context).push(AppRoutes.projectShare(project.id)));
 
@@ -129,7 +132,8 @@ mixin ProjectManagementActions<W extends ConsumerStatefulWidget>
     );
   }
 
-  Future<void> setProjectArchived(
+  /// Whether the server took it.
+  Future<bool> setProjectArchived(
     Project project, {
     required bool archived,
   }) async {
@@ -141,9 +145,9 @@ mixin ProjectManagementActions<W extends ConsumerStatefulWidget>
           defaultProject: defaultProject?.displayTitle(l10n),
         ) ||
         !mounted) {
-      return;
+      return false;
     }
-    await _send(
+    return await _send(
       archived ? ProjectChange.archive : ProjectChange.unarchive,
       project,
       done: archived ? l10n.projectArchivedDone : l10n.projectUnarchivedDone,

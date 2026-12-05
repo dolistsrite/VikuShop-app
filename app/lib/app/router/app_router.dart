@@ -40,6 +40,7 @@ import 'package:vikunja_mobile/features/onboarding/presentation/overview/server_
 import 'package:vikunja_mobile/features/overview/presentation/overview_screen.dart';
 import 'package:vikunja_mobile/features/privacy/presentation/privacy_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_edit_page.dart';
+import 'package:vikunja_mobile/features/projects/presentation/manage/project_more_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/manage/project_views_page.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tasks_screen.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_tree_column.dart';
@@ -132,6 +133,9 @@ abstract final class AppRoutes {
   /// [projects], which would count them as the tab.
   static String projectEdit(int id) => '$home/project/$id/edit';
   static String projectViews(int id) => '$home/project/$id/views';
+
+  /// This fork: the rarer actions of a list, from its menu's "More".
+  static String projectMore(int id) => '$home/project/$id/more';
 
   /// [afterCreate]: opened right after creating the project, with a Done
   /// button that goes on to it.
@@ -446,6 +450,11 @@ GoRouter appRouter(Ref ref) {
       overShell(
         '${AppRoutes.home}/project/:id/views',
         (state) => ProjectViewsPage(projectId: _idParam(state)!),
+        redirect: _needsId(AppRoutes.projects),
+      ),
+      overShell(
+        '${AppRoutes.home}/project/:id/more',
+        (state) => ProjectMorePage(projectId: _idParam(state)!),
         redirect: _needsId(AppRoutes.projects),
       ),
       overShell(

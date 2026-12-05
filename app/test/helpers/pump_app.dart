@@ -26,6 +26,7 @@ import 'package:vikunja_mobile/core/time/clock_provider.dart';
 import 'package:vikunja_mobile/features/home/application/app_version.dart';
 import 'package:vikunja_mobile/features/onboarding/application/current_server.dart';
 import 'package:vikunja_mobile/features/projects/application/complete_expired.dart';
+import 'package:vikunja_mobile/features/projects/application/project_menu_tight.dart';
 import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
@@ -96,6 +97,7 @@ List<Override> appOverrides({
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool projectMenuTight = false,
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
@@ -135,6 +137,9 @@ List<Override> appOverrides({
   subtaskLabelsWithTaskProvider.overrideWithValue(subtaskLabelsWithTask),
   upcomingCountAllShownProvider.overrideWithValue(upcomingCountAllShown),
   completeExpiredProvider.overrideWithValue(completeExpired),
+  // This fork's list menu has a "More" page; the upstream tests are about
+  // the one long menu.
+  projectMenuTightProvider.overrideWithValue(projectMenuTight),
   // This fork shows no reminders; the upstream tests are about them.
   remindersHiddenProvider.overrideWithValue(remindersHidden),
   // This fork offers no repeats; the upstream tests are about them.
@@ -179,6 +184,7 @@ Future<void> pumpVikunjaApp(
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool projectMenuTight = false,
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
@@ -207,6 +213,7 @@ Future<void> pumpVikunjaApp(
           subtaskLabelsWithTask: subtaskLabelsWithTask,
           upcomingCountAllShown: upcomingCountAllShown,
           completeExpired: completeExpired,
+          projectMenuTight: projectMenuTight,
           remindersHidden: remindersHidden,
           repeatsHidden: repeatsHidden,
           newTaskFormAlways: newTaskFormAlways,
@@ -300,6 +307,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool subtaskLabelsWithTask = false,
   bool upcomingCountAllShown = false,
   bool completeExpired = false,
+  bool projectMenuTight = false,
   bool remindersHidden = false,
   bool repeatsHidden = false,
   bool newTaskFormAlways = false,
@@ -336,6 +344,7 @@ Future<AuthFakes> pumpSignedInApp(
     subtaskLabelsWithTask: subtaskLabelsWithTask,
     upcomingCountAllShown: upcomingCountAllShown,
     completeExpired: completeExpired,
+    projectMenuTight: projectMenuTight,
     remindersHidden: remindersHidden,
     repeatsHidden: repeatsHidden,
     newTaskFormAlways: newTaskFormAlways,
