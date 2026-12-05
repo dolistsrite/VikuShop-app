@@ -23,6 +23,7 @@ import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/projects/presentation/project_view_labels.dart';
 import 'package:vikunja_mobile/features/projects/presentation/reorder_slot.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
 @immutable
@@ -432,7 +433,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
               : null,
           // This fork: a task with its subtasks is a group, a line only
           // between groups.
-          child: _TaskGroup(
+          child: TaskGroup(
             divided: index > 0,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -446,7 +447,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
                   dragAnchorStrategy: liftedAboveFinger,
                   feedback: LiftedRows(
                     // As wide as the card it lifts from.
-                    width: width - 2 * _TaskGroup.margin,
+                    width: width - 2 * TaskGroup.edge,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -499,7 +500,7 @@ class _ProjectListBodyState extends State<ProjectListBody> {
       // The last row is wrapped too: a row that stops being the last
       // keeps its key, its place and so its state.
       // A top-level row starts a group; its subtasks follow it without a line.
-      itemBuilder: (context, index) => _TaskGroup(
+      itemBuilder: (context, index) => TaskGroup(
         key: ValueKey(('divided', keys[index])),
         divided: index > 0 && rows[index].depth == 0,
         child: _row(context, rows[index], key: keys[index]),
@@ -634,42 +635,6 @@ class ViewEmptyState extends StatelessWidget {
       ),
     };
   }
-}
-
-/// A task with its subtasks in this fork's list: no card, a hairline above
-/// it from the previous group's edge to the other, as wide as the rows.
-class _TaskGroup extends StatelessWidget {
-  const new({required this.child, required this.divided, super.key});
-
-  /// On each side, between the list's edge and the rows.
-  static const double margin = listCardEdge;
-
-  final Widget child;
-
-  /// A group precedes it.
-  final bool divided;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: margin),
-    // Transparent, for the rows' ink to paint on.
-    child: Material(
-      type: MaterialType.transparency,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (divided)
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          child,
-        ],
-      ),
-    ),
-  );
 }
 
 /// "› Done 70" in a rounded pill below the open tasks: folds the done

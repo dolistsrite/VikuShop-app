@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vikunja_domain/vikunja_domain.dart';
 import 'package:vikunja_mobile/app/l10n/l10n.dart';
@@ -6,19 +7,19 @@ import 'package:vikunja_mobile/app/layout/readable_width.dart';
 import 'package:vikunja_mobile/core/text/project_titles.dart';
 import 'package:vikunja_mobile/features/common/presentation/centered_scroll_view.dart';
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
-import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/overview/application/due_date_groups.dart';
 import 'package:vikunja_mobile/features/projects/application/project_list_model.dart'
     show ProjectListRow;
 import 'package:vikunja_mobile/features/projects/application/project_tree.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
 /// A list that is no project, grouped by due date like the Overview, each
 /// row with its project, and [doneTasks] in a Done section below, with
 /// [doneNote] under it; [emptyState] without tasks. The Overdue heading
 /// offers Reschedule ([onReschedule]) while the list does not select.
-class DueSectionsList extends StatelessWidget {
+class DueSectionsList extends ConsumerWidget {
   const new({
     required this.sections,
     required this.projectsById,
@@ -70,7 +71,7 @@ class DueSectionsList extends StatelessWidget {
   final void Function(List<Task> overdue)? onReschedule;
   final bool Function(Task task)? changeable;
 
-  Widget _item(BuildContext context, Task task) {
+  Widget _item(BuildContext context, Task task, {required bool groups}) {
     final rows = articleRows[task.id];
     if (rows == null || rows.length < 2 && rows.first.subtaskCount == 0) {
       return _row(context, task);
@@ -82,8 +83,9 @@ class DueSectionsList extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The group's line is the section's; in the card, dividers.
         for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const Divider(height: 1),
+          if (i > 0 && !groups) const Divider(height: 1),
           _row(context, row.task, row: row),
         ],
       ],
@@ -148,8 +150,9 @@ class DueSectionsList extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final groups = ref.watch(taskGroupsEverywhereProvider);
     if (sections.isEmpty && doneTasks.isEmpty) {
       return CenteredScrollView(
         header: header,
@@ -165,7 +168,7 @@ class DueSectionsList extends StatelessWidget {
           slivers: [
             if (header case final header?) NoticeSliver(notice: header),
             for (final section in sections)
-              SliverSectionCard(
+              SliverTaskSection(
                 title: dueSectionTitle(l10n, section.group),
                 count: section.tasks.length,
                 countLabel: l10n.sectionTaskCount(section.tasks.length),
@@ -175,10 +178,10 @@ class DueSectionsList extends StatelessWidget {
                     : null,
                 itemCount: section.tasks.length,
                 itemBuilder: (context, index) =>
-                    _item(context, section.tasks[index]),
+                    _item(context, section.tasks[index], groups: groups),
               ),
             if (doneTasks.isNotEmpty)
-              SliverSectionCard(
+              SliverTaskSection(
                 title: l10n.projectTasksDoneSection,
                 count: doneTasks.length,
                 countLabel: l10n.sectionTaskCount(doneTasks.length),

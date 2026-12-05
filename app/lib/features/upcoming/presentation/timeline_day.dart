@@ -6,6 +6,7 @@ import 'package:vikunja_mobile/features/common/presentation/list_section_header.
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/common/presentation/section_semantics.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 
 /// One day of Upcoming's timeline: a date column (the day's number, filled
 /// for today, its weekday and a line down to the next day) beside the
@@ -18,6 +19,7 @@ class TimelineDay extends StatelessWidget {
     required this.title,
     required this.today,
     required this.rows,
+    this.grouped = false,
     super.key,
   });
 
@@ -26,6 +28,10 @@ class TimelineDay extends StatelessWidget {
   final String title;
   final bool today;
   final List<Widget> rows;
+
+  /// This fork: the rows without a card, a line between them
+  /// ([TaskGroup]).
+  final bool grouped;
 
   static const _dateColumnWidth = 40.0;
 
@@ -61,12 +67,23 @@ class TimelineDay extends StatelessWidget {
               ),
             ),
           for (var i = 0; i < rows.length; i++)
-            SectionCardItem(
-              key: rows[i].key is LocalKey ? rows[i].key : null,
-              first: i == 0,
-              last: i == rows.length - 1,
-              child: rows[i],
-            ),
+            if (grouped)
+              TaskGroup(
+                key: rows[i].key is LocalKey
+                    ? ValueKey(('group', rows[i].key))
+                    : null,
+                divided: i > 0,
+                // The column's own width, the section's edge is the card's.
+                margin: 0,
+                child: rows[i],
+              )
+            else
+              SectionCardItem(
+                key: rows[i].key is LocalKey ? rows[i].key : null,
+                first: i == 0,
+                last: i == rows.length - 1,
+                child: rows[i],
+              ),
         ],
       ),
     );

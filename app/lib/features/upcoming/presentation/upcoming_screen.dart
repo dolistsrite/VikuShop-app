@@ -23,7 +23,6 @@ import 'package:vikunja_mobile/features/common/presentation/empty_state.dart';
 import 'package:vikunja_mobile/features/common/presentation/option_sheet.dart';
 import 'package:vikunja_mobile/features/common/presentation/refreshable_list.dart';
 import 'package:vikunja_mobile/features/common/presentation/screen_title.dart';
-import 'package:vikunja_mobile/features/common/presentation/section_card.dart';
 import 'package:vikunja_mobile/features/inbox/application/inbox_providers.dart';
 import 'package:vikunja_mobile/features/projects/application/projects_provider.dart';
 import 'package:vikunja_mobile/features/search/presentation/search_button.dart';
@@ -34,6 +33,7 @@ import 'package:vikunja_mobile/features/tasks/application/minimum_priority_provi
 import 'package:vikunja_mobile/features/tasks/presentation/bulk_task_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/create/new_task_sheet.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_pane.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_list_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_selection.dart';
@@ -456,7 +456,7 @@ class _RangeButton extends StatelessWidget {
   }
 }
 
-class _UpcomingSections extends StatelessWidget {
+class _UpcomingSections extends ConsumerWidget {
   const new({
     required this.sections,
     required this.shownById,
@@ -541,8 +541,9 @@ class _UpcomingSections extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final groups = ref.watch(taskGroupsEverywhereProvider);
     final theme = Theme.of(context);
     final local = now.toLocal();
     final today = DateTime(local.year, local.month, local.day);
@@ -618,7 +619,7 @@ class _UpcomingSections extends StatelessWidget {
             ...header,
             for (final section in sections)
               if (section case OverdueSection(:final tasks))
-                SliverSectionCard(
+                SliverTaskSection(
                   title: l10n.sectionOverdue,
                   count: tasks.length,
                   countLabel: l10n.sectionTaskCount(tasks.length),
@@ -644,6 +645,7 @@ class _UpcomingSections extends StatelessWidget {
                       day: day,
                       title: dayTitle(context, day, now),
                       today: day == today,
+                      grouped: groups,
                       rows: [for (final task in tasks) _row(context, task)],
                     );
                   },
@@ -651,7 +653,7 @@ class _UpcomingSections extends StatelessWidget {
               ),
             for (final section in sections)
               if (section case WithoutDueDateSection(:final tasks))
-                SliverSectionCard(
+                SliverTaskSection(
                   title: l10n.sectionNoDueDate,
                   count: tasks.length,
                   countLabel: l10n.sectionTaskCount(tasks.length),

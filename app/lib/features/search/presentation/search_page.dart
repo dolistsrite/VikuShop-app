@@ -31,6 +31,7 @@ import 'package:vikunja_mobile/features/tasks/application/task_providers.dart'
     show taskByIdProvider;
 import 'package:vikunja_mobile/features/tasks/presentation/open/task_opener.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_list_actions.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_row.dart';
 
@@ -298,7 +299,7 @@ class _Results extends ConsumerWidget {
           maxWidth: ReadableWidth.list,
           slivers: [
             if (results.taskCount > 0) ...[
-              SliverSectionCard(
+              SliverTaskSection(
                 title: l10n.searchTasks,
                 count: results.taskCount,
                 itemCount: tasks.length,
@@ -458,7 +459,7 @@ class _LinkedTask extends ConsumerWidget {
         SliverReadableWidth.group(
           maxWidth: ReadableWidth.list,
           slivers: [
-            SliverSectionCard(
+            SliverTaskSection(
               title: l10n.searchLinkedTask,
               itemCount: 1,
               itemBuilder: (context, _) => task == null

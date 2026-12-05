@@ -30,6 +30,7 @@ import 'package:vikunja_mobile/features/projects/application/project_menu_tight.
 import 'package:vikunja_mobile/features/projects/application/top_level_counts.dart';
 import 'package:vikunja_mobile/features/search/application/search_providers.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_detail_sheet.dart';
+import 'package:vikunja_mobile/features/tasks/presentation/task_group.dart';
 import 'package:vikunja_mobile/features/tasks/presentation/task_meta.dart';
 import 'package:vikunja_mobile/features/upcoming/application/upcoming_count_all_shown.dart';
 
@@ -106,6 +107,7 @@ List<Override> appOverrides({
   bool labelEverywhere = false,
   bool quickAddStartDate = false,
   bool priorityChevrons = false,
+  bool taskGroupsEverywhere = false,
 }) => [
   appVersionProvider.overrideWithValue(testAppVersion),
   serverConnectorProvider.overrideWithValue(connector ?? FakeServerConnector()),
@@ -156,6 +158,9 @@ List<Override> appOverrides({
   quickAddStartDateProvider.overrideWithValue(quickAddStartDate),
   // This fork draws a priority as chevrons without its name.
   priorityChevronsProvider.overrideWithValue(priorityChevrons),
+  // This fork shows tasks on its other pages as groups without cards; the
+  // upstream tests are about the cards.
+  taskGroupsEverywhereProvider.overrideWithValue(taskGroupsEverywhere),
   ...(auth ?? AuthFakes()).overrides,
   ...(sync ?? SyncFakes()).overrides,
   ...(notifications ?? NotificationFakes()).overrides,
@@ -196,6 +201,7 @@ Future<void> pumpVikunjaApp(
   bool labelEverywhere = false,
   bool quickAddStartDate = false,
   bool priorityChevrons = false,
+  bool taskGroupsEverywhere = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -226,6 +232,7 @@ Future<void> pumpVikunjaApp(
           labelEverywhere: labelEverywhere,
           quickAddStartDate: quickAddStartDate,
           priorityChevrons: priorityChevrons,
+          taskGroupsEverywhere: taskGroupsEverywhere,
         ),
         // This fork's comments wait behind a row; the upstream tests are
         // about the comments themselves.
@@ -321,6 +328,7 @@ Future<AuthFakes> pumpSignedInApp(
   bool labelEverywhere = false,
   bool quickAddStartDate = false,
   bool priorityChevrons = false,
+  bool taskGroupsEverywhere = false,
 }) async {
   final fakes = auth ?? AuthFakes();
   await fakes.seedAccount(
@@ -359,6 +367,7 @@ Future<AuthFakes> pumpSignedInApp(
     labelEverywhere: labelEverywhere,
     quickAddStartDate: quickAddStartDate,
     priorityChevrons: priorityChevrons,
+    taskGroupsEverywhere: taskGroupsEverywhere,
   );
   return fakes;
 }
